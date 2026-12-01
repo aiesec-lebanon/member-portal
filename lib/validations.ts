@@ -21,9 +21,11 @@ export const applicationSchema = z.object({
     .string()
     .min(1, "Birthday is required"),
 
-  consent: z.literal(true, {
-    error: "You must consent before applying",
-  }),
+  // Optional consent to keep the application for the next recruitment round (up to 12 months)
+  keepForNextRound: z.boolean().optional(),
+
+  // Hidden from people; a bot that fills it is refused
+  website: z.string().max(0).optional(),
 });
 
 export type ApplicationSchema =

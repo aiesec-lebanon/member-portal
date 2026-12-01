@@ -4,5 +4,5 @@ export interface ApplicationFormData {
   phone: string;
   university: string;
   birthday: string;
-  consent: boolean;
+  keepForNextRound?: boolean;
 }
