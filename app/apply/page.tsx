@@ -284,7 +284,7 @@ export default function ApplyPage() {
               />
 
               <span>
-                Optional: keep my details for the next recruitment round (up to 12 months).
+                Keep my details for AIESEC in Lebanon&apos;s next recruitment round (up to 12 months). Optional.
               </span>
             </label>
 
