@@ -1,6 +1,7 @@
 "use client";
 
 import Image from "next/image";
+import Link from "next/link";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { applicationSchema, ApplicationSchema } from "@/lib/validations";
@@ -265,22 +266,37 @@ export default function ApplyPage() {
 
             </div>
 
-            {/* Consent */}
-            <div
-              className="
-              flex
-              items-center
-              gap-3
-              "
-            >
+            {/* Hidden from people: bots that fill it are refused */}
+            <input
+              type="text"
+              tabIndex={-1}
+              autoComplete="off"
+              aria-hidden="true"
+              className="hidden"
+              {...register("website")}
+            />
+
+            {/* Optional: keep the application for the next round */}
+            <label className="flex items-start gap-3">
               <Checkbox
-                {...register("consent")}
+                className="mt-1 h-5 w-5 shrink-0 accent-primary cursor-pointer"
+                {...register("keepForNextRound")}
               />
 
               <span>
-                I consent to my data being shared with AIESEC Lebanon.
+                Keep my details for AIESEC in Lebanon&apos;s next recruitment round (up to 12 months). Optional.
               </span>
-            </div>
+            </label>
+
+            {/* Notice */}
+            <p className="text-sm text-muted">
+              AIESEC in Lebanon will use your details to process your membership application and
+              contact you about it. See our{" "}
+              <Link href="/privacy" className="underline">
+                Privacy Notice
+              </Link>
+              .
+            </p>
 
             {/* Submit */}
             <Button
