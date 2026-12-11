@@ -4,7 +4,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 
 import { groupByTerm, RoleHistory } from "@/components/app/RoleHistory";
-import { Forbidden, hasDirectory } from "@/lib/access/policy";
+import { Forbidden, isDirectoryLeader } from "@/lib/access/policy";
 import { requireActor } from "@/lib/auth/server";
 import { getPersonProfile } from "@/lib/data/profile";
 import { initials, monthYear, officeLabel } from "@/lib/format";
@@ -32,7 +32,7 @@ export default async function PersonPage(props: PageProps<"/app/people/[id]">) {
 
   return (
     <>
-      {hasDirectory(actor) && (
+      {isDirectoryLeader(actor) && (
         <nav className="crumbs" aria-label="Breadcrumb">
           <Link href="/app/people">People</Link>
           <ChevronRight className="ic" aria-hidden />

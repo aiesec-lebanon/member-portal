@@ -7,7 +7,8 @@ export type Actor = { personId: number; standing: Exclude<Access["standing"], "n
 export type PersonScope = { personId: number; positions: { officeId: number; function: string | null }[] };
 
 export type Check =
-  | { action: "person.read"; person: PersonScope }
+  // person.private covers the emergency contact and last sign-in.
+  | { action: "person.read" | "person.private"; person: PersonScope }
   | { action: "content.edit" | "rules.edit" | "audit.read" | "privacy.manage" | "benefits.manage" };
 
 export class Forbidden extends Error {
@@ -33,10 +34,18 @@ export function directoryScope(actor: Actor): "all" | number[] {
 // Partner offers are for people who hold a position now.
 export const hasBenefits = (actor: Actor) => actor.standing === "current";
 
-export function hasDirectory(actor: Actor): boolean {
+export function isDirectoryLeader(actor: Actor): boolean {
   const scope = directoryScope(actor);
   return scope === "all" || scope.length > 0;
 }
+
+// Other current members see names, roles and teams in their own LCs and the MC this term.
+export function memberOffices(actor: Actor): number[] {
+  if (actor.standing !== "current") return [];
+  return [...new Set([...actor.grants.map((g) => g.officeId), MC_OFFICE_ID])];
+}
+
+export const hasDirectory = (actor: Actor) => isDirectoryLeader(actor) || memberOffices(actor).length > 0;
 
 function canReadPerson(actor: Actor, person: PersonScope): boolean {
   if (person.personId === actor.personId) return true;
@@ -51,10 +60,23 @@ function canReadPerson(actor: Actor, person: PersonScope): boolean {
   });
 }
 
+// Presidents and people leads only: not the LCVP of the person's function.
+function canSeePrivate(actor: Actor, person: PersonScope): boolean {
+  if (person.personId === actor.personId) return true;
+  return actor.grants.some((g) => {
+    if (g.tier === "MCVP") return isPeopleFunction(g.function);
+    const inOffice = person.positions.some((p) => p.officeId === g.officeId);
+    if (g.tier === "LCP") return inOffice;
+    return g.tier === "LCVP" && inOffice && isPeopleFunction(g.function);
+  });
+}
+
 export function can(actor: Actor, check: Check): boolean {
   switch (check.action) {
     case "person.read":
       return canReadPerson(actor, check.person);
+    case "person.private":
+      return canSeePrivate(actor, check.person);
     case "content.edit":
     case "rules.edit":
       return has(actor, "PLATFORM_ADMIN");

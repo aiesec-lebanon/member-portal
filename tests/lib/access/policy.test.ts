@@ -1,6 +1,17 @@
 import { describe, expect, it } from "vitest";
 
-import { type Actor, authorize, can, directoryScope, Forbidden, hasBenefits, hasDirectory, type PersonScope } from "@/lib/access/policy";
+import {
+  type Actor,
+  authorize,
+  can,
+  directoryScope,
+  Forbidden,
+  hasBenefits,
+  hasDirectory,
+  isDirectoryLeader,
+  memberOffices,
+  type PersonScope,
+} from "@/lib/access/policy";
 import type { Grant } from "@/lib/access/roles";
 
 const MC = 182;
@@ -61,6 +72,26 @@ describe("person.read", () => {
   });
 });
 
+describe("person.private", () => {
+  const priv = (person: PersonScope) => ({ action: "person.private" as const, person });
+
+  it("lets people see their own emergency contact and sign-ins", () => {
+    expect(can(actor(member()), priv({ personId: 1, positions: [] }))).toBe(true);
+  });
+
+  it("is for presidents and people leads, not the LCVP of the person's function", () => {
+    expect(can(actor(grant("LCP", LAU)), priv(lauMarketer))).toBe(true);
+    expect(can(actor(grant("LCVP", LAU, "Talent Management")), priv(lauMarketer))).toBe(true);
+    expect(can(actor(grant("LCVP", LAU, "Member Experience")), priv(lauMarketer))).toBe(true);
+    expect(can(actor(grant("LCVP", LAU, "Marketing")), priv(lauMarketer))).toBe(false);
+    expect(can(actor(grant("LCVP", AUB, "Talent Management")), priv(lauMarketer))).toBe(false);
+    expect(can(actor(grant("MCVP", MC, "Member Experience")), priv(aubMember))).toBe(true);
+    expect(can(actor(grant("MCVP", MC, "Presidency")), priv(aubMember))).toBe(true);
+    expect(can(actor(grant("MCVP", MC, "Finance")), priv(aubMember))).toBe(false);
+    expect(can(actor(member(), grant("TEAM_LEADER", LAU, "Marketing")), priv(lauMarketer))).toBe(false);
+  });
+});
+
 describe("admin actions", () => {
   const admin = actor(grant("PLATFORM_ADMIN", MC));
   const dpo = actor(grant("DPO", MC));
@@ -102,9 +133,17 @@ describe("directoryScope", () => {
     expect(directoryScope(actor(member(), grant("TEAM_LEADER", LAU)))).toEqual([]);
   });
 
-  it("gives a directory only to those with a scope", () => {
-    expect(hasDirectory(actor(grant("MCVP", MC, "Finance")))).toBe(true);
-    expect(hasDirectory(actor(grant("LCP", AUB)))).toBe(true);
-    expect(hasDirectory(actor(member(), grant("TEAM_LEADER", LAU)))).toBe(false);
+  it("makes leaders of those with a scope", () => {
+    expect(isDirectoryLeader(actor(grant("MCVP", MC, "Finance")))).toBe(true);
+    expect(isDirectoryLeader(actor(grant("LCP", AUB)))).toBe(true);
+    expect(isDirectoryLeader(actor(member(), grant("TEAM_LEADER", LAU)))).toBe(false);
+  });
+
+  it("shows other current members their own committees and the MC", () => {
+    expect(memberOffices(actor(member(), grant("TEAM_LEADER", LAU)))).toEqual([LAU, MC]);
+    expect(memberOffices(actor(member(MC, "Information Management")))).toEqual([MC]);
+    expect(hasDirectory(actor(member()))).toBe(true);
+    expect(memberOffices(actor())).toEqual([]);
+    expect(hasDirectory(actor())).toBe(false);
   });
 });

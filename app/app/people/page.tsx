@@ -4,7 +4,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 
 import { buttonClass } from "@/components/ui/Button";
-import { hasDirectory } from "@/lib/access/policy";
+import { isDirectoryLeader } from "@/lib/access/policy";
 import { requireActor } from "@/lib/auth/server";
 import { listDirectory, PAGE_SIZE } from "@/lib/data/directory";
 import { dayTime, initials, officeLabel } from "@/lib/format";
@@ -18,7 +18,7 @@ const toInt = (value: string | undefined) => (value && /^\d+$/.test(value) ? Num
 
 export default async function PeoplePage(props: PageProps<"/app/people">) {
   const actor = await requireActor();
-  if (!hasDirectory(actor)) notFound();
+  if (!isDirectoryLeader(actor)) notFound();
 
   const params = await props.searchParams;
   const filter = { q: first(params.q), officeId: toInt(first(params.office)), fn: first(params.fn), page: toInt(first(params.page)) };
