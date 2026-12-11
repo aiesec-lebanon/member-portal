@@ -10,5 +10,7 @@ export default defineConfig({
   test: {
     environment: "node",
     include: ["tests/**/*.test.ts"],
+    // Each database test file migrates a fresh in-memory Postgres, which is slow on a busy machine.
+    hookTimeout: 30_000,
   },
 });
