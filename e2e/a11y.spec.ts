@@ -46,7 +46,7 @@ for (const view of VIEWS) {
 
     test("member pages", async ({ page, request }) => {
       await signInAs(page, request, "leader");
-      for (const path of ["/app", "/app/people", "/app/people/42", "/app/privacy", "/app/privacy?confirm=erase"]) await expectAccessible(page, path);
+      for (const path of ["/app", "/app/people", "/app/people/42", "/app/privacy", "/app/privacy?confirm=erase", "/app/benefits"]) await expectAccessible(page, path);
     });
 
     test("admin pages", async ({ page, request }) => {
@@ -57,6 +57,8 @@ for (const view of VIEWS) {
         "/app/admin/content?tab=text",
         "/app/admin/privacy",
         "/app/admin/audit",
+        "/app/benefits",
+        "/app/benefits/new",
       ])
         await expectAccessible(page, path);
     });
