@@ -29,6 +29,11 @@ export function directoryScope(actor: Actor): "all" | number[] {
   return [...new Set(actor.grants.filter((g) => g.tier === "LCP" || g.tier === "LCVP").map((g) => g.officeId))];
 }
 
+export function hasDirectory(actor: Actor): boolean {
+  const scope = directoryScope(actor);
+  return scope === "all" || scope.length > 0;
+}
+
 function canReadPerson(actor: Actor, person: PersonScope): boolean {
   if (person.personId === actor.personId) return true;
   return actor.grants.some((g) => {

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { dateRange, firstName, greeting, initials, longDate, monthYear, officeLabel, termOf } from "@/lib/format";
+import { dateRange, dayTime, firstName, greeting, initials, longDate, monthYear, officeLabel, termOf } from "@/lib/format";
 
 describe("format", () => {
   it.each([
@@ -45,6 +45,7 @@ describe("format", () => {
   it("formats dates for Lebanon", () => {
     expect(longDate(new Date("2026-12-15T07:00:00Z"))).toBe("Tuesday 15 December");
     expect(monthYear(new Date("2026-08-01"))).toBe("Aug 2026");
+    expect(dayTime(new Date("2026-12-11T00:01:00Z"))).toBe("11 Dec, 02:01");
   });
 
   it.each([
