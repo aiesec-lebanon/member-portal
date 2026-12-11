@@ -15,13 +15,16 @@ export type AuditAction =
   | "content.delete"
   | "content.reorder"
   | "content.show"
-  | "content.hide";
+  | "content.hide"
+  | "offer.create"
+  | "offer.update"
+  | "offer.delete";
 
 // Ids and codes only: names and free text never go into the audit log.
 export type AuditEventInput = {
   actorPersonId: number | null;
   action: AuditAction;
-  targetType?: "person" | "privacy_request" | "content_item" | "testimonial" | "site_text";
+  targetType?: "person" | "privacy_request" | "content_item" | "testimonial" | "site_text" | "offer";
   targetId?: string | number;
   meta?: Record<string, string | number | boolean>;
   at?: Date;
