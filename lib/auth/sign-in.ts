@@ -1,28 +1,11 @@
 import { type AccessPosition, resolveAccess } from "@/lib/access/roles";
 import { createSession } from "@/lib/auth/session";
 import { recordAudit } from "@/lib/data/audit";
+import { positionRow, storedPositions } from "@/lib/data/people";
 import type { PrismaClient } from "@/lib/generated/prisma/client";
-import type { GisClient, GisPosition } from "@/lib/gis/client";
+import type { GisClient } from "@/lib/gis/client";
 
 export type SignInResult = { ok: true; personId: number; token: string; expiresAt: Date } | { ok: false; reason: "not_member" };
-
-function toStored(p: GisPosition) {
-  return {
-    personId: p.personId,
-    officeId: p.officeId,
-    title: p.title,
-    roleName: p.roleName,
-    function: p.function,
-    status: p.status,
-    startsOn: p.startsOn,
-    endsOn: p.endsOn,
-  };
-}
-
-export async function storedPositions(prisma: Pick<PrismaClient, "position">, personId: number): Promise<(AccessPosition & { id: number })[]> {
-  const rows = await prisma.position.findMany({ where: { personId }, include: { office: { select: { kind: true } } } });
-  return rows.map(({ office, ...p }) => ({ ...p, officeKind: office.kind }));
-}
 
 // The member's token is used for this one GIS call and then dropped.
 export async function signIn(
@@ -42,7 +25,7 @@ export async function signIn(
   const current = person.positions.filter((p) => kindOf.has(p.officeId));
 
   const merged = new Map<number, AccessPosition>((await storedPositions(prisma, person.id)).map((p) => [p.id, p]));
-  for (const p of current) merged.set(p.id, { ...toStored(p), officeKind: kindOf.get(p.officeId)! });
+  for (const p of current) merged.set(p.id, { ...positionRow(p), officeKind: kindOf.get(p.officeId)! });
 
   const rules = await prisma.roleRule.findMany({ where: { active: true } });
   const { standing } = resolveAccess([...merged.values()], rules, now);
@@ -56,7 +39,7 @@ export async function signIn(
     const details = { fullName: person.fullName, optOutOfStatistics: person.optOutOfStatistics, lastActiveAt: now, purgedAt: null };
     await tx.person.upsert({ where: { id: person.id }, create: { id: person.id, ...details }, update: details });
     for (const p of current) {
-      await tx.position.upsert({ where: { id: p.id }, create: { id: p.id, ...toStored(p) }, update: toStored(p) });
+      await tx.position.upsert({ where: { id: p.id }, create: { id: p.id, ...positionRow(p) }, update: positionRow(p) });
     }
     const session = await createSession(tx, person.id, now);
     await recordAudit(tx, { actorPersonId: person.id, action: "auth.sign_in", meta: { standing }, at: now });
