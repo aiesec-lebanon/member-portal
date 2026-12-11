@@ -22,6 +22,7 @@ const people: Record<string, StubPerson> = {
   member: { id: 42, name: "Test Member", officeId: 1001, title: "Team Member", role: "TM", fn: "Marketing" },
   leader: { id: 43, name: "Lea Leader", officeId: 1001, title: "LCVP Marketing", role: "LCVP", fn: "Marketing" },
   admin: { id: 45, name: "Ada Admin", officeId: 182, title: "MCM IM", role: "MCM", fn: "Information Management" },
+  leaver: { id: 46, name: "Lina Leaver", officeId: 1001, title: "Team Member", role: "TM", fn: "Finance" },
   outsider: { id: 77, name: "Out Sider", officeId: 9999, title: "Team Member", role: "TM", fn: "Marketing" },
 };
 const finance: StubPerson = { id: 44, name: "Sara Finance", officeId: 1001, title: "Team Member", role: "TM", fn: "Finance" };
