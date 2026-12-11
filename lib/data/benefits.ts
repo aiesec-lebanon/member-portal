@@ -4,11 +4,10 @@ import { type Actor, authorize, can, Forbidden, hasBenefits } from "@/lib/access
 import type { OfferInput } from "@/lib/benefits/inputs";
 import { recordAudit } from "@/lib/data/audit";
 import { db } from "@/lib/db";
+import { beirutDay as beirutToday } from "@/lib/format";
 
 // An offer runs to the end of its last day in Beirut.
-export function beirutToday(now: Date): Date {
-  return new Date(`${new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Beirut" }).format(now)}T00:00:00Z`);
-}
+export { beirutDay as beirutToday } from "@/lib/format";
 
 const offerFields = {
   id: true,

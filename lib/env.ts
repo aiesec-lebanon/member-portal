@@ -14,6 +14,11 @@ const schema = z.object({
   OAUTH_PKCE: z.enum(["true", "false"]).default("false").transform((v) => v === "true"),
   SESSION_SECRET: z.string().min(32).optional(),
   CRON_SECRET: z.string().min(32).optional(),
+  // Signing secret of the AIESEC Forms webhook that delivers applications.
+  FORMS_WEBHOOK_SECRET: z.string().min(16).optional(),
+  // "on" turns on View as. Never honoured on Vercel production.
+  VIEW_AS: z.enum(["on", "off"]).default("off"),
+  VERCEL_ENV: z.string().optional(),
 });
 
 export type Env = z.infer<typeof schema>;

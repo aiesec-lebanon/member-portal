@@ -1,4 +1,4 @@
-const TIME_ZONE = "Asia/Beirut";
+export const TIME_ZONE = "Asia/Beirut";
 
 type OfficeName = { name: string; kind: "MC" | "LC" };
 
@@ -34,6 +34,11 @@ export function greeting(now: Date): string {
   const hour = Number(new Intl.DateTimeFormat("en-GB", { hour: "numeric", hourCycle: "h23", timeZone: TIME_ZONE }).format(now));
   if (hour < 12) return "Good morning";
   return hour < 18 ? "Good afternoon" : "Good evening";
+}
+
+// The calendar day in Beirut, as midnight UTC, to compare with date-only columns.
+export function beirutDay(date: Date): Date {
+  return new Date(`${new Intl.DateTimeFormat("en-CA", { timeZone: TIME_ZONE }).format(date)}T00:00:00Z`);
 }
 
 export function shortDate(date: Date): string {

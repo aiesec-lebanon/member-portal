@@ -30,6 +30,21 @@ const ACTIONS: Record<AuditAction, string> = {
   "offer.update": "Edited a partner offer",
   "offer.delete": "Deleted a partner offer",
   "person.details_update": "Changed their details",
+  "forms.test": "Application form sent a test",
+  "recruitment.receive": "Application received",
+  "recruitment.move": "Moved an applicant to a step",
+  "recruitment.decide": "Recorded a decision",
+  "recruitment.transfer": "Moved an applicant to another LC",
+  "recruitment.add_kept": "Added a kept applicant to the round",
+  "recruitment.schedule": "Set an interview",
+  "recruitment.task_link": "Added a task answer",
+  "recruitment.score": "Saved a scorecard",
+  "recruitment.setup": "Changed recruitment setup",
+  "recruitment.round": "Changed the rounds",
+  "recruitment.cvs_done": "Cleared the CVs to delete",
+  "access.update": "Changed access",
+  "view_as.start": "Started viewing as another role",
+  "view_as.stop": "Stopped viewing as another role",
 };
 const TARGETS: Record<string, string> = {
   person: "Person",
@@ -38,6 +53,9 @@ const TARGETS: Record<string, string> = {
   testimonial: "Member quote",
   site_text: "Page text",
   offer: "Partner offer",
+  application: "Application",
+  round: "Round",
+  office: "Committee",
 };
 
 const parseDate = (value: string | string[] | undefined) => {

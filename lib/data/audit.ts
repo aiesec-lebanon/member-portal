@@ -19,13 +19,28 @@ export type AuditAction =
   | "offer.create"
   | "offer.update"
   | "offer.delete"
-  | "person.details_update";
+  | "person.details_update"
+  | "forms.test"
+  | "recruitment.receive"
+  | "recruitment.move"
+  | "recruitment.decide"
+  | "recruitment.transfer"
+  | "recruitment.add_kept"
+  | "recruitment.schedule"
+  | "recruitment.task_link"
+  | "recruitment.score"
+  | "recruitment.setup"
+  | "recruitment.round"
+  | "recruitment.cvs_done"
+  | "access.update"
+  | "view_as.start"
+  | "view_as.stop";
 
 // Ids and codes only: names and free text never go into the audit log.
 export type AuditEventInput = {
   actorPersonId: number | null;
   action: AuditAction;
-  targetType?: "person" | "privacy_request" | "content_item" | "testimonial" | "site_text" | "offer";
+  targetType?: "person" | "privacy_request" | "content_item" | "testimonial" | "site_text" | "offer" | "application" | "round" | "office";
   targetId?: string | number;
   meta?: Record<string, string | number | boolean>;
   at?: Date;
