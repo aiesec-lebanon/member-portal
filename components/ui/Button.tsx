@@ -1,58 +1,22 @@
-import * as React from "react";
-import { cva, VariantProps } from "class-variance-authority";
+import Link from "next/link";
+import type { ComponentProps } from "react";
+
 import { cn } from "@/lib/utils";
 
-const buttonVariants = cva(
-  "inline-flex items-center justify-center rounded-xl font-medium transition-all duration-300 focus:outline-none cursor-pointer disabled:cursor-not-allowed disabled:opacity-50",
-  {
-    variants: {
-      variant: {
-        primary:
-          "bg-primary text-white hover:bg-primaryDark shadow-premium",
+type Look = {
+  variant?: "primary" | "secondary" | "ghost" | "ink" | "on-brand";
+  size?: "sm" | "md" | "lg";
+  icon?: boolean;
+};
 
-        secondary:
-          "border border-slate-200 bg-white hover:bg-slate-50",
+export function buttonClass({ variant = "primary", size = "md", icon = false }: Look, className?: string) {
+  return cn("btn", `btn-${variant}`, size !== "md" && `btn-${size}`, icon && "btn-icon", className);
+}
 
-        ghost:
-          "hover:bg-slate-100",
-      },
+export function Button({ variant, size, icon, className, type = "button", ...props }: ComponentProps<"button"> & Look) {
+  return <button type={type} className={buttonClass({ variant, size, icon }, className)} {...props} />;
+}
 
-      size: {
-        sm: "h-10 px-4",
-
-        md: "h-12 px-6",
-
-        lg: "h-14 px-8 text-lg",
-      },
-    },
-
-    defaultVariants: {
-      variant: "primary",
-      size: "md",
-    },
-  }
-);
-
-export interface ButtonProps
-  extends React.ButtonHTMLAttributes<HTMLButtonElement>,
-    VariantProps<typeof buttonVariants> {}
-
-export function Button({
-  className,
-  variant,
-  size,
-  ...props
-}: ButtonProps) {
-  return (
-    <button
-      className={cn(
-        buttonVariants({
-          variant,
-          size,
-        }),
-        className
-      )}
-      {...props}
-    />
-  );
+export function ButtonLink({ variant, size, icon, className, ...props }: ComponentProps<typeof Link> & Look) {
+  return <Link className={buttonClass({ variant, size, icon }, className)} {...props} />;
 }
