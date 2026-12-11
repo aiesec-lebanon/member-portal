@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@import "./design-system.css";
 
 /* Tailwind v4 Custom Theme Configuration */
 @theme {
@@ -17,11 +18,6 @@
 /* Your Base Custom Styles */
 html {
   scroll-behavior: smooth;
-}
-
-body {
-  background: white;
-  color: #0f172a;
 }
 
 ::selection {
