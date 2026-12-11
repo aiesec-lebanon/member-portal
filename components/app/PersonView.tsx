@@ -1,10 +1,12 @@
 import { CircleCheck, Lock, Pencil } from "lucide-react";
+import Link from "next/link";
 import type { ReactNode } from "react";
 
 import { RoleHistory } from "@/components/app/RoleHistory";
 import { ButtonLink } from "@/components/ui/Button";
 import type { PersonDetailsView, PersonPrivate, PersonProfile } from "@/lib/data/profile";
 import { birthdayWithAge, functionName, initials, monthYear, officeLabel, shortDate, titleNamesTeam } from "@/lib/format";
+import { KINDS } from "@/lib/onboarding/defaults";
 import { displayPhone } from "@/lib/people/details";
 
 import styles from "./person-view.module.css";
@@ -83,6 +85,23 @@ function Private({ data, self }: { data: PersonPrivate; self: boolean }) {
   );
 }
 
+function Checklists({ checklists }: { checklists: PersonProfile["checklists"] }) {
+  return (
+    <section className="card" aria-labelledby="checklists">
+      <div className="card-head">
+        <h2 id="checklists">Checklists</h2>
+      </div>
+      <dl className={styles.facts}>
+        {checklists.map((c) => (
+          <Fact key={c.id} label={KINDS[c.kind]}>
+            <Link href={`/app/onboarding/${c.id}`}>{c.finished ? "Finished" : `${c.done} of ${c.total} done`}</Link>
+          </Fact>
+        ))}
+      </dl>
+    </section>
+  );
+}
+
 // One person's record. The same view serves "Your profile" and a leader opening someone from People.
 export function PersonView({
   person,
@@ -143,6 +162,7 @@ export function PersonView({
         <div className={styles.side}>
           <Details details={person.details} now={now} />
           {person.private && <Private data={person.private} self={self} />}
+          {person.checklists.length > 0 && <Checklists checklists={person.checklists} />}
         </div>
       </div>
     </>

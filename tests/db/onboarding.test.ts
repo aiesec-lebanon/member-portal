@@ -7,6 +7,7 @@ import { getHandovers, saveHandover } from "@/lib/data/handovers";
 import { getJourney, listJourneys, myJourneys, onboardingOffices, saveExitSurvey, setBuddy, setTaskDone } from "@/lib/data/onboarding";
 import { addSetupTask, getJourneySetup, moveSetupTask, removeSetupTask } from "@/lib/data/onboarding-setup";
 import { exportMyData } from "@/lib/data/privacy";
+import { getPersonProfile } from "@/lib/data/profile";
 import type { PrismaClient } from "@/lib/generated/prisma/client";
 import { openJourneys } from "@/lib/jobs/journeys";
 import { erasePersonalData } from "@/lib/jobs/retention";
@@ -118,6 +119,15 @@ describe("who sees a checklist", () => {
     expect(await getJourney(lauLcvp, id, now)).toMatchObject({ isSelf: false, canManage: true });
     expect(await getJourney(lauMarketer, id, now)).toBeNull();
     expect(await getJourney(aubLcvp, id, now)).toBeNull();
+  });
+});
+
+describe("the person page", () => {
+  it("lists someone's checklists for the people who run onboarding there", async () => {
+    expect((await getPersonProfile(mcvp, 6, now))?.checklists).toEqual([expect.objectContaining({ kind: "ONBOARDING", finished: false, done: 0 })]);
+    expect((await getPersonProfile(lauLcvp, 7, now))?.checklists).toEqual([expect.objectContaining({ kind: "OFFBOARDING" })]);
+    const lauLcvpMarketing = actor(99, g("MEMBER", LAU, "Marketing"), g("LCVP", LAU, "Marketing"));
+    expect((await getPersonProfile(lauLcvpMarketing, 6, now))?.checklists).toEqual([]);
   });
 });
 

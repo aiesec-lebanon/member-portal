@@ -5,7 +5,7 @@ import { cache } from "react";
 import { type Actor, authorize, can } from "@/lib/access/policy";
 import { isActive } from "@/lib/access/roles";
 import { db } from "@/lib/db";
-import type { OfficeKind } from "@/lib/generated/prisma/enums";
+import type { JourneyKind, OfficeKind } from "@/lib/generated/prisma/enums";
 
 export type RolePosition = {
   id: number;
@@ -30,7 +30,16 @@ export type PersonDetailsView = {
 // Only for the person, their president and people leads.
 export type PersonPrivate = { emergency: { name: string; relation: string | null; phone: string | null } | null; lastSignIn: Date | null };
 
-export type PersonProfile = { id: number; fullName: string; positions: RolePosition[]; details: PersonDetailsView | null; private: PersonPrivate | null };
+export type ChecklistView = { id: string; kind: JourneyKind; startsOn: Date; finished: boolean; done: number; total: number };
+
+export type PersonProfile = {
+  id: number;
+  fullName: string;
+  positions: RolePosition[];
+  details: PersonDetailsView | null;
+  private: PersonPrivate | null;
+  checklists: ChecklistView[];
+};
 
 // Positions run newest first, with current ones leading. Throws Forbidden if the actor may not see this person.
 export async function getPersonProfile(actor: Actor, personId: number, now = new Date()): Promise<PersonProfile | null> {
@@ -42,6 +51,7 @@ export async function getPersonProfile(actor: Actor, personId: number, now = new
       lastActiveAt: true,
       details: { include: { university: { select: { title: true, note: true } } } },
       positions: { include: { office: { select: { name: true, kind: true } } }, orderBy: [{ startsOn: { sort: "desc", nulls: "last" } }, { id: "desc" }] },
+      journeys: { select: { id: true, kind: true, officeId: true, startsOn: true, closedAt: true, tasks: { select: { doneAt: true } } }, orderBy: { startsOn: "desc" } },
     },
   });
   if (!person) return null;
@@ -77,6 +87,17 @@ export async function getPersonProfile(actor: Actor, personId: number, now = new
           lastSignIn: person.lastActiveAt,
         }
       : null,
+    // For the people who run onboarding in that committee.
+    checklists: person.journeys
+      .filter((j) => personId !== actor.personId && can(actor, { action: "onboard.manage", officeId: j.officeId }))
+      .map((j) => ({
+        id: j.id,
+        kind: j.kind,
+        startsOn: j.startsOn,
+        finished: j.closedAt !== null,
+        done: j.tasks.filter((t) => t.doneAt).length,
+        total: j.tasks.length,
+      })),
   };
 }
 
