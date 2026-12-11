@@ -8,16 +8,19 @@ import { PrismaClient } from "@/lib/generated/prisma/client";
 
 const LOCAL_HOSTS = new Set(["localhost", "127.0.0.1", "::1", "[::1]"]);
 
+function isLocal(connectionString: string): boolean {
+  try {
+    return LOCAL_HOSTS.has(new URL(connectionString).hostname);
+  } catch {
+    return false;
+  }
+}
+
 // Remote connections always use TLS; the certificate is verified once DATABASE_CA_CERT is set.
 export function sslOption(connectionString: string, caCert?: string): PoolConfig["ssl"] {
-  if (/[?&]sslmode=/i.test(connectionString)) return undefined;
+  if (/[?&]sslmode=/i.test(connectionString) || isLocal(connectionString)) return undefined;
   const ca = caCert?.trim();
   if (ca) return { ca: ca.replace(/\\n/g, "\n"), rejectUnauthorized: true };
-  try {
-    if (LOCAL_HOSTS.has(new URL(connectionString).hostname)) return undefined;
-  } catch {
-    // Let pg report a malformed URL.
-  }
   return { rejectUnauthorized: false };
 }
 
