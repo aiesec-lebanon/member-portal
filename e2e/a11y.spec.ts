@@ -1,0 +1,62 @@
+import AxeBuilder from "@axe-core/playwright";
+import { expect, type Page, test } from "@playwright/test";
+
+import { signInAs, syncFromGis } from "./helpers";
+
+const VIEWS = [
+  { name: "light", colorScheme: "light", viewport: { width: 1440, height: 900 } },
+  { name: "dark", colorScheme: "dark", viewport: { width: 1440, height: 900 } },
+  { name: "phone", colorScheme: "light", viewport: { width: 390, height: 844 } },
+] as const;
+
+async function expectAccessible(page: Page, path: string) {
+  await page.goto(path);
+  await page.waitForLoadState("networkidle");
+  const { violations } = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"]).analyze();
+  const found = violations.map((v) => `${path} ${v.id}: ${v.nodes.map((n) => n.target.join(" ")).join(" | ")}`);
+  expect(found).toEqual([]);
+  const width = await page.evaluate(() => document.documentElement.scrollWidth);
+  expect(width, `${path} scrolls sideways`).toBeLessThanOrEqual(page.viewportSize()!.width);
+}
+
+test.beforeAll(async ({ request }) => {
+  await syncFromGis(request);
+});
+
+for (const view of VIEWS) {
+  test.describe(view.name, () => {
+    test.use({ colorScheme: view.colorScheme, viewport: view.viewport });
+
+    test("public pages", async ({ page }) => {
+      await page.goto("/");
+      await page.getByRole("button", { name: "Reject all" }).click();
+      for (const path of ["/", "/apply", "/privacy", "/signin", "/signin?error=not_member", "/no-such-page"]) await expectAccessible(page, path);
+    });
+
+    test("apply form with errors", async ({ page }) => {
+      await page.goto("/apply");
+      await page.getByRole("button", { name: "Reject all" }).click();
+      await page.getByRole("button", { name: "Send application" }).click();
+      await expect(page.getByRole("main").getByRole("alert")).toBeVisible();
+      const { violations } = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa"]).analyze();
+      expect(violations.map((v) => v.id)).toEqual([]);
+    });
+
+    test("member pages", async ({ page, request }) => {
+      await signInAs(page, request, "leader");
+      for (const path of ["/app", "/app/people", "/app/people/42", "/app/privacy", "/app/privacy?confirm=erase"]) await expectAccessible(page, path);
+    });
+
+    test("admin pages", async ({ page, request }) => {
+      await signInAs(page, request, "admin");
+      for (const path of [
+        "/app/admin/content",
+        "/app/admin/content?tab=questions&edit=new",
+        "/app/admin/content?tab=text",
+        "/app/admin/privacy",
+        "/app/admin/audit",
+      ])
+        await expectAccessible(page, path);
+    });
+  });
+}
