@@ -1,10 +1,12 @@
 import { defineConfig } from "prisma/config";
 
-// The Prisma CLI doesn't read .env.local the way Next.js does.
-try {
-  process.loadEnvFile(".env.local");
-} catch {
-  // Not present on Vercel or in CI.
+// The Prisma CLI doesn't read env files the way Next.js does. Values already set win, so .env.local overrides .env.
+for (const file of [".env.local", ".env"]) {
+  try {
+    process.loadEnvFile(file);
+  } catch {
+    // Not present on Vercel or in CI.
+  }
 }
 
 export default defineConfig({
