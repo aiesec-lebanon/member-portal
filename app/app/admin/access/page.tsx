@@ -69,32 +69,34 @@ export default async function AccessPage(props: PageProps<"/app/admin/access">) 
           <p>Saved. It applies from each person&apos;s next page.</p>
         </div>
       )}
-      <table className={`data-table ${s.matrix}`}>
-        <thead>
-          <tr>
-            <th scope="col">Role</th>
-            {RIGHTS.map((r) => (
-              <th key={r.key} scope="col" className={s.cell}>
-                {r.label}
+      <div className={s.scroll}>
+        <table className={`data-table ${s.matrix}`}>
+          <thead>
+            <tr>
+              <th scope="col">Role</th>
+              {RIGHTS.map((r) => (
+                <th key={r.key} scope="col" className={s.cell}>
+                  {r.label}
+                </th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            <tr className={s.group}>
+              <th colSpan={RIGHTS.length + 1} scope="rowgroup">
+                Member Committee <span>Every LC</span>
               </th>
-            ))}
-          </tr>
-        </thead>
-        <tbody>
-          <tr className={s.group}>
-            <th colSpan={RIGHTS.length + 1} scope="rowgroup">
-              Member Committee <span>Every LC</span>
-            </th>
-          </tr>
-          <Rows national has={has} />
-          <tr className={s.group}>
-            <th colSpan={RIGHTS.length + 1} scope="rowgroup">
-              Local committees <span>Their own LC</span>
-            </th>
-          </tr>
-          <Rows national={false} has={has} />
-        </tbody>
-      </table>
+            </tr>
+            <Rows national has={has} />
+            <tr className={s.group}>
+              <th colSpan={RIGHTS.length + 1} scope="rowgroup">
+                Local committees <span>Their own LC</span>
+              </th>
+            </tr>
+            <Rows national={false} has={has} />
+          </tbody>
+        </table>
+      </div>
       <p className={`t-sm t-muted ${s.below}`}>Admins edit the public site and this page. Privacy requests and the audit log stay with the MCM IM.</p>
     </form>
   );

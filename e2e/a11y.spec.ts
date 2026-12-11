@@ -1,7 +1,7 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, type Page, test } from "@playwright/test";
 
-import { signInAs, syncFromGis } from "./helpers";
+import { application, deliver, signInAs, syncFromGis } from "./helpers";
 
 const VIEWS = [
   { name: "light", colorScheme: "light", viewport: { width: 1440, height: 900 } },
@@ -21,6 +21,7 @@ async function expectAccessible(page: Page, path: string) {
 
 test.beforeAll(async ({ request }) => {
   await syncFromGis(request);
+  await deliver(request, application("Maya Aoun", "maya@example.com"));
 });
 
 for (const view of VIEWS) {
@@ -71,8 +72,23 @@ for (const view of VIEWS) {
         "/app/admin/audit",
         "/app/benefits",
         "/app/benefits/new",
+        "/app/admin/access",
+        "/app/admin/view-as",
       ])
         await expectAccessible(page, path);
+    });
+
+    test("recruitment pages", async ({ page, request }) => {
+      await signInAs(page, request, "mxp");
+      for (const path of ["/app/recruitment", "/app/recruitment/interviews", "/app/recruitment/setup", "/app/recruitment/setup?tab=emails"]) await expectAccessible(page, path);
+      await page.goto("/app/recruitment");
+      const href = await page.getByRole("link", { name: /Maya Aoun/ }).first().getAttribute("href");
+      await expectAccessible(page, href!);
+    });
+
+    test("national recruitment pages", async ({ page, request }) => {
+      await signInAs(page, request, "mcvp");
+      for (const path of ["/app/recruitment", "/app/recruitment?lc=none", "/app/recruitment/cvs"]) await expectAccessible(page, path);
     });
   });
 }

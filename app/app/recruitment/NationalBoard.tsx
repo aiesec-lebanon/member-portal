@@ -62,70 +62,72 @@ export async function NationalBoard({ actor, rounds, round }: { actor: Actor; ro
       </div>
       <div className={s.nationalGrid}>
         <div className={s.stack}>
-          <table className="data-table">
-            <thead>
-              <tr>
-                <th scope="col">Committee</th>
-                {board.columns.map((c) => (
-                  <th key={c.key} scope="col" className={s.num}>
-                    {c.label}
-                  </th>
-                ))}
-                {board.outcomes.map((o) => (
-                  <th key={o.key} scope="col" className={s.num}>
-                    {o.label}
-                  </th>
-                ))}
-              </tr>
-            </thead>
-            <tbody>
-              {board.rows.map((r) => (
-                <tr key={r.id}>
-                  <th scope="row">
-                    <Link href={boardHref({ ...query, lc: r.id })}>{r.label}</Link>
-                  </th>
-                  {r.cells.map((v, i) => (
-                    <td key={board.columns[i].key} className={s.num}>
-                      {v === null ? (
-                        <span className={s.dash} title="Not a step in this LC">
-                          –
-                        </span>
-                      ) : (
-                        v || <span className="t-subtle">0</span>
-                      )}
-                    </td>
-                  ))}
-                  {r.outcomes.map((v, i) => (
-                    <td key={board.outcomes[i].key} className={s.num}>
-                      {v || <span className="t-subtle">0</span>}
-                    </td>
-                  ))}
-                </tr>
-              ))}
-              {board.unassigned > 0 && (
+          <div className={s.tableScroll}>
+            <table className="data-table">
+              <thead>
                 <tr>
-                  <th scope="row">
-                    <Link href={boardHref({ ...query, lc: "none" })}>No committee</Link>
-                  </th>
-                  <td className={s.num}>{board.unassigned}</td>
-                  <td colSpan={board.columns.length + board.outcomes.length - 1} />
+                  <th scope="col">Committee</th>
+                  {board.columns.map((c) => (
+                    <th key={c.key} scope="col" className={s.num}>
+                      {c.label}
+                    </th>
+                  ))}
+                  {board.outcomes.map((o) => (
+                    <th key={o.key} scope="col" className={s.num}>
+                      {o.label}
+                    </th>
+                  ))}
                 </tr>
-              )}
-              <tr className={s.total}>
-                <th scope="row">Total</th>
-                {totals.map((v, i) => (
-                  <td key={board.columns[i].key} className={s.num}>
-                    {v + (i === 0 ? board.unassigned : 0)}
-                  </td>
+              </thead>
+              <tbody>
+                {board.rows.map((r) => (
+                  <tr key={r.id}>
+                    <th scope="row">
+                      <Link href={boardHref({ ...query, lc: r.id })}>{r.label}</Link>
+                    </th>
+                    {r.cells.map((v, i) => (
+                      <td key={board.columns[i].key} className={s.num}>
+                        {v === null ? (
+                          <span className={s.dash} title="Not a step in this LC">
+                            –
+                          </span>
+                        ) : (
+                          v || <span className="t-subtle">0</span>
+                        )}
+                      </td>
+                    ))}
+                    {r.outcomes.map((v, i) => (
+                      <td key={board.outcomes[i].key} className={s.num}>
+                        {v || <span className="t-subtle">0</span>}
+                      </td>
+                    ))}
+                  </tr>
                 ))}
-                {outcomeTotals.map((v, i) => (
-                  <td key={board.outcomes[i].key} className={s.num}>
-                    {v}
-                  </td>
-                ))}
-              </tr>
-            </tbody>
-          </table>
+                {board.unassigned > 0 && (
+                  <tr>
+                    <th scope="row">
+                      <Link href={boardHref({ ...query, lc: "none" })}>No committee</Link>
+                    </th>
+                    <td className={s.num}>{board.unassigned}</td>
+                    <td colSpan={board.columns.length + board.outcomes.length - 1} />
+                  </tr>
+                )}
+                <tr className={s.total}>
+                  <th scope="row">Total</th>
+                  {totals.map((v, i) => (
+                    <td key={board.columns[i].key} className={s.num}>
+                      {v + (i === 0 ? board.unassigned : 0)}
+                    </td>
+                  ))}
+                  {outcomeTotals.map((v, i) => (
+                    <td key={board.outcomes[i].key} className={s.num}>
+                      {v}
+                    </td>
+                  ))}
+                </tr>
+              </tbody>
+            </table>
+          </div>
         </div>
         <div className={s.stack}>
           <RoundsCard rounds={roundList.map((r) => ({ id: r.id, name: r.name, opensOn: r.opensOn, closesOn: r.closesOn, applications: r.applications }))} manage={manageRounds} />

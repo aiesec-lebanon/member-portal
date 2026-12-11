@@ -7,3 +7,4 @@
 .group th span { margin-left: 8px; font-weight: 500; font-size: 13.5px; color: var(--text-muted); }
 .below { max-width: 1040px; margin-top: 16px; }
 .notice { max-width: 1040px; margin-bottom: 16px; }
+.scroll { max-width: 1040px; overflow-x: auto; }

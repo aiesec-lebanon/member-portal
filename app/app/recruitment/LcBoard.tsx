@@ -32,53 +32,55 @@ export function RoundPicker({ rounds, round, query }: { rounds: RoundOption[]; r
 function Rows({ rows, action }: { rows: ApplicantRow[]; action?: (row: ApplicantRow) => React.ReactNode }) {
   if (rows.length === 0) return <p className={s.empty}>No one here.</p>;
   return (
-    <table className="data-table">
-      <thead>
-        <tr>
-          <th scope="col">Name</th>
-          <th scope="col">Area of interest</th>
-          <th scope="col">Applied</th>
-          <th scope="col">
-            <span className="sr-only">CV</span>
-          </th>
-          {action && (
+    <div className={s.tableScroll}>
+      <table className="data-table">
+        <thead>
+          <tr>
+            <th scope="col">Name</th>
+            <th scope="col">Area of interest</th>
+            <th scope="col">Applied</th>
             <th scope="col">
-              <span className="sr-only">Action</span>
+              <span className="sr-only">CV</span>
             </th>
-          )}
-        </tr>
-      </thead>
-      <tbody>
-        {rows.map((a) => (
-          <tr key={a.id}>
-            <td>
-              <Link href={`/app/recruitment/${a.id}`} className={s.person}>
-                <span className="avatar avatar-blue" aria-hidden="true">
-                  {initials(a.fullName)}
-                </span>
-                <strong>{a.fullName}</strong>
-                {a.twice && (
-                  <span className="tag tag-warning" title="Applied twice this round">
-                    <CopyCheck className="ic" aria-hidden />
-                    Twice
-                  </span>
-                )}
-                {a.keptFrom && (
-                  <span className="tag tag-teal" title={`Kept from ${a.keptFrom}`}>
-                    <History className="ic" aria-hidden />
-                    {a.keptFrom}
-                  </span>
-                )}
-              </Link>
-            </td>
-            <td>{a.area}</td>
-            <td className="t-num">{dayMonth(a.submittedAt)}</td>
-            <td className={s.icon}>{a.hasCv && <Paperclip className="ic" aria-label="Has a CV" />}</td>
-            {action && <td>{action(a)}</td>}
+            {action && (
+              <th scope="col">
+                <span className="sr-only">Action</span>
+              </th>
+            )}
           </tr>
-        ))}
-      </tbody>
-    </table>
+        </thead>
+        <tbody>
+          {rows.map((a) => (
+            <tr key={a.id}>
+              <td>
+                <Link href={`/app/recruitment/${a.id}`} className={s.person}>
+                  <span className="avatar avatar-blue" aria-hidden="true">
+                    {initials(a.fullName)}
+                  </span>
+                  <strong>{a.fullName}</strong>
+                  {a.twice && (
+                    <span className="tag tag-warning" title="Applied twice this round">
+                      <CopyCheck className="ic" aria-hidden />
+                      Twice
+                    </span>
+                  )}
+                  {a.keptFrom && (
+                    <span className="tag tag-teal" title={`Kept from ${a.keptFrom}`}>
+                      <History className="ic" aria-hidden />
+                      {a.keptFrom}
+                    </span>
+                  )}
+                </Link>
+              </td>
+              <td>{a.area}</td>
+              <td className="t-num">{dayMonth(a.submittedAt)}</td>
+              <td className={s.icon}>{a.hasCv && <Paperclip className="ic" aria-label="Has a CV" />}</td>
+              {action && <td>{action(a)}</td>}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
   );
 }
 
