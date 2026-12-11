@@ -37,6 +37,16 @@ describe("itemSchema", () => {
     expect(parsed.state?.values.body).toBe("Trips.");
   });
 
+  it("ignores fields a section doesn't use, sent or not", () => {
+    expect(parseForm(numbers, form({ title: "2", body: "Local committees", intent: "publish" })).data).toEqual({
+      title: "2",
+      body: "Local committees",
+      note: "",
+      image: null,
+      visible: true,
+    });
+  });
+
   it("allows no photo", () => {
     expect(parseForm(events, form({ title: "A", note: "B", body: "C", image: "", intent: "draft" })).data?.image).toBeNull();
   });

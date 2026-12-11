@@ -9,7 +9,7 @@ const EMPTY = "This can't be empty.";
 const tooLong = (max: number) => `Keep it to ${max} characters or fewer.`;
 
 const text = (max: number) => z.string().trim().min(1, EMPTY).max(max, tooLong(max));
-const blank = z.unknown().transform(() => "");
+const blank = z.unknown().optional().transform(() => "");
 const field = (def?: FieldDef) => (def ? text(def.max) : blank);
 // An empty or missing answer is null.
 const optional = <T extends z.ZodType>(schema: T) => z.preprocess((v) => (v === "" || v === undefined ? null : v), schema.nullable());
@@ -21,7 +21,7 @@ export type ItemInput = { title: string; body: string; note: string; image: Phot
 export function itemSchema(def: SectionDef): z.ZodType<ItemInput> {
   const photo = optional(z.enum(Object.keys(PHOTOS) as [PhotoKey, ...PhotoKey[]], { error: "Pick a photo from the list." }));
   return z
-    .object({ title: field(def.title), body: field(def.body), note: field(def.note), image: def.photo ? photo : z.unknown().transform(() => null), intent })
+    .object({ title: field(def.title), body: field(def.body), note: field(def.note), image: def.photo ? photo : z.unknown().optional().transform(() => null), intent })
     .transform(({ intent, ...item }) => ({ ...item, visible: intent === "publish" }));
 }
 
