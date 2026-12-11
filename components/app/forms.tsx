@@ -1,16 +1,22 @@
 "use client";
 
 import { CircleAlert } from "lucide-react";
-import { createContext, type ReactNode, use, useActionState, useId } from "react";
+import { createContext, type ReactNode, use, useActionState, useEffect, useId, useRef } from "react";
 import { useFormStatus } from "react-dom";
 
 import { buttonClass } from "@/components/ui/Button";
 import type { FormState } from "@/lib/forms";
 import { cn } from "@/lib/utils";
 
-const FormContext = createContext<FormState>(null);
+const FormContext = createContext<{ state: FormState; prefix: string }>({ state: null, prefix: "f" });
 
 type FormAction = (state: FormState, formData: FormData) => Promise<FormState>;
+
+// Fields inside read their errors and typed values from here.
+export function FormStateProvider({ state, children }: { state: FormState; children: ReactNode }) {
+  const prefix = useId().replace(/[^\w-]/g, "");
+  return <FormContext value={{ state, prefix }}>{children}</FormContext>;
+}
 
 // A form whose server action can send back per-field errors. What was typed survives a failed save.
 export function ActionForm({ action, children, className }: { action: FormAction; children: ReactNode; className?: string }) {
@@ -23,16 +29,47 @@ export function ActionForm({ action, children, className }: { action: FormAction
           <p>{state.message}</p>
         </div>
       )}
-      <FormContext value={state}>{children}</FormContext>
+      <FormStateProvider state={state}>{children}</FormStateProvider>
     </form>
+  );
+}
+
+// Names each field to fix, with a link to it.
+export function ErrorSummary({ title, labels }: { title: string; labels: Record<string, string> }) {
+  const { state, prefix } = use(FormContext);
+  const box = useRef<HTMLDivElement>(null);
+  useEffect(() => box.current?.focus(), [state]);
+  const fields = Object.keys(state?.errors ?? {}).filter((name) => labels[name]);
+  if (!state?.message && fields.length === 0) return null;
+  return (
+    <div className="alert alert-danger error-summary" role="alert" tabIndex={-1} ref={box}>
+      <CircleAlert className="ic" aria-hidden />
+      <div>
+        <strong>{title}</strong>{" "}
+        {fields.length > 0 ? (
+          <>
+            Fix {fields.length === 1 ? "1 field" : `${fields.length} fields`} and send it again:{" "}
+            {fields.map((name, i) => (
+              <span key={name}>
+                {i > 0 && (i === fields.length - 1 ? " and " : ", ")}
+                <a href={`#${prefix}-${name}`}>{labels[name].toLowerCase()}</a>
+              </span>
+            ))}
+            . Your other answers are still here.
+          </>
+        ) : (
+          state?.message
+        )}
+      </div>
+    </div>
   );
 }
 
 type FieldProps = { name: string; label: string; hint?: string; className?: string };
 
 function useField(name: string, hint?: string) {
-  const state = use(FormContext);
-  const id = useId();
+  const { state, prefix } = use(FormContext);
+  const id = `${prefix}-${name}`;
   const error = state?.errors[name];
   const describedBy = [hint && `${id}-hint`, error && `${id}-error`].filter(Boolean).join(" ") || undefined;
   return { id, error, typed: state?.values[name], describedBy };
@@ -66,9 +103,20 @@ export function TextField({
   long,
   required,
   type = "text",
-}: FieldProps & { value: string; max?: number; long?: boolean; required?: boolean; type?: "text" | "email" | "date" }) {
+  ...extra
+}: FieldProps & {
+  value: string;
+  max?: number;
+  long?: boolean;
+  required?: boolean;
+  type?: "text" | "email" | "date" | "tel";
+  autoComplete?: string;
+  inputMode?: "numeric" | "email" | "tel";
+  placeholder?: string;
+}) {
   const { id, error, typed, describedBy } = useField(name, hint);
   const props = {
+    ...extra,
     id,
     name,
     defaultValue: typed ?? value,
@@ -93,12 +141,23 @@ export function SelectField({
   className,
   value,
   options,
-}: FieldProps & { value: string; options: { value: string; label: string }[] }) {
+  required,
+}: FieldProps & { value: string; options: { value: string; label: string }[]; required?: boolean }) {
   const { id, error, typed, describedBy } = useField(name, hint);
   return (
     <div className={cn("field", error && "is-error", className)}>
       <label htmlFor={id}>{label}</label>
-      <select className="select" id={id} name={name} defaultValue={typed ?? value} aria-invalid={error ? true : undefined} aria-describedby={describedBy}>
+      <select
+        // React's form reset ignores a changed defaultValue on a select, so remount it.
+        key={typed ?? value}
+        className="select"
+        id={id}
+        name={name}
+        defaultValue={typed ?? value}
+        required={required}
+        aria-invalid={error ? true : undefined}
+        aria-describedby={describedBy}
+      >
         {options.map((o) => (
           <option key={o.value} value={o.value}>
             {o.label}
@@ -110,8 +169,8 @@ export function SelectField({
   );
 }
 
-export function CheckField({ name, label, checked }: { name: string; label: string; checked: boolean }) {
-  const state = use(FormContext);
+export function CheckField({ name, label, checked }: { name: string; label: ReactNode; checked: boolean }) {
+  const { state } = use(FormContext);
   const { id, error, describedBy } = useField(name);
   const defaultChecked = state ? state.values[name] === "on" : checked;
   return (
@@ -140,10 +199,10 @@ export function PublishButtons() {
   );
 }
 
-export function SaveButton({ children }: { children: ReactNode }) {
+export function SaveButton({ children, size = "md" }: { children: ReactNode; size?: "md" | "lg" }) {
   const { pending } = useFormStatus();
   return (
-    <button className={buttonClass({ variant: "primary" })} type="submit" disabled={pending}>
+    <button className={buttonClass({ variant: "primary", size })} type="submit" disabled={pending}>
       {children}
     </button>
   );

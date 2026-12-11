@@ -240,6 +240,8 @@ a.card:hover { transform: translateY(-3px); box-shadow: var(--shadow-md); }
 .alert { display: flex; gap: 12px; padding: 14px 16px; border-radius: var(--radius-md); border: 1px solid var(--border); background: var(--surface); font-size: 15px; }
 .alert .ic { margin-top: 1px; }
 .alert-danger { background: var(--danger-soft); border-color: transparent; }
+.error-summary { scroll-margin-top: 96px; }
+.error-summary:focus { outline: none; }
 .alert-danger .ic { color: var(--danger-text); }
 .alert-info { background: var(--primary-soft); border-color: transparent; }
 .alert-info .ic { color: var(--primary-text); }
