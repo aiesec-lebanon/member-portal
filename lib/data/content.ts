@@ -8,6 +8,7 @@ import { sectionDef } from "@/lib/content/sections";
 import { PAGE_TEXT, PAGE_TEXT_KEYS, type PageText } from "@/lib/content/text";
 import { recordAudit } from "@/lib/data/audit";
 import { db } from "@/lib/db";
+import { log } from "@/lib/log";
 import type { ContentSection, OfficeKind } from "@/lib/generated/prisma/enums";
 
 export const CONTENT_TAG = "content";
@@ -53,14 +54,19 @@ function toQuote(q: Omit<Quote, "consentGivenOn"> & { consentGivenOn: Date | nul
   return { ...q, consentGivenOn: q.consentGivenOn?.toISOString().slice(0, 10) ?? null };
 }
 
+const defaultText = () => Object.fromEntries(PAGE_TEXT_KEYS.map((k) => [k, PAGE_TEXT[k].value])) as PageText;
+const noSections = () => bySection([]);
+
 async function readPageText(): Promise<PageText> {
   const saved = await db().siteText.findMany({ select: { key: true, value: true } });
-  const text = Object.fromEntries(PAGE_TEXT_KEYS.map((k) => [k, PAGE_TEXT[k].value])) as PageText;
+  const text = defaultText();
   for (const { key, value } of saved) if (key in text) text[key as keyof PageText] = value;
   return text;
 }
 
-export async function readPublicContent(): Promise<{ sections: Sections; quotes: Quote[]; text: PageText }> {
+export type PublicContent = { sections: Sections; quotes: Quote[]; text: PageText };
+
+export async function readPublicContent(): Promise<PublicContent> {
   const [items, quotes, text] = await Promise.all([
     db().contentItem.findMany({ where: { visible: true }, select: itemSelect, orderBy: ORDER }),
     db().testimonial.findMany({
@@ -73,8 +79,17 @@ export async function readPublicContent(): Promise<{ sections: Sections; quotes:
   return { sections: bySection(items), quotes: quotes.map(toQuote), text };
 }
 
-// What the public pages read. Saving in the editor expires it.
-export const getPublicContent = unstable_cache(readPublicContent, ["public-content"], { tags: [CONTENT_TAG] });
+const cachedPublicContent = unstable_cache(readPublicContent, ["public-content"], { tags: [CONTENT_TAG] });
+
+// What the public pages read. Saving in the editor expires it. Without the database the pages still show their default text.
+export async function getPublicContent(): Promise<PublicContent> {
+  try {
+    return await cachedPublicContent();
+  } catch (error) {
+    log.error("content.unavailable", { error });
+    return { sections: noSections(), quotes: [], text: defaultText() };
+  }
+}
 
 export async function getContentEditor(actor: Actor) {
   authorize(actor, { action: "content.edit" });

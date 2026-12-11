@@ -115,9 +115,9 @@ describe("content editor", () => {
 
   it("saves only the page text that changed", async () => {
     const { text } = await getContentEditor(admin);
-    expect(await savePageText(admin, { ...text, "home.round": "Spring round is open." })).toBe(1);
-    expect(await savePageText(admin, { ...text, "home.round": "Spring round is open." })).toBe(0);
-    expect((await readPublicContent()).text["home.round"]).toBe("Spring round is open.");
+    expect(await savePageText(admin, { ...text, "apply.round": "Spring round is open." })).toBe(1);
+    expect(await savePageText(admin, { ...text, "apply.round": "Spring round is open." })).toBe(0);
+    expect((await readPublicContent()).text["apply.round"]).toBe("Spring round is open.");
     expect(await t.prisma.siteText.count()).toBe(1);
   });
 });
