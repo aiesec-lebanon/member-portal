@@ -72,18 +72,18 @@ const BASES = [
 ];
 
 const WHO_SEES = [
-  ["Your application", "The talent management team and the local committee (LC) you are assigned to."],
+  ["Your application", "The member experience team of the local committee (LC) you are assigned to, and of the national board."],
   [
     "Names, roles and teams",
     "Members: their own LC and the national board, this term. LC leaders: their LC, every term. National board members: every committee, every term.",
   ],
   [
     "Your full record, with your details",
-    "Your LC president, the LC vice president for your function and the LC vice presidents for talent management and member experience. Nationally, the national president and the board members for talent management and member experience.",
+    "Your LC president, the LC vice president for your function and the LC vice president for member experience. Nationally, the national president and the board member for member experience.",
   ],
   [
     "Your emergency contact and last sign-in",
-    "Your LC president, the LC vice presidents for talent management and member experience, the national president and the board members for those functions.",
+    "Your LC president, the LC vice president for member experience, the national president and the board member for member experience.",
   ],
   ["Any of it, when needed", "The member who runs the portal, to keep it working and answer privacy requests."],
 ];

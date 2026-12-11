@@ -44,7 +44,7 @@ function Details({ details: d, now }: { details: PersonDetailsView | null; now: 
 }
 
 const lock = (
-  <span className={styles.lock} title="Only presidents and TM and MX VPs see this">
+  <span className={styles.lock} title="Only presidents and MXP VPs see this">
     <Lock className="ic" aria-hidden />
     <span className="sr-only">Private</span>
   </span>

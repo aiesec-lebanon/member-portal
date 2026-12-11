@@ -103,7 +103,7 @@ export default async function YourDataPage(props: PageProps<"/app/privacy">) {
           <h2 id="else-title" className="t-h3">
             Something else
           </h2>
-          <p>Wrong name or role? Ask your LCVP TM to fix it in EXPA.</p>
+          <p>Wrong name or role? Ask your LCVP MXP to fix it in EXPA.</p>
           <p>
             For anything else, write to <a href={`mailto:${email}`}>{email}</a> or read the <Link href="/privacy">privacy notice</Link>.
           </p>

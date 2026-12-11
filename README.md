@@ -35,12 +35,12 @@ Roles come from EXPA positions, through rules stored in the `role_rules` table.
 |---|---|
 | Every member | Their own record. Names, roles and teams in their LC and the MC this term |
 | LCP | Names and roles in their LC, and every full record there |
-| LCVP | Names and roles in their LC. Full records of people in their function; TM and MX vice presidents see everyone in the LC |
-| MCP, MCVP TM, MCVP MX | Names, roles and full records across AIESEC in Lebanon |
+| LCVP | Names and roles in their LC. Full records of people in their function; the LCVP MXP sees everyone in the LC |
+| MCP, MCVP MXP | Names, roles and full records across AIESEC in Lebanon |
 | Other MCVPs | Names and roles across AIESEC in Lebanon |
 | MCM IM | Platform admin and data protection officer: public site editor, privacy requests, audit log. No member records through this role. |
 
-Anyone who can open a full record sees the details. The emergency contact and last sign-in are only for the person, the LCP, the LCVPs TM and MX of their LC, the MCP and the MCVPs TM and MX.
+Anyone who can open a full record sees the details. The emergency contact and last sign-in are only for the person, the LCP and LCVP MXP of their LC, the MCP and the MCVP MXP.
 
 ### Members' details from EXPA
 

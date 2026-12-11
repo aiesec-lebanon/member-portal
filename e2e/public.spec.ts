@@ -46,7 +46,7 @@ test("an application explains each mistake, keeps the answers and then goes thro
   await page.getByLabel("Date of birth").fill("14 / 05 / 2005");
   await page.getByRole("button", { name: "Send application" }).click();
   await expect(page.getByRole("heading", { name: "Application sent" })).toBeFocused();
-  await expect(page.getByText("It's with the talent team at AIESEC in LAU.")).toBeVisible();
+  await expect(page.getByText("It's with AIESEC in LAU.")).toBeVisible();
   await expect(page.getByText("No, deleted 3 months after the round ends")).toBeVisible();
 
   const sent = await (await request.get(`${STUB}/sheets`)).json();

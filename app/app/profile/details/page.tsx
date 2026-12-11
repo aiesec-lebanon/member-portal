@@ -51,7 +51,7 @@ export default async function DetailsPage() {
 
       <div className={cn("card", styles.who)}>
         <ShieldCheck className="ic" aria-hidden />
-        <p>Seen only by your LCP, the MCP, your team&apos;s VP and the TM and MX VPs.</p>
+        <p>Seen only by your LCP, the MCP, your team&apos;s VP and the MXP VPs.</p>
       </div>
 
       <section className={cn("card", styles.card)} aria-label="Your details">
@@ -111,7 +111,7 @@ export default async function DetailsPage() {
           </fieldset>
           <fieldset>
             <legend>Emergency contact</legend>
-            <p className={styles.note}>Who we call if something happens at an AIESEC event. Let them know. Only presidents and TM and MX VPs see it.</p>
+            <p className={styles.note}>Who we call if something happens at an AIESEC event. Let them know. Only presidents and MXP VPs see it.</p>
             <div className={styles.pair}>
               <TextField name="emergencyName" label="Contact's name" autoComplete="off" value={d?.emergencyName ?? ""} max={100} />
               <TextField name="emergencyRelation" label="Relationship" value={d?.emergencyRelation ?? ""} placeholder="Such as parent or sibling" max={40} />

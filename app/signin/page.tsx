@@ -16,7 +16,7 @@ import styles from "./signin.module.css";
 export const metadata: Metadata = { title: "Sign in to the member portal" };
 
 const ERRORS: Record<string, string> = {
-  not_member: "This account has no position in AIESEC in Lebanon. Just joined? Ask your LCVP TM to add it in EXPA.",
+  not_member: "This account has no position in AIESEC in Lebanon. Just joined? Ask your LCVP MXP to add it in EXPA.",
   cancelled: "Sign-in was cancelled.",
   expired: "Sign-in took too long or started in another browser. Please try again.",
   busy: "Too many sign-in attempts from your network. Wait ten minutes and try again.",

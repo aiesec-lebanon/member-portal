@@ -110,7 +110,7 @@ function Done({ sent, steps, contactEmail }: { sent: Sent; steps: Props["steps"]
         Application sent
       </h1>
       <p className="t-lead">
-        Thank you, {sent.firstName}. It&apos;s with the talent team at {sent.committee}.
+        Thank you, {sent.firstName}. It&apos;s with {sent.committee}.
       </p>
       <dl className={styles.sum}>
         <dt>Kept after the round</dt>
