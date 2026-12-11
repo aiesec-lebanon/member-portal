@@ -2,7 +2,7 @@ import type { NextConfig } from "next";
 
 const isDev = process.env.NODE_ENV === "development";
 
-// Next.js and framer-motion need inline scripts and styles (no nonces: pages stay static)
+// Next.js and the theme script need inline scripts and styles (no nonces, to keep pages cacheable)
 const contentSecurityPolicy = [
   "default-src 'self'",
   `script-src 'self' 'unsafe-inline'${isDev ? " 'unsafe-eval'" : ""}`,
@@ -21,16 +21,6 @@ const nextConfig: NextConfig = {
   // The e2e stack builds into its own folder so it can run beside `npm run dev`.
   distDir: process.env.NEXT_DIST_DIR || ".next",
   poweredByHeader: false,
-  images: {
-    remotePatterns: [
-      {
-        protocol: "https",
-        hostname: "images.unsplash.com",
-        port: "",
-        pathname: "/**",
-      },
-    ],
-  },
   async headers() {
     return [
       {
