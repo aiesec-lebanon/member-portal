@@ -26,6 +26,9 @@ const ACTIONS: Record<string, string> = {
   "content.reorder": "Reordered site content",
   "content.show": "Showed site content",
   "content.hide": "Hid site content",
+  "offer.create": "Added a partner offer",
+  "offer.update": "Edited a partner offer",
+  "offer.delete": "Deleted a partner offer",
 };
 const TARGETS: Record<string, string> = {
   person: "Person",
@@ -33,6 +36,7 @@ const TARGETS: Record<string, string> = {
   content_item: "Site content",
   testimonial: "Member quote",
   site_text: "Page text",
+  offer: "Partner offer",
 };
 
 const parseDate = (value: string | string[] | undefined) => {
