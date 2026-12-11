@@ -5,6 +5,8 @@ const schema = z.object({
   GOOGLE_SCRIPT_URL: z.url(),
   DATABASE_URL: z.string().min(1).optional(),
   DATABASE_CA_CERT: z.string().optional(),
+  GIS_GRAPHQL_URL: z.url().default("https://gis-api.aiesec.org/graphql"),
+  GIS_SERVICE_TOKEN: z.string().min(1).optional(),
 });
 
 export type Env = z.infer<typeof schema>;
@@ -17,7 +19,9 @@ export function env(): Env {
 }
 
 export function parseEnv(source: Record<string, string | undefined>): Env {
-  const result = schema.safeParse(source);
+  // A blank line in an env file means "not set".
+  const set = Object.fromEntries(Object.entries(source).filter(([, value]) => value !== ""));
+  const result = schema.safeParse(set);
   if (!result.success) {
     const names = result.error.issues.map((issue) => issue.path.join("."));
     throw new Error(`Missing or invalid environment variables: ${names.join(", ")}`);
