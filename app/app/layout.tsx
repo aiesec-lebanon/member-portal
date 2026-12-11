@@ -55,15 +55,13 @@ export default async function AppLayout({ children }: LayoutProps<"/app">) {
               <strong>{me.fullName}</strong>
               {role}
             </p>
-            {nav.admin.length > 0 && (
-              <nav className="account-links" aria-label="Admin">
-                {nav.admin.map((item) => (
-                  <NavLink key={item.href} href={item.href} icon={item.icon}>
-                    {item.label}
-                  </NavLink>
-                ))}
-              </nav>
-            )}
+            <nav className="account-links" aria-label="Account">
+              {[...nav.account, ...nav.admin].map((item) => (
+                <NavLink key={item.href} href={item.href} icon={item.icon}>
+                  {item.label}
+                </NavLink>
+              ))}
+            </nav>
             <div className="account-actions">
               <ThemeToggle />
               <SignOutButton withLabel />
@@ -85,6 +83,13 @@ export default async function AppLayout({ children }: LayoutProps<"/app">) {
           </div>
           <div className="nav-group">
             {nav.main.map((item) => (
+              <NavLink key={item.href} href={item.href} icon={item.icon}>
+                {item.label}
+              </NavLink>
+            ))}
+          </div>
+          <div className="nav-group">
+            {nav.account.map((item) => (
               <NavLink key={item.href} href={item.href} icon={item.icon}>
                 {item.label}
               </NavLink>

@@ -183,7 +183,8 @@ export default async function PrivacyPage() {
             <h2 id="rights">Your rights</h2>
             <p>
               You can ask for access to your data and a copy of it, correction, erasure, restriction, or object to its use, and withdraw
-              consent at any time. Write to {mail}. We answer within one month (extendable by two months for complex requests, in which
+              consent at any time. Members can download a copy of their data and ask for its deletion themselves, from Your data in the
+              portal. For anything else, write to {mail}. We answer within one month (extendable by two months for complex requests, in which
               case we tell you within the first month) and may first ask you to confirm who you are. You can also complain to the
               supervisory authority where you live or work. In the EU this can also be the Dutch Autoriteit Persoonsgegevens, through our EU
               representative; in the UK, the Information Commissioner&apos;s Office.

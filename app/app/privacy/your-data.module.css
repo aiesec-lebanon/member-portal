@@ -1,0 +1,15 @@
+.grid { display: grid; gap: 16px; max-width: 760px; }
+.section { padding: 24px; }
+.section h2 { margin-bottom: 8px; }
+.section > p { color: var(--text-muted); }
+.section > p + p { margin-top: 8px; }
+.held { margin: 16px 0 0; display: grid; grid-template-columns: max-content 1fr; gap: 12px 24px; font-size: 15px; }
+.held dt { font-weight: 600; }
+.held dd { margin: 0; color: var(--text-muted); }
+.actions { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-top: 18px; }
+.confirm { display: grid; gap: 14px; margin-top: 16px; }
+@media (max-width: 640px) {
+  .section { padding: 20px; }
+  .held { grid-template-columns: 1fr; gap: 2px; }
+  .held dd + dt { margin-top: 10px; }
+}
