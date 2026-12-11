@@ -1,4 +1,4 @@
-import { isActive } from "@/lib/access/roles";
+import { isActive, startOfUtcDay } from "@/lib/access/roles";
 import { revokePersonSessions } from "@/lib/auth/session";
 import type { PrismaClient } from "@/lib/generated/prisma/client";
 
@@ -21,9 +21,22 @@ export async function revokeLeavers(prisma: PrismaClient, now = new Date()): Pro
 }
 
 // Name, EXPA id and role history stay as the legacy record.
-export async function erasePersonalData(tx: Pick<PrismaClient, "session" | "person">, ids: number[], now: Date) {
+export async function erasePersonalData(tx: Pick<PrismaClient, "session" | "person" | "personDetails">, ids: number[], now: Date) {
   await tx.session.deleteMany({ where: { personId: { in: ids } } });
+  await tx.personDetails.deleteMany({ where: { personId: { in: ids } } });
   await tx.person.updateMany({ where: { id: { in: ids } }, data: { lastActiveAt: null, optOutOfStatistics: false, purgedAt: now } });
+}
+
+// An emergency contact is only needed while someone is a member.
+export async function clearEmergencyContacts(prisma: PrismaClient, now = new Date()): Promise<number> {
+  const { count } = await prisma.personDetails.updateMany({
+    where: {
+      OR: [{ emergencyName: { not: null } }, { emergencyRelation: { not: null } }, { emergencyPhone: { not: null } }],
+      person: { positions: { none: { OR: [{ endsOn: null }, { endsOn: { gte: startOfUtcDay(now) } }] } } },
+    },
+    data: { emergencyName: null, emergencyRelation: null, emergencyPhone: null },
+  });
+  return count;
 }
 
 // Personal data goes 24 months after the last position ends and the last visit.

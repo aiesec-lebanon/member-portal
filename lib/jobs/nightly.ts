@@ -1,4 +1,4 @@
-import { revokeLeavers, purgeExpired, cleanUp } from "@/lib/jobs/retention";
+import { cleanUp, clearEmergencyContacts, purgeExpired, revokeLeavers } from "@/lib/jobs/retention";
 import { syncFromGis } from "@/lib/jobs/sync";
 import type { PrismaClient } from "@/lib/generated/prisma/client";
 import { GisError, type GisClient } from "@/lib/gis/client";
@@ -21,9 +21,11 @@ export async function runNightly(prisma: PrismaClient, gis: Pick<GisClient, "chi
   }
 
   const revoked = synced ? await revokeLeavers(prisma, now) : 0;
+  // Stale positions could miss a new role, so this also waits for a good sync.
+  const emergencyContacts = synced ? await clearEmergencyContacts(prisma, now) : 0;
   const purged = await purgeExpired(prisma, now);
   const cleaned = await cleanUp(prisma, now);
-  const counts = { ...synced, full, revoked, purged, ...cleaned };
+  const counts = { ...synced, full, revoked, emergencyContacts, purged, ...cleaned };
 
   if (synced) await prisma.syncRun.update({ where: { id: run.id }, data: { status: "SUCCEEDED", finishedAt: new Date(), counts } });
   log.info("nightly.done", { ok: Boolean(synced), ...counts });

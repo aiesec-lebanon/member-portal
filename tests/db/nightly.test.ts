@@ -111,6 +111,27 @@ describe("nightly job", () => {
   });
 
   describe("retention", () => {
+    it("clears emergency contacts once the last position has ended, and only after a good sync", async () => {
+      const contact = { emergencyName: "Mona", emergencyRelation: "Mother", emergencyPhone: "+9613123456" };
+      await t.prisma.personDetails.createMany({
+        data: [
+          { personId: 42, phone: "+96171234567", ...contact },
+          { personId: 43, phone: "+96170000000", ...contact },
+        ],
+      });
+
+      expect((await runNightly(t.prisma, gis(true), now)).emergencyContacts).toBe(0);
+      expect((await runNightly(t.prisma, gis(), now)).emergencyContacts).toBe(1);
+
+      expect(await t.prisma.personDetails.findUniqueOrThrow({ where: { personId: 43 } })).toMatchObject({
+        phone: "+96170000000",
+        emergencyName: null,
+        emergencyRelation: null,
+        emergencyPhone: null,
+      });
+      expect(await t.prisma.personDetails.findUniqueOrThrow({ where: { personId: 42 } })).toMatchObject(contact);
+    });
+
     it("clears personal data 24 months after the last position and visit, keeping the legacy record", async () => {
       await t.prisma.person.createMany({
         data: [
@@ -125,6 +146,7 @@ describe("nightly job", () => {
         ],
       });
       await createSession(t.prisma, 50, daysAgo(800));
+      await t.prisma.personDetails.create({ data: { personId: 50, phone: "+96171234567" } });
 
       const result = await runNightly(t.prisma, gis(), now);
 
@@ -137,6 +159,7 @@ describe("nightly job", () => {
       });
       expect(await t.prisma.position.count({ where: { personId: 50 } })).toBe(1);
       expect(await t.prisma.session.count({ where: { personId: 50 } })).toBe(0);
+      expect(await t.prisma.personDetails.count({ where: { personId: 50 } })).toBe(0);
       expect((await t.prisma.person.findUniqueOrThrow({ where: { id: 51 } })).purgedAt).toBeNull();
     });
 

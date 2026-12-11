@@ -28,7 +28,7 @@ const norm = (value: string | null) => (value ?? "").trim().toLowerCase();
 
 const words = (value: string | null) => ` ${norm(value).replace(/[^a-z0-9]+/g, " ")} `;
 
-function startOfUtcDay(now: Date): Date {
+export function startOfUtcDay(now: Date): Date {
   return new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate()));
 }
 

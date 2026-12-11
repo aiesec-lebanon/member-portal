@@ -100,6 +100,7 @@ describe("privacy requests", () => {
     const rana42 = await t.prisma.person.findUniqueOrThrow({ where: { id: 42 } });
     expect(rana42.purgedAt).not.toBeNull();
     expect(await t.prisma.session.count({ where: { personId: 42 } })).toBe(0);
+    expect(await t.prisma.personDetails.count({ where: { personId: 42 } })).toBe(0);
     expect(await t.prisma.position.count({ where: { personId: 42 } })).toBe(1);
   });
 
@@ -108,6 +109,7 @@ describe("privacy requests", () => {
     expect(await closePrivacyRequest(dpo, request.id, "REJECTED")).toBe(true);
     expect((await t.prisma.person.findUniqueOrThrow({ where: { id: 43 } })).purgedAt).toBeNull();
     expect(await t.prisma.session.count({ where: { personId: 43 } })).toBe(1);
+    expect(await t.prisma.personDetails.count({ where: { personId: 43 } })).toBe(1);
   });
 });
 
