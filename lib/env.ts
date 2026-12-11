@@ -13,6 +13,7 @@ const schema = z.object({
   AIESEC_REDIRECT_URI: z.url().optional(),
   OAUTH_PKCE: z.enum(["true", "false"]).default("false").transform((v) => v === "true"),
   SESSION_SECRET: z.string().min(32).optional(),
+  CRON_SECRET: z.string().min(32).optional(),
 });
 
 export type Env = z.infer<typeof schema>;
