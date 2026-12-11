@@ -42,6 +42,16 @@ enum SyncStatus {
   FAILED
 }
 
+/// Lists on the public site. Each section reads title, body and note its own way.
+enum ContentSection {
+  STAT
+  ACTIVITY
+  PATH_STEP
+  EVENT
+  FAQ
+  UNIVERSITY
+}
+
 /// Ids are the GIS (EXPA) ids, so nothing is duplicated beyond what the tool needs.
 model Person {
   id                 Int       @id
@@ -60,15 +70,16 @@ model Person {
 }
 
 model Office {
-  id        Int        @id
-  name      String
-  tag       String?
-  kind      OfficeKind
-  parentId  Int?       @map("parent_id")
-  parent    Office?    @relation("OfficeTree", fields: [parentId], references: [id])
-  children  Office[]   @relation("OfficeTree")
-  positions Position[]
-  updatedAt DateTime   @updatedAt @map("updated_at")
+  id           Int           @id
+  name         String
+  tag          String?
+  kind         OfficeKind
+  parentId     Int?          @map("parent_id")
+  parent       Office?       @relation("OfficeTree", fields: [parentId], references: [id])
+  children     Office[]      @relation("OfficeTree")
+  positions    Position[]
+  testimonials Testimonial[]
+  updatedAt    DateTime      @updatedAt @map("updated_at")
 
   @@index([parentId])
   @@map("offices")
@@ -172,4 +183,48 @@ model SyncRun {
 
   @@index([startedAt])
   @@map("sync_runs")
+}
+
+/// Edited by the platform admin; public pages read only visible rows.
+model ContentItem {
+  id        String         @id @default(uuid()) @db.Uuid
+  section   ContentSection
+  title     String
+  body      String         @default("")
+  note      String         @default("")
+  /// A key into the photo library in lib/content/photos.ts.
+  image     String?
+  sortOrder Int            @default(0) @map("sort_order")
+  visible   Boolean        @default(true)
+  updatedAt DateTime       @updatedAt @map("updated_at")
+
+  @@index([section, sortOrder])
+  @@map("content_items")
+}
+
+/// A member quote. The database refuses to show one without consent on file.
+model Testimonial {
+  id             String    @id @default(uuid()) @db.Uuid
+  quote          String
+  displayName    String    @map("display_name")
+  role           String
+  officeId       Int?      @map("office_id")
+  office         Office?   @relation(fields: [officeId], references: [id], onDelete: SetNull)
+  consentGivenOn DateTime? @map("consent_given_on") @db.Date
+  consentVersion String?   @map("consent_version")
+  visible        Boolean   @default(false)
+  sortOrder      Int       @default(0) @map("sort_order")
+  updatedAt      DateTime  @updatedAt @map("updated_at")
+
+  @@index([sortOrder])
+  @@map("testimonials")
+}
+
+/// Overrides for single pieces of page text; the defaults live in code.
+model SiteText {
+  key       String   @id
+  value     String
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@map("site_texts")
 }
