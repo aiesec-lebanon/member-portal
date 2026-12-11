@@ -64,6 +64,11 @@ const BASES = [
     text: "Only if you answer it: why you're leaving, whether you'd recommend AIESEC and anything else you add. Your committee's president and member experience team see your answers with your name, so they can improve the experience for others.",
   },
   {
+    title: "Meetings and hours",
+    basis: "Your membership, Art. 6(1)(b)",
+    text: "Which committee meetings you were expected at and whether you came, the hours you log and who confirmed them, and the days you say you'll be away with the reason. Your leaders see them to plan meetings and recognise your work.",
+  },
+  {
     title: "Your emergency contact",
     basis: "Legitimate interest, Art. 6(1)(f)",
     text: "Only if you add one: their name, how they relate to you and their phone number, so we can reach them if something happens to you at an AIESEC activity. Please tell them you shared their details.",

@@ -52,6 +52,16 @@ export default async function YourDataPage(props: PageProps<"/app/privacy">) {
             <dd>
               What you wrote for the next person in each role. <Link href="/app/handover">Edit</Link>
             </dd>
+            <dt>Meetings</dt>
+            <dd>The meetings you were expected at and whether you came.</dd>
+            <dt>Hours</dt>
+            <dd>
+              Hours you logged and who confirmed them. <Link href="/app/hours">Open</Link>
+            </dd>
+            <dt>Away days</dt>
+            <dd>
+              Dates you said you&apos;d be away, with the reason. <Link href="/app/away">Edit</Link>
+            </dd>
             <dt>Sign-ins</dt>
             <dd>When you signed in.</dd>
             <dt>Security log</dt>
@@ -75,7 +85,7 @@ export default async function YourDataPage(props: PageProps<"/app/privacy">) {
             Delete my data
           </h2>
           <p>
-            We delete your details, sign-ins, checklists and exit survey answers and sign you out. Your name, past roles and handovers stay in AIESEC in Lebanon&apos;s
+            We delete your details, sign-ins, checklists, exit survey answers, attendance, hours and away days and sign you out. Your name, past roles and handovers stay in AIESEC in Lebanon&apos;s
             history.
           </p>
           {erasure ? (

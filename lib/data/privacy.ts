@@ -9,7 +9,7 @@ import { erasePersonalData } from "@/lib/jobs/retention";
 // Everything held about the signed-in person, for their own download.
 export async function exportMyData(actor: Actor) {
   const id = actor.personId;
-  const [person, details, positions, sessions, requests, activity, journeys, handovers] = await Promise.all([
+  const [person, details, positions, sessions, requests, activity, journeys, handovers, meetings, hours, away] = await Promise.all([
     db().person.findUnique({
       where: { id },
       select: { id: true, fullName: true, optOutOfStatistics: true, lastActiveAt: true, createdAt: true, updatedAt: true },
@@ -59,9 +59,33 @@ export async function exportMyData(actor: Actor) {
       },
     }),
     db().handover.findMany({ where: { position: { personId: id } }, select: { positionId: true, body: true, updatedAt: true } }),
+    db().meetingInvite.findMany({
+      where: { personId: id },
+      select: { mark: true, markedAt: true, meeting: { select: { title: true, kind: true, startsAt: true, endsAt: true, cancelledAt: true } } },
+      orderBy: { meeting: { startsAt: "desc" } },
+    }),
+    db().hourLog.findMany({
+      where: { personId: id },
+      select: { workedOn: true, minutes: true, what: true, category: true, status: true, note: true, decidedAt: true, createdAt: true },
+      orderBy: { workedOn: "desc" },
+    }),
+    db().awayPeriod.findMany({ where: { personId: id }, select: { startsOn: true, endsOn: true, reason: true, note: true, createdAt: true }, orderBy: { startsOn: "desc" } }),
   ]);
   await recordAudit(db(), { actorPersonId: id, action: "privacy.export" });
-  return { generatedAt: new Date().toISOString(), person, details, positions, sessions, privacyRequests: requests, activity, checklists: journeys, handovers };
+  return {
+    generatedAt: new Date().toISOString(),
+    person,
+    details,
+    positions,
+    sessions,
+    privacyRequests: requests,
+    activity,
+    checklists: journeys,
+    handovers,
+    meetings,
+    hours,
+    away,
+  };
 }
 
 // One open request per kind; asking again returns the open one.
