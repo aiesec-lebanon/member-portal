@@ -6,6 +6,16 @@ import { hasAny } from "@/lib/access/rights";
 
 export type NavItem = { href: string; label: string; icon: ReactNode; count?: number };
 
+const PHONE_FIRST = ["/app", "/app/people", "/app/meetings", "/app/hours"];
+
+// The phone tab bar holds five; past that, four stay and the rest go under More.
+export function phoneTabs(main: NavItem[]): { tabs: NavItem[]; more: NavItem[] } {
+  if (main.length <= 5) return { tabs: main, more: [] };
+  const rank = (item: NavItem) => (PHONE_FIRST.includes(item.href) ? 0 : 1);
+  const keep = new Set([...main].sort((a, b) => rank(a) - rank(b)).slice(0, 4));
+  return { tabs: main.filter((i) => keep.has(i)), more: main.filter((i) => !keep.has(i)) };
+}
+
 export const recruits = (actor: Actor) => Boolean(actor.rights && (hasAny(actor.rights.see) || hasAny(actor.rights.interview)));
 
 // Only pages that exist and that this person may open.

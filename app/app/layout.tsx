@@ -1,4 +1,4 @@
-import { Eye, LogOut } from "lucide-react";
+import { Ellipsis, Eye, LogOut } from "lucide-react";
 import type { Metadata } from "next";
 
 import { NavLink } from "@/components/app/NavLink";
@@ -12,7 +12,7 @@ import { toScoreCount } from "@/lib/data/recruitment/interviews";
 import { initials, officeLabel, termOf } from "@/lib/format";
 
 import { signOutAction } from "./actions";
-import { navFor, recruits } from "./nav";
+import { navFor, phoneTabs, recruits } from "./nav";
 
 export const metadata: Metadata = { title: { default: "Member portal", template: "%s | Member portal" } };
 
@@ -41,6 +41,7 @@ export default async function AppLayout({ children }: LayoutProps<"/app">) {
   const toScore = recruits(actor) ? await toScoreCount(actor) : 0;
   const nav = navFor(actor, { toScore, viewAs: viewAsEnabled() });
   const avatar = initials(me.fullName);
+  const phone = phoneTabs(nav.main);
 
   return (
     <>
@@ -139,11 +140,28 @@ export default async function AppLayout({ children }: LayoutProps<"/app">) {
       </div>
       {nav.main.length > 1 && (
         <nav className="tabbar" aria-label="Main">
-          {nav.main.map((item) => (
+          {phone.tabs.map((item) => (
             <NavLink key={item.href} href={item.href} icon={item.icon}>
               {item.label}
             </NavLink>
           ))}
+          {phone.more.length > 0 && (
+            <details className="tab-more">
+              <summary>
+                <Ellipsis className="ic" aria-hidden />
+                More
+              </summary>
+              <div className="card more-menu">
+                <div className="account-links">
+                  {phone.more.map((item) => (
+                    <NavLink key={item.href} href={item.href} icon={item.icon} count={item.count}>
+                      {item.label}
+                    </NavLink>
+                  ))}
+                </div>
+              </div>
+            </details>
+          )}
         </nav>
       )}
     </>
