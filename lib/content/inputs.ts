@@ -1,18 +1,14 @@
 import { z } from "zod";
 
+import { EMPTY, optional, requiredText, tooLong } from "@/lib/forms";
+
 import { CONSENT_VERSIONS } from "./consent";
 import { PHOTOS, type PhotoKey } from "./photos";
 import type { FieldDef, SectionDef } from "./sections";
 import { PAGE_TEXT, PAGE_TEXT_KEYS, type PageText } from "./text";
 
-const EMPTY = "This can't be empty.";
-const tooLong = (max: number) => `Keep it to ${max} characters or fewer.`;
-
-const text = (max: number) => z.string().trim().min(1, EMPTY).max(max, tooLong(max));
 const blank = z.unknown().optional().transform(() => "");
-const field = (def?: FieldDef) => (def ? text(def.max) : blank);
-// An empty or missing answer is null.
-const optional = <T extends z.ZodType>(schema: T) => z.preprocess((v) => (v === "" || v === undefined ? null : v), schema.nullable());
+const field = (def?: FieldDef) => (def ? requiredText(def.max) : blank);
 
 const intent = z.enum(["publish", "draft"], { error: "Choose to publish or save as a draft." });
 
@@ -40,9 +36,9 @@ const latestConsentDate = () => new Date(Date.now() + 86_400_000).toISOString().
 
 export const quoteSchema: z.ZodType<QuoteInput> = z
   .object({
-    quote: text(280),
-    displayName: text(40),
-    role: text(60),
+    quote: requiredText(280),
+    displayName: requiredText(40),
+    role: requiredText(60),
     officeId: optional(z.coerce.number().int().positive()),
     consentGivenOn: optional(z.iso.date("Use a full date.").refine((d) => d <= latestConsentDate(), "This date is in the future.")),
     consentVersion: optional(z.enum(CONSENT_VERSIONS.map((v) => v.id) as [string, ...string[]], { error: "Pick a wording from the list." })),
