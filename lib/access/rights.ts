@@ -13,6 +13,8 @@ export const RIGHTS = [
   { key: "onboard_setup", label: "Set up checklists", area: "Onboarding" },
   { key: "meet", label: "Run meetings", area: "Meetings" },
   { key: "attendance", label: "See attendance and hours", area: "Meetings" },
+  { key: "announce", label: "Post announcements", area: "Engagement" },
+  { key: "checkin", label: "Check in with members", area: "Engagement" },
 ] as const;
 
 // Neighbouring rights of one area, for the Access page's header.
@@ -107,9 +109,11 @@ export type Rights = {
   onboardSetup: Scope;
   meet: Scope;
   attendance: Scope;
+  announce: Scope;
+  checkin: Scope;
 };
 
-export const NO_RIGHTS: Rights = { admin: false, rounds: false, see: [], move: [], interview: [], setup: [], onboard: [], onboardSetup: [], meet: [], attendance: [] };
+export const NO_RIGHTS: Rights = { admin: false, rounds: false, see: [], move: [], interview: [], setup: [], onboard: [], onboardSetup: [], meet: [], attendance: [], announce: [], checkin: [] };
 
 export function resolveRights(grants: Grant[], matrix: RightRow[]): Rights {
   const held = heldRoles(grants);
@@ -132,6 +136,8 @@ export function resolveRights(grants: Grant[], matrix: RightRow[]): Rights {
     onboardSetup: scope("onboard_setup"),
     meet: scope("meet"),
     attendance: scope("attendance"),
+    announce: scope("announce"),
+    checkin: scope("checkin"),
   };
 }
 

@@ -134,6 +134,15 @@ enum AwayReason {
   PERSONAL
 }
 
+enum AiesecValue {
+  ACTIVATING_LEADERSHIP
+  DEMONSTRATING_INTEGRITY
+  ENJOYING_PARTICIPATION
+  LIVING_DIVERSITY
+  STRIVING_FOR_EXCELLENCE
+  ACTING_SUSTAINABLY
+}
+
 enum OfferCategory {
   FOOD
   LEARNING
@@ -153,45 +162,57 @@ model Person {
   createdAt          DateTime  @default(now()) @map("created_at")
   updatedAt          DateTime  @updatedAt @map("updated_at")
 
-  positions       Position[]
-  sessions        Session[]
-  privacyRequests PrivacyRequest[]
-  offersUpdated   Offer[]
-  details         PersonDetails?
-  interviews      Interview[]
-  journeys        Journey[]        @relation("JourneyPerson")
-  buddyOf         Journey[]        @relation("JourneyBuddy")
-  tasksDone       JourneyTask[]
-  meetingsMade    Meeting[]
-  invites         MeetingInvite[]  @relation("Invitee")
-  marksGiven      MeetingInvite[]  @relation("MarkedBy")
-  hourLogs        HourLog[]        @relation("HourPerson")
-  hoursDecided    HourLog[]        @relation("HourDecider")
-  awayPeriods     AwayPeriod[]
+  positions            Position[]
+  sessions             Session[]
+  privacyRequests      PrivacyRequest[]
+  offersUpdated        Offer[]
+  details              PersonDetails?
+  interviews           Interview[]
+  journeys             Journey[]        @relation("JourneyPerson")
+  buddyOf              Journey[]        @relation("JourneyBuddy")
+  tasksDone            JourneyTask[]
+  meetingsMade         Meeting[]
+  invites              MeetingInvite[]  @relation("Invitee")
+  marksGiven           MeetingInvite[]  @relation("MarkedBy")
+  hourLogs             HourLog[]        @relation("HourPerson")
+  hoursDecided         HourLog[]        @relation("HourDecider")
+  awayPeriods          AwayPeriod[]
+  announcements        Announcement[]
+  recognitionsGiven    Recognition[]    @relation("RecognitionGiver")
+  recognitionsReceived Recognition[]    @relation("RecognitionReceiver")
+  letters              Letter[]
+  checkIns             CheckIn[]        @relation("CheckInPerson")
+  checkInsDone         CheckIn[]        @relation("CheckInBy")
+  pulsesOpened         Pulse[]
+  pulsesAnswered       PulseResponder[]
 
   @@map("people")
 }
 
 model Office {
-  id           Int                    @id
-  name         String
-  tag          String?
-  kind         OfficeKind
-  parentId     Int?                   @map("parent_id")
-  parent       Office?                @relation("OfficeTree", fields: [parentId], references: [id])
-  children     Office[]               @relation("OfficeTree")
-  positions    Position[]
-  testimonials Testimonial[]
-  offers       Offer[]
-  steps        RecruitmentStep[]
-  criteria     RecruitmentCriterion[]
-  emails       EmailTemplate[]
-  applications Application[]
-  journeySetup JourneyTaskSetup[]
-  journeys     Journey[]
-  meetings     Meeting[]
-  hourLogs     HourLog[]
-  updatedAt    DateTime               @updatedAt @map("updated_at")
+  id            Int                    @id
+  name          String
+  tag           String?
+  kind          OfficeKind
+  parentId      Int?                   @map("parent_id")
+  parent        Office?                @relation("OfficeTree", fields: [parentId], references: [id])
+  children      Office[]               @relation("OfficeTree")
+  positions     Position[]
+  testimonials  Testimonial[]
+  offers        Offer[]
+  steps         RecruitmentStep[]
+  criteria      RecruitmentCriterion[]
+  emails        EmailTemplate[]
+  applications  Application[]
+  journeySetup  JourneyTaskSetup[]
+  journeys      Journey[]
+  meetings      Meeting[]
+  hourLogs      HourLog[]
+  announcements Announcement[]
+  recognitions  Recognition[]
+  checkIns      CheckIn[]
+  pulses        Pulse[]
+  updatedAt     DateTime               @updatedAt @map("updated_at")
 
   @@index([parentId])
   @@map("offices")
@@ -707,4 +728,113 @@ model AwayPeriod {
 
   @@index([personId, endsOn])
   @@map("away_periods")
+}
+
+/// News for a committee, shown on Home to whoever it is for until it ends. Who it's for is worked out when read.
+model Announcement {
+  id          String   @id @default(uuid()) @db.Uuid
+  officeId    Int      @map("office_id")
+  office      Office   @relation(fields: [officeId], references: [id])
+  audience    Audience
+  team        String?
+  title       String
+  body        String
+  link        String?
+  createdById Int?     @map("created_by_id")
+  createdBy   Person?  @relation(fields: [createdById], references: [id], onDelete: SetNull)
+  endsOn      DateTime @map("ends_on") @db.Date
+  createdAt   DateTime @default(now()) @map("created_at")
+  updatedAt   DateTime @updatedAt @map("updated_at")
+
+  @@index([officeId, endsOn])
+  @@map("announcements")
+}
+
+model Recognition {
+  id         String      @id @default(uuid()) @db.Uuid
+  giverId    Int         @map("giver_id")
+  giver      Person      @relation("RecognitionGiver", fields: [giverId], references: [id], onDelete: Cascade)
+  receiverId Int         @map("receiver_id")
+  receiver   Person      @relation("RecognitionReceiver", fields: [receiverId], references: [id], onDelete: Cascade)
+  /// The receiver's committee, whose members see it.
+  officeId   Int         @map("office_id")
+  office     Office      @relation(fields: [officeId], references: [id])
+  value      AiesecValue
+  message    String
+  createdAt  DateTime    @default(now()) @map("created_at")
+
+  @@index([officeId, createdAt])
+  @@index([receiverId])
+  @@index([giverId])
+  @@map("recognitions")
+}
+
+/// A printed membership letter, kept so whoever receives it can check the code.
+model Letter {
+  code     String   @id
+  personId Int      @map("person_id")
+  person   Person   @relation(fields: [personId], references: [id], onDelete: Cascade)
+  issuedAt DateTime @default(now()) @map("issued_at")
+  /// Name, roles and hours as printed.
+  snapshot Json
+
+  @@index([personId])
+  @@map("letters")
+}
+
+/// A people lead's note after checking in with a member.
+model CheckIn {
+  id        String   @id @default(uuid()) @db.Uuid
+  personId  Int      @map("person_id")
+  person    Person   @relation("CheckInPerson", fields: [personId], references: [id], onDelete: Cascade)
+  officeId  Int      @map("office_id")
+  office    Office   @relation(fields: [officeId], references: [id])
+  byId      Int?     @map("by_id")
+  by        Person?  @relation("CheckInBy", fields: [byId], references: [id], onDelete: SetNull)
+  note      String
+  createdAt DateTime @default(now()) @map("created_at")
+
+  @@index([personId, createdAt])
+  @@index([officeId, createdAt])
+  @@map("check_ins")
+}
+
+/// A two-question anonymous survey for one committee.
+model Pulse {
+  id          String           @id @default(uuid()) @db.Uuid
+  officeId    Int              @map("office_id")
+  office      Office           @relation(fields: [officeId], references: [id])
+  opensAt     DateTime         @default(now()) @map("opens_at")
+  closesAt    DateTime         @map("closes_at")
+  createdById Int?             @map("created_by_id")
+  createdBy   Person?          @relation(fields: [createdById], references: [id], onDelete: SetNull)
+  answers     PulseAnswer[]
+  responders  PulseResponder[]
+
+  @@index([officeId, closesAt])
+  @@map("pulses")
+}
+
+/// No person and no time, so an answer can't be traced to who gave it.
+model PulseAnswer {
+  id      String  @id @default(uuid()) @db.Uuid
+  pulseId String  @map("pulse_id") @db.Uuid
+  pulse   Pulse   @relation(fields: [pulseId], references: [id], onDelete: Cascade)
+  score   Int     @db.SmallInt
+  comment String?
+
+  @@index([pulseId])
+  @@map("pulse_answers")
+}
+
+/// Only stops a second answer.
+model PulseResponder {
+  pulseId  String @map("pulse_id") @db.Uuid
+  pulse    Pulse  @relation(fields: [pulseId], references: [id], onDelete: Cascade)
+  personId Int    @map("person_id")
+  person   Person @relation(fields: [personId], references: [id], onDelete: Cascade)
+
+  @@id([pulseId, personId])
+  @@index([personId])
+  @@map("pulse_responders")
 }

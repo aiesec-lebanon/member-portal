@@ -14,7 +14,7 @@ export type Check =
   | { action: "content.edit" | "access.edit" | "audit.read" | "privacy.manage" | "benefits.manage" | "recruit.rounds" }
   // A null office is an application no committee matched: national roles only.
   | { action: "recruit.see" | "recruit.move" | "recruit.interview" | "recruit.setup"; officeId: number | null }
-  | { action: "onboard.manage" | "onboard.setup" | "meet.run" | "meet.attendance"; officeId: number }
+  | { action: "onboard.manage" | "onboard.setup" | "meet.run" | "meet.attendance" | "announce.post" | "checkin.manage"; officeId: number }
   // Logged hours go to the leaders of the member's function, the LCP, and people leads.
   | { action: "hours.confirm"; officeId: number; function: string | null };
 
@@ -111,6 +111,10 @@ export function can(actor: Actor, check: Check): boolean {
       return inScope(rightsOf(actor).meet, check.officeId);
     case "meet.attendance":
       return inScope(rightsOf(actor).attendance, check.officeId);
+    case "announce.post":
+      return inScope(rightsOf(actor).announce, check.officeId);
+    case "checkin.manage":
+      return inScope(rightsOf(actor).checkin, check.officeId);
     case "hours.confirm":
       return (
         inScope(rightsOf(actor).attendance, check.officeId) ||
