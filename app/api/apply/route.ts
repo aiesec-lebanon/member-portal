@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 
+import { env } from "@/lib/env";
 import { applicationSchema }
 from "@/lib/validations";
 
@@ -49,17 +50,8 @@ export async function POST(
       );
     }
 
-    const scriptUrl =
-      process.env.GOOGLE_SCRIPT_URL;
-
-    if (!scriptUrl) {
-      throw new Error(
-        "Missing GOOGLE_SCRIPT_URL"
-      );
-    }
-
     const response =
-      await fetch(scriptUrl, {
+      await fetch(env().GOOGLE_SCRIPT_URL, {
         method: "POST",
 
         headers: {

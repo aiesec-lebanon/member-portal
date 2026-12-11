@@ -43,3 +43,6 @@ next-env.d.ts
 # 10x-team planning notes (local only)
 /.10x/
 /cook/
+
+# example env file is safe to commit
+!.env.example
