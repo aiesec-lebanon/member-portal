@@ -8,7 +8,8 @@ import { buttonClass } from "@/components/ui/Button";
 export function CopyCode({ code }: { code: string }) {
   const [copied, setCopied] = useState(false);
   const copy = async () => {
-    await navigator.clipboard.writeText(code);
+    // Browsers may refuse; the code stays selectable by hand.
+    if (!(await navigator.clipboard?.writeText(code).then(() => true, () => false))) return;
     setCopied(true);
     setTimeout(() => setCopied(false), 2000);
   };
