@@ -55,6 +55,15 @@ export default async function AppLayout({ children }: LayoutProps<"/app">) {
               <strong>{me.fullName}</strong>
               {role}
             </p>
+            {nav.admin.length > 0 && (
+              <nav className="account-links" aria-label="Admin">
+                {nav.admin.map((item) => (
+                  <NavLink key={item.href} href={item.href} icon={item.icon}>
+                    {item.label}
+                  </NavLink>
+                ))}
+              </nav>
+            )}
             <div className="account-actions">
               <ThemeToggle />
               <SignOutButton withLabel />
