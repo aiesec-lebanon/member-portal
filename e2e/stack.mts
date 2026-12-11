@@ -13,12 +13,13 @@ const pg = await PGlite.create();
 const migrations = readdirSync("prisma/migrations", { withFileTypes: true }).filter((d) => d.isDirectory()).map((d) => d.name).sort();
 for (const dir of migrations) await pg.exec(readFileSync(join("prisma/migrations", dir, "migration.sql"), "utf8"));
 await pg.exec(`INSERT INTO offices (id, name, kind, parent_id, updated_at) VALUES
-  (182, 'AIESEC in Lebanon', 'MC', NULL, now()), (1001, 'AIESEC in LAU', 'LC', 182, now())`);
+  (182, 'AIESEC in Lebanon', 'MC', NULL, now()), (1001, 'AIESEC in LAU', 'LC', 182, now()), (1002, 'AIESEC in AUB', 'LC', 182, now())`);
 await new PGLiteSocketServer({ db: pg, port: PORTS.db, maxConnections: 20 }).start();
 
 // Office 9999 is a committee in another country.
+const NAMES: Record<number, string> = { 1002: "AIESEC in AUB" };
 const office = (id: number) =>
-  id === 182 ? { id, name: "AIESEC in Lebanon", tag: "MC", parent: null } : { id, name: `Office ${id}`, tag: "LC", parent: { id: id === 9999 ? 500 : 182 } };
+  id === 182 ? { id, name: "AIESEC in Lebanon", tag: "MC", parent: null } : { id, name: NAMES[id] ?? `Office ${id}`, tag: "LC", parent: { id: id === 9999 ? 500 : 182 } };
 type StubPerson = { id: number; name: string; officeId: number; title: string; role: string; fn: string };
 const people: Record<string, StubPerson> = {
   member: { id: 42, name: "Test Member", officeId: 1001, title: "Team Member", role: "TM", fn: "Marketing" },
@@ -26,6 +27,8 @@ const people: Record<string, StubPerson> = {
   admin: { id: 45, name: "Ada Admin", officeId: 182, title: "MCM IM", role: "MCM", fn: "Information Management" },
   leaver: { id: 46, name: "Lina Leaver", officeId: 1001, title: "Team Member", role: "TM", fn: "Finance" },
   outsider: { id: 77, name: "Out Sider", officeId: 9999, title: "Team Member", role: "TM", fn: "Marketing" },
+  mxp: { id: 47, name: "Rami Khoury", officeId: 1002, title: "LCVP Member Experience", role: "LCVP", fn: "Member Experience" },
+  mcvp: { id: 48, name: "Hala Itani", officeId: 182, title: "MCVP Member Experience", role: "MCVP", fn: "Member Experience" },
 };
 const finance: StubPerson = { id: 44, name: "Sara Finance", officeId: 1001, title: "Team Member", role: "TM", fn: "Finance" };
 
@@ -133,6 +136,9 @@ const app = spawn(process.execPath, ["node_modules/next/dist/bin/next", "dev", "
     AIESEC_REDIRECT_URI: `http://localhost:${PORTS.app}/api/auth/callback`,
     SESSION_SECRET: "e2e-session-secret-at-least-32-characters",
     CRON_SECRET: "e2e-cron-secret-at-least-32-characters-long",
+    FORMS_WEBHOOK_SECRET: "e2e-forms-webhook-secret",
+    VIEW_AS: "on",
+    VERCEL_ENV: "",
   },
 });
 
