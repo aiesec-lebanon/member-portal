@@ -9,6 +9,7 @@
 .facts div { display: grid; gap: 2px; }
 .facts dt { font-size: 13px; color: var(--text-subtle); }
 .facts dd { margin: 0; font-size: 15px; font-weight: 500; overflow-wrap: anywhere; }
+.none { padding: 14px 24px 20px; font-size: 15px; }
 .lock { display: inline-grid; place-items: center; color: var(--text-subtle); }
 .lock :global(.ic) { width: 16px; height: 16px; }
 @media (max-width: 1023px) {

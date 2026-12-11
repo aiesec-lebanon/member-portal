@@ -59,16 +59,14 @@ function Private({ data, self }: { data: PersonPrivate; self: boolean }) {
           <h2 id="emergency">Emergency contact</h2>
           {lock}
         </div>
-        <dl className={styles.facts}>
-          {e ? (
-            <>
-              <Fact label="Name">{e.relation ? `${e.name}, ${e.relation}` : e.name}</Fact>
-              <Fact label="Phone">{phoneLink(e.phone)}</Fact>
-            </>
-          ) : (
-            <Fact label="Contact">{null}</Fact>
-          )}
-        </dl>
+        {e ? (
+          <dl className={styles.facts}>
+            <Fact label="Name">{e.relation ? `${e.name}, ${e.relation}` : e.name}</Fact>
+            <Fact label="Phone">{phoneLink(e.phone)}</Fact>
+          </dl>
+        ) : (
+          <p className={styles.none}>{missing}</p>
+        )}
       </section>
       {!self && (
         <section className="card" aria-labelledby="activity">

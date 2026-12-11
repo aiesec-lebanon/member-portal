@@ -83,7 +83,8 @@ export async function TeamsView({ actor, params }: { actor: Actor; params: Param
       )}
 
       <section aria-labelledby="committee">
-        <h2 id="committee" className={cn("t-h3", styles.committee)}>
+        {/* With a picker or pills on screen, the name is already there. */}
+        <h2 id="committee" className={t.offices.length > 1 ? "sr-only" : cn("t-h3", styles.committee)}>
           {where} <span className="t-sm t-muted">{people(t.count)}</span>
         </h2>
         {t.count === 0 && (
