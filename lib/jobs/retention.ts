@@ -1,6 +1,7 @@
 import { isActive, startOfUtcDay } from "@/lib/access/roles";
 import { revokePersonSessions } from "@/lib/auth/session";
 import type { PrismaClient } from "@/lib/generated/prisma/client";
+import { addMonths, deleteOn, KEEP_MONTHS } from "@/lib/recruitment/rounds";
 
 const DAY = 86_400_000;
 const ago = (now: Date, days: number) => new Date(now.getTime() - days * DAY);
@@ -54,6 +55,30 @@ export async function purgeExpired(prisma: PrismaClient, now = new Date()): Prom
   if (ids.length === 0) return 0;
   await prisma.$transaction((tx) => erasePersonalData(tx, ids, now));
   return ids.length;
+}
+
+// Applications go 3 months after their round closes, or 12 for someone kept for the next round.
+// Their CVs live in the form owner's Drive, so the links are listed for someone to delete there.
+export async function purgeApplications(prisma: PrismaClient, now = new Date()): Promise<number> {
+  const today = startOfUtcDay(now);
+  const due = await prisma.application.findMany({
+    where: {
+      OR: [
+        { round: { closesOn: { lt: addMonths(today, -KEEP_MONTHS.usual) } } },
+        { roundId: null, submittedAt: { lt: addMonths(today, -KEEP_MONTHS.kept) } },
+      ],
+    },
+    select: { id: true, keep: true, outcome: true, cvUrl: true, round: { select: { name: true, closesOn: true } } },
+  });
+  const expired = due.filter((a) => !a.round || deleteOn(a.round.closesOn, a.keep && a.outcome === "NOT_SELECTED") <= today);
+  if (expired.length === 0) return 0;
+  await prisma.$transaction([
+    prisma.cvDeletion.createMany({
+      data: expired.flatMap((a) => (a.cvUrl ? [{ url: a.cvUrl, roundName: a.round?.name ?? "No round", deletedAt: now }] : [])),
+    }),
+    prisma.application.deleteMany({ where: { id: { in: expired.map((a) => a.id) } } }),
+  ]);
+  return expired.length;
 }
 
 export async function cleanUp(prisma: PrismaClient, now = new Date()) {
