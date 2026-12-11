@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { dateRange, firstName, greeting, initials, longDate, monthYear, officeLabel, termLabel } from "@/lib/format";
+import { dateRange, firstName, greeting, initials, longDate, monthYear, officeLabel, termOf } from "@/lib/format";
 
 describe("format", () => {
   it.each([
@@ -24,10 +24,14 @@ describe("format", () => {
     expect(firstName(" Maya Khoury")).toBe("Maya");
   });
 
-  it("names a term by its years, only when it spans two", () => {
-    expect(termLabel(new Date("2026-08-01"), new Date("2027-07-31"))).toBe("Term 26.27");
-    expect(termLabel(new Date("2026-02-01"), new Date("2026-07-31"))).toBeNull();
-    expect(termLabel(null, new Date("2027-07-31"))).toBeNull();
+  it.each([
+    ["2026-07-01", "26.27"],
+    ["2026-08-15", "26.27"],
+    ["2027-06-30", "26.27"],
+    ["2026-02-01", "25.26"],
+    ["2099-12-31", "99.00"],
+  ])("puts %s in term %s", (iso, term) => {
+    expect(termOf(new Date(iso))).toBe(term);
   });
 
   it.each([

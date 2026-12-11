@@ -7,7 +7,7 @@ import { buttonClass } from "@/components/ui/Button";
 import { ThemeToggle } from "@/components/ui/ThemeToggle";
 import { requireActor } from "@/lib/auth/server";
 import { getMyProfile } from "@/lib/data/me";
-import { initials, officeLabel, termLabel } from "@/lib/format";
+import { initials, officeLabel, termOf } from "@/lib/format";
 
 import { signOutAction } from "./actions";
 import { navFor } from "./nav";
@@ -35,7 +35,7 @@ export default async function AppLayout({ children }: LayoutProps<"/app">) {
   const lead = me.positions.find((p) => p.current) ?? me.positions[0];
   const role = actor.standing === "alumni" ? "Alumni" : (lead?.title ?? "Member");
   const scope = lead ? officeLabel(lead.office) : "AIESEC in Lebanon";
-  const term = lead && actor.standing === "current" ? termLabel(lead.startsOn, lead.endsOn) : null;
+  const term = lead?.current && lead.startsOn ? `Term ${termOf(lead.startsOn)}` : null;
   const nav = navFor();
   const avatar = initials(me.fullName);
 

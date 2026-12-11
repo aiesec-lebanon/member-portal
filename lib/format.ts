@@ -16,11 +16,11 @@ export function firstName(fullName: string): string {
   return fullName.trim().split(/\s+/)[0] ?? "";
 }
 
-// AIESEC names a term by its two years, e.g. "Term 26.27".
-export function termLabel(startsOn: Date | null, endsOn: Date | null): string | null {
-  if (!startsOn || !endsOn) return null;
-  const yy = (d: Date) => String(d.getUTCFullYear() % 100).padStart(2, "0");
-  return yy(startsOn) === yy(endsOn) ? null : `Term ${yy(startsOn)}.${yy(endsOn)}`;
+// AIESEC in Lebanon terms run July to June and are named by their two years, e.g. "26.27".
+export function termOf(date: Date): string {
+  const start = date.getUTCMonth() >= 6 ? date.getUTCFullYear() : date.getUTCFullYear() - 1;
+  const yy = (year: number) => String(year % 100).padStart(2, "0");
+  return `${yy(start)}.${yy(start + 1)}`;
 }
 
 export function greeting(now: Date): string {
