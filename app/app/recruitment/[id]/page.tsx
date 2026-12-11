@@ -14,7 +14,7 @@ import { beirutDay, birthdayWithAge, dayMonth, dayTime, firstName, initials } fr
 import { OUTCOMES } from "@/lib/recruitment/defaults";
 import { beirutInput } from "@/lib/recruitment/inputs";
 
-import { decideAction, moveAction, transferAction } from "../actions";
+import { decideAction, deleteApplicationAction, moveAction, transferAction } from "../actions";
 import { boardHref } from "../LcBoard";
 import s from "../recruitment.module.css";
 import { ScheduleForm, TaskLinkForm } from "./forms";
@@ -84,6 +84,7 @@ function Scores({ a }: { a: Applicant }) {
 
 export default async function ApplicantPage(props: PageProps<"/app/recruitment/[id]">) {
   const { id } = await props.params;
+  const confirming = (await props.searchParams).confirm === "delete";
   const { actor, a } = await load(id);
   const [emails, choices, offices] = await Promise.all([
     a.canMove ? applicantEmails(actor, a) : [],
@@ -172,6 +173,12 @@ export default async function ApplicantPage(props: PageProps<"/app/recruitment/[
                     <button type="submit">Withdrew</button>
                   </form>
                 )}
+                {a.canDelete && (
+                  <>
+                    <hr />
+                    <Link href={`/app/recruitment/${a.id}?confirm=delete`}>Delete, at their request</Link>
+                  </>
+                )}
                 {a.canTransfer && (
                   <>
                     <hr />
@@ -201,6 +208,26 @@ export default async function ApplicantPage(props: PageProps<"/app/recruitment/[
         </div>
       </div>
 
+      {confirming && a.canDelete && (
+        <div className="alert alert-warning" role="alert">
+          <div className={s.confirm}>
+            <p>
+              <strong>Delete {a.fullName}&apos;s application?</strong> Only when they ask. You can&apos;t undo this.
+              {a.cvUrl && " Their CV stays in Drive and is added to the CVs to delete."}
+            </p>
+            <div className={s.headActions}>
+              <form action={deleteApplicationAction.bind(null, a.id, back)}>
+                <button type="submit" className={buttonClass({ variant: "ink" })}>
+                  Delete application
+                </button>
+              </form>
+              <Link href={`/app/recruitment/${a.id}`} className={buttonClass({ variant: "ghost" })}>
+                Cancel
+              </Link>
+            </div>
+          </div>
+        </div>
+      )}
       {a.outcome === "JOINED" && (
         <div className="alert alert-info" role="status">
           <CircleAlert className="ic" aria-hidden />

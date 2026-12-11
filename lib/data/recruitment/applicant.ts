@@ -96,6 +96,7 @@ export async function getApplicant(actor: Actor, id: string) {
     myInterviewId: mine?.id ?? null,
     canMove: can(actor, { action: "recruit.move", officeId }),
     canTransfer: can(actor, { action: "recruit.move", officeId: null }),
+    canDelete: can(actor, { action: "recruit.rounds" }),
   };
 }
 
@@ -155,6 +156,18 @@ export async function addKept(actor: Actor, id: string, roundId: string): Promis
     await tx.applicationMove.deleteMany({ where: { applicationId: id } });
     await tx.applicationMove.create({ data: { applicationId: id, stepId: appliedId } });
     await recordAudit(tx, { actorPersonId: actor.personId, action: "recruitment.add_kept", targetType: "application", targetId: id });
+  });
+}
+
+// Only when the applicant asks. Their CV stays in Drive, so its link is listed for someone to delete there.
+export async function deleteApplication(actor: Actor, id: string): Promise<void> {
+  authorize(actor, { action: "recruit.rounds" });
+  await db().$transaction(async (tx) => {
+    const a = await tx.application.findUnique({ where: { id }, select: { cvUrl: true, round: { select: { name: true } } } });
+    if (!a) throw new Forbidden();
+    if (a.cvUrl) await tx.cvDeletion.create({ data: { url: a.cvUrl, roundName: a.round?.name ?? "No round" } });
+    await tx.application.delete({ where: { id } });
+    await recordAudit(tx, { actorPersonId: actor.personId, action: "recruitment.delete", targetType: "application", targetId: id });
   });
 }
 

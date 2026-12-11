@@ -1,11 +1,12 @@
 "use server";
 
 import { refresh, updateTag } from "next/cache";
+import { redirect } from "next/navigation";
 import { z } from "zod";
 
 import { requireActor } from "@/lib/auth/server";
 import { CONTENT_TAG } from "@/lib/data/content";
-import { addKept, decide, setTaskLink, schedule, transfer, moveToStep } from "@/lib/data/recruitment/applicant";
+import { addKept, decide, deleteApplication, setTaskLink, schedule, transfer, moveToStep } from "@/lib/data/recruitment/applicant";
 import { saveScorecard } from "@/lib/data/recruitment/interviews";
 import { clearCvs, deleteRound, saveRound } from "@/lib/data/recruitment/rounds";
 import {
@@ -52,6 +53,12 @@ export async function decideAction(id: string, value: string | null): Promise<vo
 export async function transferAction(id: string, formData: FormData): Promise<void> {
   await transfer(await requireActor(), uuid.parse(id), officeId.parse(Number(formData.get("officeId"))));
   refresh();
+}
+
+export async function deleteApplicationAction(id: string, back: string): Promise<void> {
+  await deleteApplication(await requireActor(), uuid.parse(id));
+  const page = z.string().max(300).safeParse(back);
+  redirect(page.success && page.data.startsWith("/app/recruitment?") ? page.data : "/app/recruitment");
 }
 
 export async function addKeptAction(id: string, roundId: string): Promise<void> {

@@ -21,16 +21,3 @@ export function openRoundNotice(rounds: Pick<RoundDates, "name" | "opensOn" | "c
   const open = rounds.filter((r) => roundState(r, now) === "open").sort((a, b) => a.closesOn.getTime() - b.closesOn.getTime())[0];
   return open ? `${open.name} is open. Apply by ${dayMonthUtc(open.closesOn)}.` : "";
 }
-
-export const KEEP_MONTHS = { usual: 3, kept: 12 };
-
-export function addMonths(date: Date, months: number): Date {
-  const out = new Date(date);
-  out.setUTCMonth(out.getUTCMonth() + months);
-  return out;
-}
-
-// Kept means not selected, with the applicant's consent to be considered next round.
-export function deleteOn(closesOn: Date, kept: boolean): Date {
-  return addMonths(closesOn, kept ? KEEP_MONTHS.kept : KEEP_MONTHS.usual);
-}

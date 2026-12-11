@@ -4,7 +4,7 @@ import { describe, expect, it } from "vitest";
 
 import { fillTemplate, mailtoLink } from "@/lib/recruitment/defaults";
 import { formsEvent, readApplication } from "@/lib/recruitment/form";
-import { deleteOn, openRoundNotice, roundFor, roundState } from "@/lib/recruitment/rounds";
+import { openRoundNotice, roundFor, roundState } from "@/lib/recruitment/rounds";
 import { verifySignature } from "@/lib/recruitment/signature";
 import { formSlug } from "@/lib/site";
 
@@ -106,11 +106,6 @@ describe("rounds", () => {
     expect(roundState(spring, new Date("2026-12-12T10:00:00Z"))).toBe("upcoming");
     expect(roundState(fall, new Date("2026-11-20T21:00:00Z"))).toBe("open");
     expect(roundState(fall, new Date("2026-11-20T22:30:00Z"))).toBe("closed");
-  });
-
-  it("keeps applications 3 months after the round closes, or 12 when kept", () => {
-    expect(deleteOn(fall.closesOn, false)).toEqual(new Date("2027-02-20T00:00:00Z"));
-    expect(deleteOn(fall.closesOn, true)).toEqual(new Date("2027-11-20T00:00:00Z"));
   });
 });
 

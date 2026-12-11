@@ -4,14 +4,14 @@ import { type Actor, Forbidden } from "@/lib/access/policy";
 import { resolveRights } from "@/lib/access/rights";
 import type { Grant } from "@/lib/access/roles";
 import { getAccessMatrix, saveAccessMatrix } from "@/lib/data/access";
-import { addKept, applicantEmails, decide, getApplicant, interviewerChoices, moveToStep, schedule, transfer } from "@/lib/data/recruitment/applicant";
+import { addKept, applicantEmails, decide, deleteApplication, getApplicant, interviewerChoices, moveToStep, schedule, transfer } from "@/lib/data/recruitment/applicant";
 import { getLcBoard, getNationalBoard, listRounds, pickRound } from "@/lib/data/recruitment/board";
 import { receiveApplication } from "@/lib/data/recruitment/intake";
 import { getScorecard, myInterviews, saveScorecard, toScoreCount } from "@/lib/data/recruitment/interviews";
 import { deleteRound, saveRound } from "@/lib/data/recruitment/rounds";
 import { addStep, getSetup, moveStep, removeCriterion, removeStep, saveEmail, saveTask } from "@/lib/data/recruitment/setup";
 import type { PrismaClient } from "@/lib/generated/prisma/client";
-import { purgeApplications } from "@/lib/jobs/retention";
+import { runNightly } from "@/lib/jobs/nightly";
 import type { ReceivedApplication } from "@/lib/recruitment/form";
 
 import { testDatabase } from "../db";
@@ -282,21 +282,16 @@ describe("access matrix", () => {
 });
 
 describe("deleting applications", () => {
-  it("deletes 3 months after the round closes, or 12 for someone kept, and lists their CVs", async () => {
-    await t.prisma.application.updateMany({ data: { outcome: "JOINED", keep: false } });
-    const kept = await store({ email: "later@example.com", keep: true, cvUrl: "https://drive.google.com/file/d/kept/view" });
-    await t.prisma.application.update({ where: { id: kept }, data: { outcome: "NOT_SELECTED" } });
-    const before = await t.prisma.application.count({ where: { round: { name: "Fall 2026" } } });
+  it("keeps applications after the round, and deletes one only when the MC does it at the applicant's request", async () => {
+    const id = await store({ email: "gone@example.com", cvUrl: "https://drive.google.com/file/d/gone/view" });
+    const empty = { childOffices: async () => ({ offices: [], totalPages: 1 }), officePositions: async () => ({ positions: [], totalPages: 1 }) };
+    await runNightly(t.prisma, empty as never, new Date("2030-01-01T12:00:00Z"));
+    expect(await t.prisma.application.findUnique({ where: { id } })).not.toBeNull();
 
-    expect(await purgeApplications(t.prisma, new Date("2027-02-19T12:00:00Z"))).toBe(0);
-    const purged = await purgeApplications(t.prisma, new Date("2027-02-21T12:00:00Z"));
-    expect(purged).toBe(before - 1);
-    expect(await t.prisma.application.findUnique({ where: { id: kept } })).not.toBeNull();
-    const cvs = await t.prisma.cvDeletion.findMany();
-    expect(cvs.length).toBeGreaterThan(0);
-    expect(cvs.every((c) => c.roundName === "Fall 2026")).toBe(true);
-
-    await purgeApplications(t.prisma, new Date("2027-11-21T12:00:00Z"));
-    expect(await t.prisma.application.count()).toBe(0);
+    await expect(deleteApplication(lauLcvp, id)).rejects.toThrow(Forbidden);
+    await deleteApplication(mcvp, id);
+    expect(await t.prisma.application.findUnique({ where: { id } })).toBeNull();
+    expect(await t.prisma.cvDeletion.findFirst({ where: { url: "https://drive.google.com/file/d/gone/view" } })).not.toBeNull();
+    expect(await t.prisma.auditEvent.count({ where: { action: "recruitment.delete", targetId: id } })).toBe(1);
   });
 });

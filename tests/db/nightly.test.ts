@@ -110,72 +110,26 @@ describe("nightly job", () => {
     });
   });
 
-  describe("retention", () => {
-    it("clears emergency contacts once the last position has ended, and only after a good sync", async () => {
+  describe("keeping data", () => {
+    it("deletes nothing on a schedule: details, emergency contacts, old records and logs all stay", async () => {
       const contact = { emergencyName: "Mona", emergencyRelation: "Mother", emergencyPhone: "+9613123456" };
-      await t.prisma.personDetails.createMany({
-        data: [
-          { personId: 42, phone: "+96171234567", ...contact },
-          { personId: 43, phone: "+96170000000", ...contact },
-        ],
-      });
-
-      expect((await runNightly(t.prisma, gis(true), now)).emergencyContacts).toBe(0);
-      expect((await runNightly(t.prisma, gis(), now)).emergencyContacts).toBe(1);
-
-      expect(await t.prisma.personDetails.findUniqueOrThrow({ where: { personId: 43 } })).toMatchObject({
-        phone: "+96170000000",
-        emergencyName: null,
-        emergencyRelation: null,
-        emergencyPhone: null,
-      });
-      expect(await t.prisma.personDetails.findUniqueOrThrow({ where: { personId: 42 } })).toMatchObject(contact);
-    });
-
-    it("clears personal data 24 months after the last position and visit, keeping the legacy record", async () => {
-      await t.prisma.person.createMany({
-        data: [
-          { id: 50, fullName: "Old Alumna", lastActiveAt: daysAgo(800), optOutOfStatistics: true },
-          { id: 51, fullName: "Recent Visitor", lastActiveAt: daysAgo(30) },
-        ],
-      });
-      await t.prisma.position.createMany({
-        data: [
-          { id: 500, personId: 50, officeId: 1001, title: "LCP", startsOn: daysAgo(1200), endsOn: daysAgo(800) },
-          { id: 510, personId: 51, officeId: 1001, title: "LCVP", startsOn: daysAgo(1200), endsOn: daysAgo(800) },
-        ],
-      });
-      await createSession(t.prisma, 50, daysAgo(800));
-      await t.prisma.personDetails.create({ data: { personId: 50, phone: "+96171234567" } });
-
-      const result = await runNightly(t.prisma, gis(), now);
-
-      expect(result.purged).toBe(1);
-      expect(await t.prisma.person.findUniqueOrThrow({ where: { id: 50 } })).toMatchObject({
-        fullName: "Old Alumna",
-        lastActiveAt: null,
-        optOutOfStatistics: false,
-        purgedAt: now,
-      });
-      expect(await t.prisma.position.count({ where: { personId: 50 } })).toBe(1);
-      expect(await t.prisma.session.count({ where: { personId: 50 } })).toBe(0);
-      expect(await t.prisma.personDetails.count({ where: { personId: 50 } })).toBe(0);
-      expect((await t.prisma.person.findUniqueOrThrow({ where: { id: 51 } })).purgedAt).toBeNull();
-    });
-
-    it("deletes old log entries on their own schedules", async () => {
+      await t.prisma.person.create({ data: { id: 50, fullName: "Old Alumna", lastActiveAt: daysAgo(3000) } });
+      await t.prisma.position.create({ data: { id: 500, personId: 50, officeId: 1001, title: "LCP", startsOn: daysAgo(3400), endsOn: daysAgo(3000) } });
+      await t.prisma.personDetails.createMany({ data: [{ personId: 50, phone: "+96171234567", ...contact }, { personId: 43, ...contact }] });
       await t.prisma.auditEvent.deleteMany();
-      await recordAudit(t.prisma, { actorPersonId: 42, action: "privacy.export", at: daysAgo(800) });
-      await recordAudit(t.prisma, { actorPersonId: 42, action: "privacy.export", at: daysAgo(100) });
-      await recordAudit(t.prisma, { actorPersonId: 42, action: "auth.sign_in", at: daysAgo(100) });
-      await recordAudit(t.prisma, { actorPersonId: 42, action: "auth.sign_in", at: daysAgo(10) });
-      await recordAudit(t.prisma, { actorPersonId: 99, action: "auth.denied", at: daysAgo(40) });
+      await recordAudit(t.prisma, { actorPersonId: 42, action: "privacy.export", at: daysAgo(3000) });
+      await recordAudit(t.prisma, { actorPersonId: 42, action: "auth.sign_in", at: daysAgo(3000) });
+      await recordAudit(t.prisma, { actorPersonId: 99, action: "auth.denied", at: daysAgo(3000) });
+      await t.prisma.syncRun.create({ data: { startedAt: daysAgo(3000), status: "SUCCEEDED" } });
       await t.prisma.rateLimit.create({ data: { keyHash: "k", windowStart: daysAgo(2), count: 1 } });
 
       await runNightly(t.prisma, gis(), now);
 
-      const left = await t.prisma.auditEvent.findMany({ where: { actorPersonId: { in: [42, 99] } }, select: { action: true }, orderBy: { at: "asc" } });
-      expect(left.map((e) => e.action)).toEqual(["privacy.export", "auth.sign_in"]);
+      expect(await t.prisma.person.findUniqueOrThrow({ where: { id: 50 } })).toMatchObject({ purgedAt: null });
+      expect(await t.prisma.personDetails.findUniqueOrThrow({ where: { personId: 50 } })).toMatchObject({ phone: "+96171234567", ...contact });
+      expect(await t.prisma.personDetails.findUniqueOrThrow({ where: { personId: 43 } })).toMatchObject(contact);
+      expect(await t.prisma.auditEvent.count({ where: { actorPersonId: { in: [42, 99] } } })).toBe(3);
+      expect(await t.prisma.syncRun.count({ where: { startedAt: daysAgo(3000) } })).toBe(1);
       expect(await t.prisma.rateLimit.count()).toBe(0);
     });
   });

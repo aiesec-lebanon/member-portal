@@ -16,13 +16,12 @@ export const metadata: Metadata = {
 };
 
 // From the AIESEC in Lebanon Privacy & Cookie Policy (M2), Sections 1-11 and Annex I. Change both together.
-const LAST_UPDATED = "11 December 2026";
+const LAST_UPDATED = "12 December 2026";
 
 const SECTIONS = [
   { id: "who", label: "Who is responsible" },
   { id: "what", label: "What we collect" },
   { id: "who-sees", label: "Who sees it" },
-  { id: "how-long", label: "How long we keep it" },
   { id: "cookies", label: "Cookies" },
   { id: "rights", label: "Your rights" },
   { id: "changes", label: "Changes" },
@@ -47,7 +46,7 @@ const BASES = [
   {
     title: "Your membership",
     basis: "Your membership, Art. 6(1)(b)",
-    text: "When you sign in with your AIESEC account, we receive your EXPA ID, name and positions (role, committee, function and dates) from EXPA, AIESEC's global system. We use them to let you in, show your role history and let your leaders support you. We also note when you last signed in.",
+    text: "When you sign in with your AIESEC account, we receive your EXPA ID, name and positions (role, committee, function and dates) from EXPA, AIESEC's global system. We use them to let you in, show your role history and let your leaders support you. We also note when you last signed in. Your name and the roles you held stay part of AIESEC in Lebanon's history, so future boards know who held which role; you can object by writing to us.",
   },
   {
     title: "Your member details",
@@ -86,16 +85,6 @@ const WHO_SEES = [
     "Your LC president, the LC vice president for member experience, the national president and the board member for member experience.",
   ],
   ["Any of it, when needed", "The member who runs the portal, to keep it working and answer privacy requests."],
-];
-
-const KEPT = [
-  ["Applications", "Until the end of the recruitment round, plus 3 months. Up to 12 months if you asked us to keep them."],
-  ["Member records and details", "Deleted 24 months after your last position ends and your last visit to the portal."],
-  ["Emergency contact", "Cleared within a day of your last position ending."],
-  ["Role history", "Kept permanently: your name, EXPA ID, and the roles and terms you held, as part of AIESEC in Lebanon's history."],
-  ["Quotes on the public site", "Until you withdraw your consent."],
-  ["Sign-in records", "Sign-ins for 90 days, administrative changes for 24 months."],
-  ["Application limits and hosting logs", "1 day for the hashed network address, at most 30 days for hosting logs."],
 ];
 
 export default async function PrivacyPage() {
@@ -163,28 +152,6 @@ export default async function PrivacyPage() {
               data centres), <strong>Supabase, Inc.</strong> (the portal&apos;s database) and <strong>Vercel Inc.</strong> (hosting, in the
               United States). Where a country has no adequacy decision from the European Commission, transfers rely on the EU Standard
               Contractual Clauses in our providers&apos; data processing agreements. You can ask us for a copy.
-            </p>
-
-            <h2 id="how-long">How long we keep it</h2>
-            <table className={cn("data-table", styles.table)}>
-              <thead>
-                <tr>
-                  <th scope="col">Data</th>
-                  <th scope="col">Kept for</th>
-                </tr>
-              </thead>
-              <tbody>
-                {KEPT.map(([what, how]) => (
-                  <tr key={what}>
-                    <td>{what}</td>
-                    <td>{how}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-            <p>
-              The role history is kept so that future boards know who held which role. It is our legitimate interest in keeping the
-              organisation&apos;s history (Art. 6(1)(f)). You can object by writing to us.
             </p>
 
             <h2 id="cookies">Cookies</h2>

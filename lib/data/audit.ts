@@ -33,6 +33,7 @@ export type AuditAction =
   | "recruitment.round"
   | "recruitment.cvs_done"
   | "access.update"
+  | "recruitment.delete"
   | "view_as.start"
   | "view_as.stop";
 

@@ -75,7 +75,7 @@ export function ApplyForm({ universities, round, steps, contactEmail }: Props) {
                 checked={false}
                 label={
                   <>
-                    Keep my details for the next round if I&apos;m not selected, for up to 12 months.{" "}
+                    Keep my details for the next round if I&apos;m not selected.{" "}
                     <span className="t-muted">Optional</span>
                   </>
                 }
@@ -113,8 +113,8 @@ function Done({ sent, steps, contactEmail }: { sent: Sent; steps: Props["steps"]
         Thank you, {sent.firstName}. It&apos;s with {sent.committee}.
       </p>
       <dl className={styles.sum}>
-        <dt>Kept after the round</dt>
-        <dd>{sent.keep ? "Yes, for up to 12 months" : "No, deleted 3 months after the round ends"}</dd>
+        <dt>Considered for the next round</dt>
+        <dd>{sent.keep ? "Yes" : "No"}</dd>
       </dl>
       <ol className={styles.steps}>
         {steps.map((step) => (

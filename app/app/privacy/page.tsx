@@ -45,11 +45,11 @@ export default async function YourDataPage(props: PageProps<"/app/privacy">) {
               Phone, email, studies and birthday, from EXPA or you. <Link href="/app/profile/details">Edit</Link>
             </dd>
             <dt>Emergency contact</dt>
-            <dd>If you add one. Cleared when your last role ends.</dd>
+            <dd>If you add one.</dd>
             <dt>Sign-ins</dt>
-            <dd>Kept 90 days.</dd>
+            <dd>When you signed in.</dd>
             <dt>Security log</dt>
-            <dd>What you did here, as codes. Kept 24 months.</dd>
+            <dd>What you did here, as codes.</dd>
           </dl>
         </section>
 
