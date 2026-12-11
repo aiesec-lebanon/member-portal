@@ -34,6 +34,12 @@ beforeAll(async () => {
       { id: 2, personId: 43, officeId: 1001, title: "Team Member", startsOn: new Date("2026-08-01") },
     ],
   });
+  await t.prisma.personDetails.createMany({
+    data: [
+      { personId: 42, phone: "+96171234567", graduationYear: 2028, emergencyName: "Mona Haddad", memberFields: ["phone"] },
+      { personId: 43, phone: "+96170000000", emergencyName: "Karim's sister" },
+    ],
+  });
   await createSession(t.prisma, 42);
   await createSession(t.prisma, 43);
   await recordAudit(t.prisma, { actorPersonId: 42, action: "auth.sign_in", meta: { standing: "current" } });
@@ -48,6 +54,7 @@ describe("exportMyData", () => {
   it("returns everything held about the member and nothing about others", async () => {
     const data = await exportMyData(rana);
     expect(data.person).toMatchObject({ id: 42, fullName: "Rana Haddad" });
+    expect(data.details).toMatchObject({ phone: "+96171234567", graduationYear: 2028, emergencyName: "Mona Haddad", memberFields: ["phone"] });
     expect(data.positions).toEqual([expect.objectContaining({ id: 1, office: { id: 1001, name: "AIESEC in LAU" } })]);
     expect(data.sessions).toHaveLength(1);
     expect(data.sessions[0]).not.toHaveProperty("idHash");

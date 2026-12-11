@@ -41,6 +41,13 @@ export default async function YourDataPage(props: PageProps<"/app/privacy">) {
             <dd>From EXPA, when you sign in and every night.</dd>
             <dt>Positions</dt>
             <dd>Your roles, committees, functions and dates, from EXPA.</dd>
+            <dt>Your details</dt>
+            <dd>
+              Phone, email, studies and birthday, copied from your EXPA profile when you sign in, or added by you.{" "}
+              <Link href="/app/profile/details">Check or change them</Link>.
+            </dd>
+            <dt>Emergency contact</dt>
+            <dd>Only if you add one. Cleared when you no longer hold a position.</dd>
             <dt>Sign-ins</dt>
             <dd>When you signed in and were last active. Kept 90 days after they end.</dd>
             <dt>Security log</dt>

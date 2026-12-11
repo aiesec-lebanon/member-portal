@@ -37,7 +37,7 @@ const BASES = [
   {
     title: "Your date of birth",
     basis: "Legitimate interest, Art. 6(1)(f)",
-    text: "For member engagement activities, such as birthday wishes. You can object at any time.",
+    text: "From your application or your EXPA profile, for member engagement activities, such as birthday wishes. You can object at any time.",
   },
   {
     title: "Keeping you for the next round",
@@ -47,7 +47,17 @@ const BASES = [
   {
     title: "Your membership",
     basis: "Your membership, Art. 6(1)(b)",
-    text: "When you sign in with your AIESEC account, we receive your EXPA ID, your name and your positions (role, committee, function and dates) from AIESEC's global system, EXPA. We use them to let you in, show your role history, and let your leaders support you.",
+    text: "When you sign in with your AIESEC account, we receive your EXPA ID, your name and your positions (role, committee, function and dates) from AIESEC's global system, EXPA. We use them to let you in, show your role history, and let your leaders support you. We also note when you last signed in.",
+  },
+  {
+    title: "Your member details",
+    basis: "Your membership, Art. 6(1)(b)",
+    text: "Your phone number, personal email, university, field of study and graduation year, so your committee can reach and support you. Each time you sign in we copy what your EXPA profile holds, unless you changed that detail in the portal. Changes in the portal never go back to EXPA.",
+  },
+  {
+    title: "Your emergency contact",
+    basis: "Legitimate interest, Art. 6(1)(f)",
+    text: "Only if you add one: their name, how they relate to you and their phone number, to reach someone if something happens to you during an AIESEC activity. Please tell them you shared their details.",
   },
   {
     title: "Your quote on the public site",
@@ -63,7 +73,8 @@ const BASES = [
 
 const KEPT = [
   ["Applications", "Until the end of the recruitment round, plus 3 months. Up to 12 months if you asked us to keep them."],
-  ["Member records", "Deleted 24 months after your last position ends and your last visit to the portal."],
+  ["Member records and details", "Deleted 24 months after your last position ends and your last visit to the portal."],
+  ["Emergency contact", "Cleared within a day of your last position ending."],
   ["Role history", "Kept permanently: your name, EXPA ID, and the roles and terms you held, as part of AIESEC in Lebanon's history."],
   ["Quotes on the public site", "Until you withdraw your consent."],
   ["Sign-in records", "Sign-ins for 90 days, administrative changes for 24 months."],
@@ -86,7 +97,7 @@ export default async function PrivacyPage() {
             <p className="t-lead">How AIESEC in Lebanon handles your details when you apply, and while you are a member.</p>
             <div className={styles.meta}>
               <span className="tag tag-neutral">Updated {LAST_UPDATED}</span>
-              <span className="tag tag-neutral">About 6 minutes to read</span>
+              <span className="tag tag-neutral">About 7 minutes to read</span>
             </div>
           </div>
         </section>
@@ -117,10 +128,15 @@ export default async function PrivacyPage() {
             <ul>
               <li>Applications: the AIESEC in Lebanon talent management team and the local committee (LC) you are assigned to.</li>
               <li>
-                Member records: you, and leaders according to their role. LC leaders see the names and roles of everyone in their LC. Your
-                full record is open to your LC president, the LC vice president for your function and the LC vice presidents for talent
+                Member records: you, and leaders according to their role. Members see the names, roles and teams of people in their own LC
+                and on the national board this term. LC leaders see the names and roles of everyone in their LC. Your full record, with your
+                details, is open to your LC president, the LC vice president for your function and the LC vice presidents for talent
                 management and member experience. At national level, the national president and the board members for talent management
                 and member experience see full records; other board members see names and roles only.
+              </li>
+              <li>
+                Your emergency contact and when you last signed in: only you, your LC president, your LC vice presidents for talent
+                management and member experience, and the national president and board members for those functions.
               </li>
               <li>The member who runs the portal, to keep it working and answer privacy requests.</li>
               <li>

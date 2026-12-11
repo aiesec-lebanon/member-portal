@@ -82,7 +82,8 @@ export default async function SignInPage(props: PageProps<"/signin">) {
             </h2>
             <ul>
               <li>Your name, EXPA ID and positions, to show the right pages for your role</li>
-              <li>Nothing else. We never see your password.</li>
+              <li>Your phone, email, birthday and studies, to fill in your member details. You can change them here.</li>
+              <li>Nothing else, such as your address, gender or social profiles. We never see your password.</li>
             </ul>
           </section>
           <p className={styles.alt}>
