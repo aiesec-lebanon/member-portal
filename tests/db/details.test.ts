@@ -1,7 +1,7 @@
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { type Actor, Forbidden } from "@/lib/access/policy";
-import { getDetailsEditor, listUniversities, putOffDetails, saveMyDetails } from "@/lib/data/details";
+import { detailsPrompt, getDetailsEditor, listUniversities, putOffDetails, saveMyDetails } from "@/lib/data/details";
 import type { PrismaClient } from "@/lib/generated/prisma/client";
 import type { DetailsInput } from "@/lib/people/details";
 
@@ -76,6 +76,15 @@ describe("member details", () => {
   it("puts the Home card off without changing the details", async () => {
     await putOffDetails(member, now);
     expect(await t.prisma.personDetails.findUniqueOrThrow({ where: { personId: 42 } })).toMatchObject({ phone: null, checkedAt: now });
+  });
+
+  it("asks on Home to add details, or to check what EXPA filled in, until saved or put off", async () => {
+    expect(await detailsPrompt(member)).toBe("add");
+    await t.prisma.personDetails.create({ data: { personId: 42, graduationYear: 2028 } });
+    expect(await detailsPrompt(member)).toBe("check");
+    await putOffDetails(member, now);
+    expect(await detailsPrompt(member)).toBeNull();
+    expect(await detailsPrompt(alumnus)).toBeNull();
   });
 
   it("is for current members only", async () => {

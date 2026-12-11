@@ -39,3 +39,12 @@ export async function putOffDetails(actor: Actor, now = new Date()) {
   const personId = actor.personId;
   await db().personDetails.upsert({ where: { personId }, create: { personId, checkedAt: now }, update: { checkedAt: now } });
 }
+
+// What the Home card asks: to check what EXPA filled in, or to add details. Null once saved or put off.
+export async function detailsPrompt(actor: Actor): Promise<"check" | "add" | null> {
+  if (!canEdit(actor)) return null;
+  const d = await db().personDetails.findUnique({ where: { personId: actor.personId } });
+  if (d?.checkedAt) return null;
+  const filled = d && [d.phone, d.email, d.birthday, d.universityId, d.universityOther, d.fieldOfStudy, d.graduationYear].some((v) => v !== null);
+  return filled ? "check" : "add";
+}
