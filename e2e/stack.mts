@@ -125,6 +125,7 @@ const app = spawn(process.execPath, ["node_modules/next/dist/bin/next", "dev", "
   env: {
     ...process.env,
     DATABASE_URL: `postgresql://postgres@127.0.0.1:${PORTS.db}/postgres`,
+    DATABASE_POOL_MAX: "1",
     DATABASE_CA_CERT: "",
     NEXT_DIST_DIR: ".next-e2e",
     GOOGLE_SCRIPT_URL: `http://127.0.0.1:${PORTS.stub}/sheets`,

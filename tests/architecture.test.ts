@@ -20,7 +20,8 @@ function importsOf(file: string): string[] {
 
 const files = ["app", "components", "lib"].flatMap(sourceFiles).concat(existsSync(join(root, "proxy.ts")) ? ["proxy.ts"] : []);
 
-describe("architecture", () => {
+// Reads every source file, which is slow while the other test files run.
+describe("architecture", { timeout: 30_000 }, () => {
   it("finds the source files and their imports", () => {
     expect(files).toContain("app/page.tsx");
     expect(importsOf("lib/db.ts")).toContain("@/lib/generated/prisma/client");

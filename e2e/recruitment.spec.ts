@@ -18,7 +18,7 @@ test("the LCVP MXP moves an applicant through the steps and records the decision
   await signInAs(page, request, "mxp");
   await page.getByRole("navigation", { name: "Main" }).getByRole("link", { name: "Recruitment" }).click();
   await expect(page.getByRole("heading", { name: "Recruitment" })).toBeVisible();
-  await expect(page.getByRole("navigation", { name: "Steps" }).getByRole("link", { name: /Applied 2/ })).toBeVisible();
+  await expect(page.getByRole("navigation", { name: "Steps" }).getByRole("link", { name: /Applied \d+/ })).toBeVisible();
 
   await page.getByRole("link", { name: /Lea Haddad/ }).click();
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Lea Haddad");

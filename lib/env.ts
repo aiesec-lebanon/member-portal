@@ -5,6 +5,8 @@ const schema = z.object({
   GOOGLE_SCRIPT_URL: z.url(),
   DATABASE_URL: z.string().min(1).optional(),
   DATABASE_CA_CERT: z.string().optional(),
+  // The end-to-end stack's in-memory Postgres has one session, so it needs one connection.
+  DATABASE_POOL_MAX: z.coerce.number().int().min(1).max(100).optional(),
   GIS_GRAPHQL_URL: z.url().default("https://gis-api.aiesec.org/graphql"),
   GIS_SERVICE_TOKEN: z.string().min(1).optional(),
   AIESEC_AUTH_URL: z.url().default("https://auth.aiesec.org/oauth"),

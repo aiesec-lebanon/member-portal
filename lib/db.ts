@@ -24,9 +24,9 @@ export function sslOption(connectionString: string, caCert?: string): PoolConfig
   return { rejectUnauthorized: false };
 }
 
-export function createClient(connectionString: string, caCert?: string): PrismaClient {
+export function createClient(connectionString: string, caCert?: string, max?: number): PrismaClient {
   return new PrismaClient({
-    adapter: new PrismaPg({ connectionString, ssl: sslOption(connectionString, caCert) }),
+    adapter: new PrismaPg({ connectionString, ssl: sslOption(connectionString, caCert), max }),
   });
 }
 
@@ -34,9 +34,9 @@ const globalForPrisma = globalThis as unknown as { prisma?: PrismaClient };
 
 export function db(): PrismaClient {
   if (!globalForPrisma.prisma) {
-    const { DATABASE_URL, DATABASE_CA_CERT } = env();
+    const { DATABASE_URL, DATABASE_CA_CERT, DATABASE_POOL_MAX } = env();
     if (!DATABASE_URL) throw new Error("DATABASE_URL is not set");
-    globalForPrisma.prisma = createClient(DATABASE_URL, DATABASE_CA_CERT);
+    globalForPrisma.prisma = createClient(DATABASE_URL, DATABASE_CA_CERT, DATABASE_POOL_MAX);
   }
   return globalForPrisma.prisma;
 }
