@@ -73,6 +73,16 @@ describe("resolveAccess", () => {
     expect(access.grants).toContainEqual({ tier: "DPO", officeId: LAU, function: "Talent Management" });
   });
 
+  it.each([
+    ["MCM IM", true],
+    ["mcm im & business development", true],
+    ["MCM Impact", false],
+    ["LCM IM", false],
+  ])("matches a title rule only on whole words: %s", (title, granted) => {
+    const access = resolveAccess([position({ officeId: MC, officeKind: "MC", title })], [rule({ titleContains: "MCM IM", tier: "PLATFORM_ADMIN" })], now);
+    expect(access.grants.some((g) => g.tier === "PLATFORM_ADMIN")).toBe(granted);
+  });
+
   it("gives nothing beyond member for an unknown role", () => {
     expect(resolveAccess([position({ roleName: "XYZ", title: "Something New" })], rules, now).grants).toHaveLength(1);
   });

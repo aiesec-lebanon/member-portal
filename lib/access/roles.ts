@@ -26,6 +26,8 @@ export type Access = { standing: "current" | "alumni" | "none"; grants: Grant[] 
 
 const norm = (value: string | null) => (value ?? "").trim().toLowerCase();
 
+const words = (value: string | null) => ` ${norm(value).replace(/[^a-z0-9]+/g, " ")} `;
+
 function startOfUtcDay(now: Date): Date {
   return new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate()));
 }
@@ -47,7 +49,7 @@ function matches(rule: AccessRule, position: AccessPosition): boolean {
   return (
     (rule.officeKind === null || rule.officeKind === position.officeKind) &&
     (!role || role === norm(position.roleName)) &&
-    (!title || norm(position.title).includes(title))
+    (!title || words(position.title).includes(words(title)))
   );
 }
 

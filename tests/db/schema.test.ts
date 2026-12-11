@@ -21,9 +21,17 @@ describe("database schema", () => {
     expect(rows.filter((r) => !r.relrowsecurity).map((r) => r.relname)).toEqual([]);
   });
 
-  it("starts with a rule for each GIS leadership role", async () => {
-    const rules = await t.prisma.roleRule.findMany({ select: { roleName: true, tier: true } });
-    expect(rules.map((r) => `${r.roleName}:${r.tier}`).sort()).toEqual(["LCP:LCP", "LCVP:LCVP", "MCP:MCVP", "MCVP:MCVP", "TL:TEAM_LEADER"]);
+  it("starts with a rule for each GIS leadership role and the MCM IM", async () => {
+    const rules = await t.prisma.roleRule.findMany({ select: { roleName: true, titleContains: true, tier: true } });
+    expect(rules.map((r) => `${r.roleName ?? r.titleContains}:${r.tier}`).sort()).toEqual([
+      "LCP:LCP",
+      "LCVP:LCVP",
+      "MCM IM:DPO",
+      "MCM IM:PLATFORM_ADMIN",
+      "MCP:MCVP",
+      "MCVP:MCVP",
+      "TL:TEAM_LEADER",
+    ]);
   });
 
   it("stores a member's position in an office tree", async () => {
