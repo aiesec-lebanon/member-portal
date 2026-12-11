@@ -9,7 +9,7 @@ import { requireActor } from "@/lib/auth/server";
 import { SECTIONS, sectionByTab } from "@/lib/content/sections";
 import { PAGE_TEXT_KEYS } from "@/lib/content/text";
 import { type ContentKind, getContentEditor } from "@/lib/data/content";
-import { dayTime, initials, officeLabel } from "@/lib/format";
+import { dayTime, initials, officeLabel, publicOfficeLabel } from "@/lib/format";
 import { cn } from "@/lib/utils";
 
 import { deleteAction, saveItemAction, savePageTextAction, saveQuoteAction } from "./actions";
@@ -135,7 +135,7 @@ export default async function ContentPage(props: PageProps<"/app/admin/content">
                     <span>
                       <strong>{selected.displayName}</strong>
                       {selected.role}
-                      {selected.office && `, ${officeLabel(selected.office)}`}
+                      {selected.office && `, ${publicOfficeLabel(selected.office)}`}
                     </span>
                   </figcaption>
                 </figure>

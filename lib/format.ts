@@ -1,8 +1,15 @@
 const TIME_ZONE = "Asia/Beirut";
 
-export function officeLabel(office: { name: string; kind: "MC" | "LC" }): string {
-  if (/^aiesec\b/i.test(office.name)) return office.name;
-  return office.kind === "MC" ? "AIESEC in Lebanon" : `AIESEC in ${office.name}`;
+type OfficeName = { name: string; kind: "MC" | "LC" };
+
+export function officeLabel(office: OfficeName): string {
+  if (office.kind === "MC") return "Member Committee";
+  return /^aiesec\b/i.test(office.name) ? office.name : `AIESEC in ${office.name}`;
+}
+
+// Visitors don't know AIESEC terms, so public pages call the MC the national board.
+export function publicOfficeLabel(office: OfficeName): string {
+  return office.kind === "MC" ? "AIESEC in Lebanon national board" : officeLabel(office);
 }
 
 export function initials(fullName: string): string {

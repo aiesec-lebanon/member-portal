@@ -16,7 +16,7 @@ The portal is being built into a full HR tool in stages. This README describes t
 | Privacy notice | Everyone | What is collected, who sees it, how long it is kept, cookies and rights. |
 | Sign-in | Members | AIESEC account (OAuth). Only people with a position in AIESEC in Lebanon (EXPA office 182 and its committees) get in. |
 | Home | Members | Role history, term by term (terms run July to June). |
-| People | LC and national leaders | Directory of the committees they lead, with search and filters. Profiles open only to the people allowed to see them (below). |
+| People | LC and MC leaders | Directory of the committees they lead, with search and filters. Profiles open only to the people allowed to see them (below). |
 | Your data | Members | Download everything held about you as JSON, or ask for deletion. |
 | Benefits | Current members | Discounts from partners: what you get, the code to copy, how to use it and until when. An offer can be for every committee or one LC. Ended offers disappear the day after their last day (Beirut time). Alumni don't see offers. |
 | Offer editor | MC members | Anyone with a position in the MC office adds, edits and deletes offers. Each change is in the audit log with who made it. Links must start with https://. |

@@ -1,14 +1,19 @@
 import { describe, expect, it } from "vitest";
 
-import { dateAndTime, dateRange, dayTime, firstName, greeting, initials, longDate, monthYear, officeLabel, shortDate, shortDateTime, termOf } from "@/lib/format";
+import { dateAndTime, dateRange, dayTime, firstName, greeting, initials, longDate, monthYear, officeLabel, publicOfficeLabel, shortDate, shortDateTime, termOf } from "@/lib/format";
 
 describe("format", () => {
   it.each([
     [{ name: "AUB", kind: "LC" as const }, "AIESEC in AUB"],
     [{ name: "AIESEC in LAU", kind: "LC" as const }, "AIESEC in LAU"],
-    [{ name: "Lebanon", kind: "MC" as const }, "AIESEC in Lebanon"],
+    [{ name: "AIESEC in Lebanon", kind: "MC" as const }, "Member Committee"],
   ])("labels office %o as %s", (office, label) => {
     expect(officeLabel(office)).toBe(label);
+  });
+
+  it("calls the MC the national board on public pages", () => {
+    expect(publicOfficeLabel({ name: "AIESEC in Lebanon", kind: "MC" })).toBe("AIESEC in Lebanon national board");
+    expect(publicOfficeLabel({ name: "AUB", kind: "LC" })).toBe("AIESEC in AUB");
   });
 
   it.each([

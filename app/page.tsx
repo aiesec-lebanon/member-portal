@@ -9,7 +9,7 @@ import { SiteHeader } from "@/components/site/SiteHeader";
 import { ButtonLink } from "@/components/ui/Button";
 import { photoFor } from "@/lib/content/photos";
 import { getPublicContent } from "@/lib/data/content";
-import { initials, officeLabel } from "@/lib/format";
+import { initials, publicOfficeLabel } from "@/lib/format";
 import { cn } from "@/lib/utils";
 
 import styles from "./home.module.css";
@@ -196,7 +196,7 @@ export default async function HomePage() {
                       <span>
                         <strong>{q.displayName}</strong>
                         {q.role}
-                        {q.office && `, ${officeLabel(q.office)}`}
+                        {q.office && `, ${publicOfficeLabel(q.office)}`}
                       </span>
                     </figcaption>
                   </figure>

@@ -59,7 +59,7 @@ export default async function PeoplePage(props: PageProps<"/app/people">) {
             <option value="">All committees</option>
             {d.offices.map((o) => (
               <option key={o.id} value={o.id}>
-                {o.kind === "MC" ? "National board" : officeLabel(o)}
+                {officeLabel(o)}
               </option>
             ))}
           </select>
@@ -105,7 +105,7 @@ export default async function PeoplePage(props: PageProps<"/app/people">) {
                       </div>
                     </td>
                     <td>{r.title}</td>
-                    <td>{r.office.kind === "MC" ? "National board" : officeLabel(r.office)}</td>
+                    <td>{officeLabel(r.office)}</td>
                   </tr>
                 ))}
               </tbody>
