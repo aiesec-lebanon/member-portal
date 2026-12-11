@@ -65,3 +65,11 @@ export function dateRange(startsOn: Date | null, endsOn: Date | null): string {
   if (startsOn) return `Since ${monthYear(startsOn)}`;
   return endsOn ? `Until ${monthYear(endsOn)}` : "Dates not set in EXPA";
 }
+
+// A date of birth is a calendar date, so it is read in UTC.
+export function birthdayWithAge(birthday: Date, today: Date): string {
+  const date = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }).format(birthday);
+  const hadBirthday =
+    today.getUTCMonth() > birthday.getUTCMonth() || (today.getUTCMonth() === birthday.getUTCMonth() && today.getUTCDate() >= birthday.getUTCDate());
+  return `${date} (${today.getUTCFullYear() - birthday.getUTCFullYear() - (hadBirthday ? 0 : 1)})`;
+}

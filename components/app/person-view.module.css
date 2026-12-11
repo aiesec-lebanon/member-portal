@@ -3,7 +3,16 @@
 .meta { margin-top: 8px; color: var(--text-muted); }
 .notice { margin-bottom: 20px; max-width: 760px; }
 .tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
+.grid { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); gap: 16px; align-items: start; }
+.side { display: grid; gap: 16px; }
+.facts { margin: 0; padding: 14px 24px 20px; display: grid; gap: 14px; }
+.facts div { display: grid; gap: 2px; }
+.facts dt { font-size: 13px; color: var(--text-subtle); }
+.facts dd { margin: 0; font-size: 15px; font-weight: 500; overflow-wrap: anywhere; }
+.private { display: flex; align-items: center; gap: 6px; padding: 0 24px 18px; font-size: 13px; color: var(--text-subtle); }
+.private :global(.ic) { width: 14px; height: 14px; }
 @media (max-width: 1023px) {
+  .grid { grid-template-columns: 1fr; }
   .profile { gap: 16px; align-items: flex-start; }
   .profile :global(.avatar-xl) { --s: 64px; }
 }

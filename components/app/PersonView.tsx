@@ -1,15 +1,104 @@
-import { CircleCheck, Pencil } from "lucide-react";
+import { CircleCheck, Lock, Pencil } from "lucide-react";
 import type { ReactNode } from "react";
 
 import { groupByTerm, RoleHistory } from "@/components/app/RoleHistory";
 import { ButtonLink } from "@/components/ui/Button";
-import type { PersonProfile } from "@/lib/data/profile";
-import { initials, monthYear, officeLabel } from "@/lib/format";
+import type { PersonDetailsView, PersonPrivate, PersonProfile } from "@/lib/data/profile";
+import { birthdayWithAge, initials, monthYear, officeLabel, shortDate } from "@/lib/format";
+import { displayPhone } from "@/lib/people/details";
 
 import styles from "./person-view.module.css";
 
+const missing = <span className="t-subtle">Not added yet</span>;
+
+function Fact({ label, children }: { label: string; children: ReactNode }) {
+  return (
+    <div>
+      <dt>{label}</dt>
+      <dd>{children ?? missing}</dd>
+    </div>
+  );
+}
+
+const phoneLink = (phone: string | null) => phone && <a href={`tel:${phone}`}>{displayPhone(phone)}</a>;
+
+function studies(d: PersonDetailsView, thisYear: number): string | null {
+  const year = d.graduationYear && (d.graduationYear >= thisYear ? `graduating ${d.graduationYear}` : `graduated ${d.graduationYear}`);
+  return [d.fieldOfStudy, d.university, year].filter(Boolean).join(", ") || null;
+}
+
+function Details({ details: d, now }: { details: PersonDetailsView | null; now: Date }) {
+  return (
+    <section className="card" aria-labelledby="details">
+      <div className="card-head">
+        <h2 id="details">Details</h2>
+        {d && <span className="t-sm t-muted">Updated {shortDate(d.updatedAt)}</span>}
+      </div>
+      <dl className={styles.facts}>
+        <Fact label="Phone">{phoneLink(d?.phone ?? null)}</Fact>
+        <Fact label="Email">{d?.email && <a href={`mailto:${d.email}`}>{d.email}</a>}</Fact>
+        <Fact label="Studies">{d && studies(d, now.getUTCFullYear())}</Fact>
+        <Fact label="Birthday">{d?.birthday && birthdayWithAge(d.birthday, now)}</Fact>
+      </dl>
+    </section>
+  );
+}
+
+function Private({ data, self }: { data: PersonPrivate; self: boolean }) {
+  const note = (
+    <p className={styles.private}>
+      <Lock className="ic" aria-hidden /> {self ? "Only your president and people leads see this." : "Only presidents and people leads see this."}
+    </p>
+  );
+  const e = data.emergency;
+  return (
+    <>
+      <section className="card" aria-labelledby="emergency">
+        <div className="card-head">
+          <h2 id="emergency">Emergency contact</h2>
+        </div>
+        <dl className={styles.facts}>
+          {e ? (
+            <>
+              <Fact label="Name">{e.relation ? `${e.name}, ${e.relation}` : e.name}</Fact>
+              <Fact label="Phone">{phoneLink(e.phone)}</Fact>
+            </>
+          ) : (
+            <Fact label="Contact">{null}</Fact>
+          )}
+        </dl>
+        {note}
+      </section>
+      {!self && (
+        <section className="card" aria-labelledby="activity">
+          <div className="card-head">
+            <h2 id="activity">Activity</h2>
+          </div>
+          <dl className={styles.facts}>
+            <Fact label="Last signed in">{data.lastSignIn ? shortDate(data.lastSignIn) : "Not signed in yet"}</Fact>
+          </dl>
+          {note}
+        </section>
+      )}
+    </>
+  );
+}
+
 // One person's record. The same view serves "Your profile" and a leader opening someone from People.
-export function PersonView({ person, crumbs, editable = false, saved = false }: { person: PersonProfile; crumbs?: ReactNode; editable?: boolean; saved?: boolean }) {
+export function PersonView({
+  person,
+  crumbs,
+  self = false,
+  editable = false,
+  saved = false,
+}: {
+  person: PersonProfile;
+  crumbs?: ReactNode;
+  self?: boolean;
+  editable?: boolean;
+  saved?: boolean;
+}) {
+  const now = new Date();
   const lead = person.positions.find((p) => p.current);
   const starts = person.positions.flatMap((p) => (p.startsOn ? [p.startsOn.getTime()] : []));
   const since = starts.length ? monthYear(new Date(Math.min(...starts))) : null;
@@ -48,13 +137,19 @@ export function PersonView({ person, crumbs, editable = false, saved = false }: 
         )}
       </div>
 
-      <section className="card max-w-3xl" aria-labelledby="history">
-        <div className="card-head">
-          <h2 id="history">Role history</h2>
-          <span className="t-sm t-muted">{termCount}, from GIS</span>
+      <div className={styles.grid}>
+        <section className="card" aria-labelledby="history">
+          <div className="card-head">
+            <h2 id="history">Role history</h2>
+            <span className="t-sm t-muted">{termCount}, from GIS</span>
+          </div>
+          <RoleHistory positions={person.positions} />
+        </section>
+        <div className={styles.side}>
+          <Details details={person.details} now={now} />
+          {person.private && <Private data={person.private} self={self} />}
         </div>
-        <RoleHistory positions={person.positions} />
-      </section>
+      </div>
     </>
   );
 }

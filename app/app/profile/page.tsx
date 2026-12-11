@@ -9,5 +9,5 @@ export const metadata: Metadata = { title: "Your profile" };
 export default async function ProfilePage(props: PageProps<"/app/profile">) {
   const actor = await requireActor();
   const [me, params] = await Promise.all([getMyProfile(actor), props.searchParams]);
-  return <PersonView person={me} editable={actor.standing === "current"} saved={params.done === "saved"} />;
+  return <PersonView person={me} self editable={actor.standing === "current"} saved={params.done === "saved"} />;
 }

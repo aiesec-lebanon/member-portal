@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { dateAndTime, dateRange, dayTime, firstName, greeting, initials, longDate, monthYear, officeLabel, publicOfficeLabel, shortDate, shortDateTime, termOf } from "@/lib/format";
+import { birthdayWithAge, dateAndTime, dateRange, dayTime, firstName, greeting, initials, longDate, monthYear, officeLabel, publicOfficeLabel, shortDate, shortDateTime, termOf } from "@/lib/format";
 
 describe("format", () => {
   it.each([
@@ -63,5 +63,12 @@ describe("format", () => {
     [null, null, "Dates not set in EXPA"],
   ])("describes a role from %s to %s", (start, end, expected) => {
     expect(dateRange(start ? new Date(start) : null, end ? new Date(end) : null)).toBe(expected);
+  });
+
+  it("shows a birthday with the age, counting this year's birthday only once it has passed", () => {
+    const today = new Date("2026-12-11T10:00:00Z");
+    expect(birthdayWithAge(new Date("2005-03-14"), today)).toBe("14 March 2005 (21)");
+    expect(birthdayWithAge(new Date("2005-12-11"), today)).toBe("11 December 2005 (21)");
+    expect(birthdayWithAge(new Date("2005-12-12"), today)).toBe("12 December 2005 (20)");
   });
 });

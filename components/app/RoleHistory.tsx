@@ -37,6 +37,7 @@ export function RoleHistory({ positions }: { positions: RolePosition[] }) {
                   <div>
                     <strong>{p.title}</strong>
                     <p>
+                      {p.function && `${p.function} team, `}
                       {officeLabel(p.office)}, {dateRange(p.startsOn, p.endsOn)}
                     </p>
                   </div>

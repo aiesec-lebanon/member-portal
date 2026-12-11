@@ -15,6 +15,7 @@ const LAU = 1001;
 const maya: Actor = { personId: 42, standing: "current", grants: [{ tier: "MEMBER", officeId: LAU, function: "Talent Management" }] };
 const lcvpTm: Actor = { personId: 50, standing: "current", grants: [{ tier: "LCVP", officeId: LAU, function: "Talent Management" }] };
 const otherLc: Actor = { personId: 51, standing: "current", grants: [{ tier: "LCP", officeId: 1002, function: null }] };
+const lcvpMkt: Actor = { personId: 52, standing: "current", grants: [{ tier: "LCVP", officeId: LAU, function: "Marketing" }] };
 
 beforeAll(async () => {
   t = await testDatabase();
@@ -59,6 +60,29 @@ describe("getPersonProfile", () => {
 
   it("refuses a leader from another LC", async () => {
     await expect(getPersonProfile(otherLc, 42, now)).rejects.toBeInstanceOf(Forbidden);
+  });
+
+  it("shows details to anyone who may open the record, and the emergency contact only to people leads", async () => {
+    const aub = await t.prisma.contentItem.findFirstOrThrow({ where: { note: "AUB" } });
+    await t.prisma.person.update({ where: { id: 42 }, data: { lastActiveAt: now } });
+    await t.prisma.person.create({ data: { id: 70, fullName: "Hadi Mansour" } });
+    await t.prisma.position.create({
+      data: { id: 7, personId: 70, officeId: LAU, title: "Team Member", function: "Marketing", startsOn: new Date("2026-08-01"), endsOn: new Date("2027-07-31") },
+    });
+    await t.prisma.personDetails.create({
+      data: { personId: 70, phone: "+96171234567", universityId: aub.id, emergencyName: "Mona Mansour", emergencyRelation: "Mother", emergencyPhone: "+9613123456" },
+    });
+
+    const lead = await getPersonProfile(lcvpTm, 70, now);
+    expect(lead?.details).toMatchObject({ phone: "+96171234567", university: "American University of Beirut (AUB)" });
+    expect(lead?.private).toEqual({ emergency: { name: "Mona Mansour", relation: "Mother", phone: "+9613123456" }, lastSignIn: null });
+
+    const ownFunction = await getPersonProfile(lcvpMkt, 70, now);
+    expect(ownFunction?.details?.phone).toBe("+96171234567");
+    expect(ownFunction?.private).toBeNull();
+
+    expect((await getPersonProfile(maya, 42, now))?.private).toEqual({ emergency: null, lastSignIn: now });
+    expect((await getPersonProfile(maya, 42, now))?.details).toBeNull();
   });
 
   it("finds no one for a purged or unknown person", async () => {
