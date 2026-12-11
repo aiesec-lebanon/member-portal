@@ -36,7 +36,7 @@ export default async function AppLayout({ children }: LayoutProps<"/app">) {
   const role = actor.standing === "alumni" ? "Alumni" : (lead?.title ?? "Member");
   const scope = lead ? officeLabel(lead.office) : "AIESEC in Lebanon";
   const term = lead?.current && lead.startsOn ? `Term ${termOf(lead.startsOn)}` : null;
-  const nav = navFor();
+  const nav = navFor(actor);
   const avatar = initials(me.fullName);
 
   return (
