@@ -1,3 +1,132 @@
-AIESEC Lebanon Membership Portal Starter.
-Install: npm install next react react-dom framer-motion lucide-react tailwindcss
-Add globals.css and Tailwind config as needed.
+# AIESEC in Lebanon member portal
+
+The public recruitment site and the member portal of AIESEC in Lebanon, at [members.aieseclb.org](https://members.aieseclb.org).
+
+- **Public site**: home page, application form and privacy notice. Visitors apply to join a local committee (LAU or AUB).
+- **Member portal** (`/app`): members sign in with their AIESEC account. Their roles come from EXPA, so access follows the positions they hold in AIESEC in Lebanon.
+
+The portal is being built into a full HR tool in stages. This README describes the first stage, **Foundation**.
+
+## What it does
+
+| Area | For | What |
+|---|---|---|
+| Home page | Visitors | Numbers, activities, the leadership path, events, member quotes and questions. All of it is edited from the portal, with no redeploy. |
+| Apply | Visitors | Sends applications to the recruitment Google Sheet. Explains each mistake, keeps typed answers and says plainly when sending fails. Limited to 20 applications per network every 10 minutes. |
+| Privacy notice | Everyone | What is collected, who sees it, how long it is kept, cookies and rights. |
+| Sign-in | Members | AIESEC account (OAuth). Only people with a position in AIESEC in Lebanon (EXPA office 182 and its committees) get in. |
+| Home | Members | Role history, term by term (terms run July to June). |
+| People | LC and national leaders | Directory of the committees they lead, with search and filters. Profiles open only to the people allowed to see them (below). |
+| Your data | Members | Download everything held about you as JSON, or ask for deletion. |
+| Public site editor | Platform admin | Edit every section of the home page, page text, universities and member quotes (shown only with recorded written consent). |
+| Privacy requests | Data protection officer | Requests from members, with the one-month reply date. Completing a deletion request deletes the data. |
+| Audit log | Platform admin, DPO | Sign-ins and changes, newest first. |
+| Nightly job | System | Syncs people and positions from GIS, signs out people who left, deletes expired data and clears old records. |
+
+### Who sees what
+
+Roles come from EXPA positions, through rules stored in the `role_rules` table.
+
+| Role | Sees |
+|---|---|
+| Every member | Their own record and role history |
+| LCP | Names and roles in their LC, and every full record there |
+| LCVP | Names and roles in their LC. Full records of people in their function; TM and MX vice presidents see everyone in the LC |
+| MCP, MCVP TM, MCVP MX | Names, roles and full records across AIESEC in Lebanon |
+| Other MCVPs | Names and roles across AIESEC in Lebanon |
+| MCM IM | Platform admin and data protection officer: public site editor, privacy requests, audit log. No member records through this role. |
+
+## Stack
+
+- [Next.js 16](https://nextjs.org) (App Router, Server Actions), React 19, TypeScript
+- Tailwind CSS 4 with a small design system in `app/design-system.css`, light and dark themes
+- PostgreSQL on Supabase through [Prisma 7](https://www.prisma.io) and `@prisma/adapter-pg`
+- AIESEC sign-in (OAuth) and the GIS GraphQL API, server side only
+- Zod for every input, Vitest with an in-memory Postgres (PGlite), Playwright with axe
+- Hosted on Vercel; the nightly job runs as a Vercel cron
+
+## Getting started
+
+Needs Node.js 24 (22 runs the app, but the end-to-end stack needs 24).
+
+```bash
+npm install
+cp .env.example .env.local   # then fill it in
+npx prisma migrate deploy    # creates the tables in the database in DIRECT_URL
+npm run dev                  # http://localhost:3000
+```
+
+### Environment
+
+Every variable is listed in `.env.example`. Secrets live only in `.env.local` (or `.env`) and in Vercel, never in git.
+
+| Variable | Where it comes from |
+|---|---|
+| `GOOGLE_SCRIPT_URL` | The Apps Script web app that writes to the recruitment sheet |
+| `DATABASE_URL`, `DIRECT_URL` | Supabase, Project Settings > Database (pooled and direct connection) |
+| `DATABASE_CA_CERT` | Supabase, Project Settings > Database > SSL configuration > Download certificate. Paste the PEM; `\n` for newlines is fine |
+| `GIS_SERVICE_TOKEN` | A service token for this app, used only on the server |
+| `AIESEC_CLIENT_ID`, `AIESEC_CLIENT_SECRET`, `AIESEC_REDIRECT_URI` | The OAuth app registered with AIESEC. The callback is `/api/auth/callback` |
+| `SESSION_SECRET`, `CRON_SECRET` | 32 or more random characters each: `node -e "console.log(require('crypto').randomBytes(32).toString('base64url'))"` |
+
+## Scripts
+
+| Command | Does |
+|---|---|
+| `npm run dev` | Development server |
+| `npm run build`, `npm start` | Production build and server |
+| `npm run lint` | ESLint |
+| `npm run typecheck` | Route types, then TypeScript |
+| `npm test` | Unit and database tests (Vitest, in-memory Postgres) |
+| `npm run test:e2e` | End-to-end and accessibility tests (Playwright) |
+
+The end-to-end tests need no real accounts. `e2e/stack.mts` starts an in-memory Postgres, stand-ins for AIESEC sign-in, GIS and Google Sheets, and the app on port 3200. Install the browser once with `npx playwright install chromium`.
+
+CI (`.github/workflows/ci.yml`) runs lint, types, unit tests, end-to-end tests and a gitleaks secret scan on every pull request.
+
+## Deploying
+
+1. Set the environment variables in Vercel. `AIESEC_REDIRECT_URI` is `https://members.aieseclb.org/api/auth/callback`.
+2. Apply new migrations before deploying code that needs them: `npx prisma migrate deploy`, run with the production `DIRECT_URL`.
+3. `vercel.json` schedules `/api/cron/nightly` at 01:00 UTC. Vercel sends `CRON_SECRET` as a bearer token.
+
+Public pages are rendered on request, with their content cached. If the database is down they still load with the default text; the apply page then asks people to write to the contact email, since the list of universities lives in the database.
+
+## Data protection
+
+- The portal keeps only what it needs: name, EXPA ID, positions, sign-ins and an audit log of IDs and action codes. Free text and names never go into the audit log, and logs pass through a redacting logger.
+- Personal data is deleted 24 months after a person's last position ends and their last visit. Their name, EXPA ID and role history stay permanently as AIESEC in Lebanon's role history, as the privacy notice states.
+- Sign-in records are kept 90 days and the audit log 24 months. The hashed IP addresses used for application limits are kept 1 day.
+- Row-level security is on for every table, so the Supabase API can't read them; only the server connects.
+- Member quotes appear on the site only with a recorded consent date and wording.
+
+The privacy notice is in `app/privacy/page.tsx`. Change it together with the AIESEC in Lebanon Privacy & Cookie Policy.
+
+## Project layout
+
+```
+app/              routes: public pages, /app (portal), /api (auth, cron)
+components/       site header and footer, portal parts, design system parts
+lib/access/       roles from positions, and the access policy
+lib/auth/         OAuth, sessions, the signed-in person
+lib/data/         every database read and write, each checked against the policy
+lib/gis/          GIS client
+lib/jobs/         nightly sync, retention and clean-up
+lib/content/      public site sections, page text and their validation
+prisma/           schema and migrations
+tests/, e2e/      unit and database tests, end-to-end tests
+```
+
+Pages never import Prisma directly; a test in `tests/architecture.test.ts` enforces this.
+
+## What comes next
+
+1. People core: member records, terms, committees and teams, person 360
+2. Recruitment: applications in the portal, interviews, offers
+3. Onboarding and offboarding
+4. Meetings, attendance, volunteer hours and availability
+5. Engagement: announcements, recognition, badges, certificates, follow-ups, surveys
+6. Performance, learning and talent
+7. Analytics and impact reporting
+8. Compliance and cases
+9. Partner benefits: offers entered by the MC and shown to members
