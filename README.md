@@ -136,4 +136,4 @@ Pages never import Prisma directly; a test in `tests/architecture.test.ts` enfor
 
 ### Category photos
 
-Each offer card shows a photo for its category from `public/images/benefits/` (`food.png`, `learning.png`, `travel.png`, `health.png`, `shopping.png`, `services.png`). Until a photo is added, the card shows the category's icon on a coloured tile. Use 16:9 photos at least 1600 pixels wide, with no text, logos or recognisable faces.
+Each offer card shows a photo for its category from `public/images/benefits/` (`food.jpeg`, `learning.jpeg`, `travel.jpeg`, `health.jpeg`, `shopping.jpeg`, `services.jpeg`). Until a photo is added, the card shows the category's icon on a coloured tile. Use 16:9 photos at least 1600 pixels wide, with no text, logos or recognisable faces.
