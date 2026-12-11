@@ -45,7 +45,6 @@ export function SiteFooter({ tagline, contactEmail }: { tagline: string; contact
       <div className={styles.legal}>
         <div className={`wrap ${styles.legalRow}`}>
           <span>© {new Date().getFullYear()} AIESEC in Lebanon</span>
-          <span>A non-profit run by young people</span>
         </div>
       </div>
     </footer>

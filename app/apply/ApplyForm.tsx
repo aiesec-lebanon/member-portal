@@ -1,6 +1,6 @@
 "use client";
 
-import { Check, CircleAlert, CircleCheck } from "lucide-react";
+import { CircleAlert, CircleCheck } from "lucide-react";
 import Link from "next/link";
 import { useActionState, useEffect, useRef } from "react";
 
@@ -32,9 +32,7 @@ export function ApplyForm({ universities, round, steps, contactEmail }: Props) {
       <h1 id="apply-title" className="t-title">
         Apply to join
       </h1>
-      <p className={styles.round}>
-        {round && `${round} `}All fields are required unless marked optional.
-      </p>
+      {round && <p className={styles.round}>{round}</p>}
       {universities.length === 0 ? (
         <div className="alert alert-danger" role="alert">
           <CircleAlert className="ic" aria-hidden />
@@ -61,7 +59,7 @@ export function ApplyForm({ universities, round, steps, contactEmail }: Props) {
               <TextField
                 name="birthday"
                 label={LABELS.birthday}
-                hint="Used for member activities, such as birthday wishes."
+                hint="For member activities, like birthday wishes."
                 inputMode="numeric"
                 autoComplete="bday"
                 placeholder="DD / MM / YYYY"
@@ -77,19 +75,17 @@ export function ApplyForm({ universities, round, steps, contactEmail }: Props) {
                 checked={false}
                 label={
                   <>
-                    Keep my details for the next recruitment round if I am not selected this time, for up to 12 months.{" "}
-                    <span className="t-muted">Optional.</span>
+                    Keep my details for the next round if I&apos;m not selected, for up to 12 months.{" "}
+                    <span className="t-muted">Optional</span>
                   </>
                 }
               />
               <p className={styles.notice}>
-                AIESEC in Lebanon uses your details to process your application and contact you about it. Read the{" "}
-                <Link href="/privacy">privacy notice</Link>.
+                We use your details to process your application and contact you about it. <Link href="/privacy">Privacy notice</Link>
               </p>
             </div>
             <div className={styles.submit}>
               <SaveButton size="lg">Send application</SaveButton>
-              <span>Takes about five minutes</span>
             </div>
           </FormStateProvider>
         </form>
@@ -114,24 +110,13 @@ function Done({ sent, steps, contactEmail }: { sent: Sent; steps: Props["steps"]
         Application sent
       </h1>
       <p className="t-lead">
-        Thank you, {sent.firstName}. Your application has reached {sent.committee}.
+        Thank you, {sent.firstName}. It&apos;s with the talent team at {sent.committee}.
       </p>
       <dl className={styles.sum}>
-        <dt>University</dt>
-        <dd>{sent.university}</dd>
         <dt>Kept after the round</dt>
         <dd>{sent.keep ? "Yes, for up to 12 months" : "No, deleted 3 months after the round ends"}</dd>
       </dl>
       <ol className={styles.steps}>
-        <li className={styles.isDone}>
-          <span className={styles.dot}>
-            <Check className="ic" aria-hidden />
-          </span>
-          <div>
-            <h3>Application received</h3>
-            <p>It is with the talent team at {sent.committee}.</p>
-          </div>
-        </li>
         {steps.map((step) => (
           <li key={step.title}>
             <span className={styles.dot} />
@@ -147,9 +132,6 @@ function Done({ sent, steps, contactEmail }: { sent: Sent; steps: Props["steps"]
       </p>
       <div className={styles.doneActions}>
         <ButtonLink href="/">Back to home</ButtonLink>
-        <ButtonLink href="/#faq" variant="secondary">
-          Read common questions
-        </ButtonLink>
       </div>
     </section>
   );

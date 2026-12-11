@@ -17,7 +17,7 @@ export const PAGE_TEXT = {
     long: true,
     max: 300,
     value:
-      "Join AIESEC in Lebanon at LAU or AUB. You take on real responsibility in a team, run projects and events, and grow as a leader with young people from more than 100 countries and territories.",
+      "Join AIESEC in Lebanon at LAU or AUB. Run real projects with a team and grow as a leader while you study.",
   },
   "home.doTitle": { group: "Home page", label: "What you'll do: heading", max: 60, value: "What you'll actually do" },
   "home.doLead": {
@@ -33,7 +33,7 @@ export const PAGE_TEXT = {
     label: "Leadership path: introduction",
     long: true,
     max: 240,
-    value: "Most members take on more responsibility every term. Each step is a choice, and each one is backed by training and a coach.",
+    value: "Take on more each term if you want to, with training and a coach at every step.",
   },
   "home.eventsTitle": { group: "Home page", label: "Events: heading", max: 60, value: "Where it all comes together" },
   "home.eventsLead": {
@@ -44,7 +44,6 @@ export const PAGE_TEXT = {
     value: "Members from both committees meet at national events throughout the year.",
   },
   "home.quotesTitle": { group: "Home page", label: "Member quotes: heading", max: 60, value: "In our members' words" },
-  "home.quotesLead": { group: "Home page", label: "Member quotes: introduction", max: 160, value: "Shared by members who agreed to have their names here." },
   "home.faqTitle": { group: "Home page", label: "Questions: heading", max: 60, value: "Before you apply" },
   "home.ctaTitle": { group: "Home page", label: "Closing call to apply: heading", max: 60, value: "Applications are open" },
   "home.ctaLead": { group: "Home page", label: "Closing call to apply: text", max: 160, value: "It takes about five minutes." },

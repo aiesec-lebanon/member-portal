@@ -43,11 +43,6 @@ export default async function HomePage() {
                 <ButtonLink href="/apply" size="lg">
                   Apply now <ArrowRight className="ic" aria-hidden />
                 </ButtonLink>
-                {steps.length > 0 && (
-                  <ButtonLink href="#path" variant="secondary" size="lg">
-                    See how it works
-                  </ButtonLink>
-                )}
               </div>
               {text["apply.round"] && (
                 <p className={styles.round}>
@@ -183,7 +178,6 @@ export default async function HomePage() {
                 <h2 id="stories-title" className="t-title">
                   {text["home.quotesTitle"]}
                 </h2>
-                <p>{text["home.quotesLead"]}</p>
               </div>
               <div className={styles.stories}>
                 {quotes.map((q, i) => (

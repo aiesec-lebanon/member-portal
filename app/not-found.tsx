@@ -8,7 +8,7 @@ export default function NotFound() {
       <main id="main" className="wrap" style={{ padding: "96px 0" }}>
         <h1 className="t-title">Page not found</h1>
         <p className="t-lead" style={{ marginTop: 12, maxWidth: "48ch" }}>
-          The link may be old or mistyped. You can start again from the home page.
+          The link may be old or mistyped.
         </p>
         <ButtonLink href="/" style={{ marginTop: 28 }}>
           Back to home

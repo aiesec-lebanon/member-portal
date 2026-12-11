@@ -37,8 +37,8 @@ function save(allow: boolean) {
 
 const CATEGORIES = [
   ["Strictly necessary", "Needed for the site to work: remembering your cookie choice, and keeping members signed in.", "Always on"],
-  ["Performance", "Tell us how visitors use a site, so we can improve it.", "Not used on this site"],
-  ["Marketing", "Help decide which offers may be relevant to you and tailor ads on other sites.", "Not used on this site"],
+  ["Performance", "Tell us how visitors use a site, so we can improve it.", "Not used"],
+  ["Marketing", "Help decide which offers may be relevant to you and tailor ads on other sites.", "Not used"],
 ];
 
 /** AIESEC in Lebanon cookie banner and panel (M2 Annex L). Stays until the visitor answers. */
@@ -66,11 +66,7 @@ export default function CookieConsent() {
         <h2 id="cookie-title">{panel ? "Cookie preferences" : "Cookies"}</h2>
         {panel ? (
           <>
-            <p>
-              Some cookies are needed to make the site work and cannot be turned off. For anything else we would need
-              your consent. You can change your choice at any time with Cookie settings, at the foot of the home page or
-              in the privacy notice.
-            </p>
+            <p>Cookies the site needs can&apos;t be turned off. We would ask before using any other kind.</p>
             <table className={styles.table}>
               <tbody>
                 {CATEGORIES.map(([name, what, status]) => (
@@ -85,10 +81,8 @@ export default function CookieConsent() {
           </>
         ) : (
           <p>
-            AIESEC in Lebanon uses only <strong>strictly necessary</strong> cookies on the membership portal: one
-            remembers your cookie choice, and members who sign in get two more that keep the sign-in safe and keep them
-            signed in. We do not use analytics or marketing cookies. You can change your mind at any time with Cookie
-            settings, at the foot of the home page or in the privacy notice. <Link href="/privacy">Privacy notice</Link>
+            We use only the cookies the site needs: one remembers this choice, and two keep members signed in. No
+            analytics or marketing. Change it any time in Cookie settings. <Link href="/privacy">Privacy notice</Link>
           </p>
         )}
         <div className={styles.actions}>
@@ -100,7 +94,7 @@ export default function CookieConsent() {
           </button>
           {!panel && (
             <button type="button" className={buttonClass({ variant: "ghost" })} onClick={() => setPanel(true)}>
-              Learn more / choose preferences
+              Preferences
             </button>
           )}
         </div>

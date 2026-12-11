@@ -9,7 +9,7 @@ import { formValues } from "@/lib/forms";
 import { dateAndTime, firstName } from "@/lib/format";
 import { clientIp } from "@/lib/security/client-ip";
 
-export type Sent = { firstName: string; university: string; committee: string; keep: boolean; at: string };
+export type Sent = { firstName: string; committee: string; keep: boolean; at: string };
 export type ApplyState = { errors: Record<string, string>; values: Record<string, string>; message?: string; sent?: never } | { sent: Sent } | null;
 
 export async function submitApplication(_state: ApplyState, formData: FormData): Promise<ApplyState> {
@@ -28,7 +28,6 @@ export async function submitApplication(_state: ApplyState, formData: FormData):
   const university = universities.find((u) => u.title === application.university)!;
   const sent: Sent = {
     firstName: firstName(application.name),
-    university: university.title,
     committee: `AIESEC in ${university.note || university.title}`,
     keep: application.keepForNextRound,
     at: dateAndTime(new Date()),
@@ -38,7 +37,7 @@ export async function submitApplication(_state: ApplyState, formData: FormData):
 
   const tryLater = `Try again in a few minutes. If it keeps happening, write to ${text["site.contactEmail"]}.`;
   if (!(await allowApplication(clientIp(await headers())))) {
-    return { errors: {}, values, message: `Too many applications came from your network in the last few minutes. ${tryLater}` };
+    return { errors: {}, values, message: `Too many applications came from your network. ${tryLater}` };
   }
   if (!(await sendApplication(application))) {
     return { errors: {}, values, message: `It did not reach us. Your answers are still here. ${tryLater}` };
