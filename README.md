@@ -15,15 +15,17 @@ The portal is being built into a full HR tool in stages. This README describes t
 | Apply | Visitors | Sends applications to the recruitment Google Sheet. Explains each mistake, keeps typed answers and says plainly when sending fails. Limited to 20 applications per network every 10 minutes. |
 | Privacy notice | Everyone | What is collected, who sees it, how long it is kept, cookies and rights. |
 | Sign-in | Members | AIESEC account (OAuth). Only people with a position in AIESEC in Lebanon (EXPA office 182 and its committees) get in. |
-| Home | Members | Role history, term by term (terms run July to June). |
-| People | LC and MC leaders | Directory of the committees they lead, with search and filters. Profiles open only to the people allowed to see them (below). |
-| Your data | Members | Download everything held about you as JSON, or ask for deletion. |
+| Home | Members | Role history, term by term (terms run July to June). Asks current members to check or add their details until they save them or choose "Not now". |
+| Your profile | Members | Your record as leaders see it, and a form for your details: phone, email, studies, birthday and an emergency contact. All optional. |
+| People | Members | Teams view: the president, then each function's VP, team leaders and members, for one committee and term. Members see names and roles in their LC and the MC this term. Leaders step back through past terms, pick any committee they lead and switch to a list with search and filters. |
+| Person record | Leaders | Role history with teams, details, and for people leads the emergency contact and last sign-in. |
+| Your data | Members | Download everything held about you as JSON, including your details, or ask for deletion. |
 | Benefits | Current members | Discounts from partners: what you get, the code to copy, how to use it and until when. An offer can be for every committee or one LC. Ended offers disappear the day after their last day (Beirut time). Alumni don't see offers. |
 | Offer editor | MC members | Anyone with a position in the MC office adds, edits and deletes offers. Each change is in the audit log with who made it. Links must start with https://. |
 | Public site editor | Platform admin | Edit every section of the home page, page text, universities and member quotes (shown only with recorded written consent). |
 | Privacy requests | Data protection officer | Requests from members, with the one-month reply date. Completing a deletion request deletes the data. |
 | Audit log | Platform admin, DPO | Sign-ins and changes, including partner offers, newest first. |
-| Nightly job | System | Syncs people and positions from GIS, signs out people who left, deletes expired data and clears old records. |
+| Nightly job | System | Syncs people and positions from GIS, signs out people who left, clears emergency contacts of people with no position left, deletes expired data and clears old records. |
 
 ### Who sees what
 
@@ -31,12 +33,18 @@ Roles come from EXPA positions, through rules stored in the `role_rules` table.
 
 | Role | Sees |
 |---|---|
-| Every member | Their own record and role history |
+| Every member | Their own record. Names, roles and teams in their LC and the MC this term |
 | LCP | Names and roles in their LC, and every full record there |
 | LCVP | Names and roles in their LC. Full records of people in their function; TM and MX vice presidents see everyone in the LC |
 | MCP, MCVP TM, MCVP MX | Names, roles and full records across AIESEC in Lebanon |
 | Other MCVPs | Names and roles across AIESEC in Lebanon |
 | MCM IM | Platform admin and data protection officer: public site editor, privacy requests, audit log. No member records through this role. |
+
+Anyone who can open a full record sees the details. The emergency contact and last sign-in are only for the person, the LCP, the LCVPs TM and MX of their LC, the MCP and the MCVPs TM and MX.
+
+### Members' details from EXPA
+
+At each sign-in the portal reads the member's phone, email, birthday and latest studies from EXPA with their own token, and copies them into `person_details`. A detail the member changed in the portal is listed in `member_fields` and is left alone; clearing it in the form hands it back to EXPA. Nothing is written to EXPA. If EXPA can't be read, sign-in still works and the details stay as they were.
 
 ## Stack
 
@@ -96,8 +104,9 @@ Public pages are rendered on request, with their content cached. If the database
 
 ## Data protection
 
-- The portal keeps only what it needs: name, EXPA ID, positions, sign-ins and an audit log of IDs and action codes. Free text and names never go into the audit log, and logs pass through a redacting logger.
-- Personal data is deleted 24 months after a person's last position ends and their last visit. Their name, EXPA ID and role history stay permanently as AIESEC in Lebanon's role history, as the privacy notice states.
+- The portal keeps only what it needs: name, EXPA ID, positions, the details members keep up to date, sign-ins and an audit log of IDs and action codes. Free text and names never go into the audit log, and logs pass through a redacting logger.
+- Personal data, details included, is deleted 24 months after a person's last position ends and their last visit. Their name, EXPA ID and role history stay permanently as AIESEC in Lebanon's role history, as the privacy notice states.
+- An emergency contact is cleared the night after the person's last position ends.
 - Sign-in records are kept 90 days and the audit log 24 months. The hashed IP addresses used for application limits are kept 1 day.
 - Row-level security is on for every table, so the Supabase API can't read them; only the server connects.
 - Member quotes appear on the site only with a recorded consent date and wording.
@@ -116,6 +125,7 @@ lib/gis/          GIS client
 lib/jobs/         nightly sync, retention and clean-up
 lib/content/      public site sections, page text and their validation
 lib/benefits/     offer categories and validation
+lib/people/       members' details: validation, phone numbers, values from EXPA
 prisma/           schema and migrations
 tests/, e2e/      unit and database tests, end-to-end tests
 ```
@@ -124,15 +134,14 @@ Pages never import Prisma directly; a test in `tests/architecture.test.ts` enfor
 
 ## What comes next
 
-1. People core: member records, terms, committees and teams, person 360
-2. Recruitment: applications in the portal, interviews, offers
-3. Onboarding and offboarding
-4. Meetings, attendance, volunteer hours and availability
-5. Engagement: announcements, recognition, badges, certificates, follow-ups, surveys
-6. Performance, learning and talent
-7. Analytics and impact reporting
-8. Compliance and cases
-9. Partner benefits, next: offers from the partner portal, partner logos
+1. Recruitment: applications in the portal, interviews, offers
+2. Onboarding and offboarding
+3. Meetings, attendance, volunteer hours and availability
+4. Engagement: announcements, recognition, badges, certificates, follow-ups, surveys
+5. Performance, learning and talent
+6. Analytics and impact reporting
+7. Compliance and cases
+8. Partner benefits, next: offers from the partner portal, partner logos
 
 ### Category photos
 
