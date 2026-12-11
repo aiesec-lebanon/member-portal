@@ -108,6 +108,19 @@ for (const view of VIEWS) {
       await expectAccessible(page, person!);
     });
 
+    test("meetings, hours and away days", async ({ page, request }) => {
+      await signInAs(page, request, "mxp");
+      for (const path of ["/app/meetings", "/app/meetings?show=past", "/app/hours", "/app/away", "/app/meetings/new"]) await expectAccessible(page, path);
+      const tomorrow = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Beirut" }).format(Date.now() + 86_400_000);
+      await page.getByLabel("Title", { exact: true }).fill(`Training, ${view.name}`);
+      await page.getByLabel("Date", { exact: true }).fill(tomorrow);
+      await page.getByLabel("Place", { exact: true }).fill("AUB, West Hall 203");
+      await page.getByRole("button", { name: "Plan meeting" }).click();
+      await page.waitForURL(/\/app\/meetings\/[0-9a-f-]{36}$/);
+      await expectAccessible(page, page.url());
+      await expectAccessible(page, `${new URL(page.url()).pathname}/edit`);
+    });
+
     test("national recruitment pages", async ({ page, request }) => {
       await signInAs(page, request, "mcvp");
       for (const path of ["/app/recruitment", "/app/recruitment?lc=none", "/app/recruitment/cvs"]) await expectAccessible(page, path);

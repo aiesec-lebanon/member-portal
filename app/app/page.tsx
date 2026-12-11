@@ -6,12 +6,15 @@ import { ButtonLink, buttonClass } from "@/components/ui/Button";
 import { requireActor } from "@/lib/auth/server";
 import { detailsPrompt } from "@/lib/data/details";
 import { hasHandover } from "@/lib/data/handovers";
+import { hoursToConfirm } from "@/lib/data/hours";
+import { nextMeeting } from "@/lib/data/meetings";
 import { myJourneys } from "@/lib/data/onboarding";
 import { getMyProfile } from "@/lib/data/profile";
 import { firstName, greeting } from "@/lib/format";
 import { cn } from "@/lib/utils";
 
 import { JourneyCards } from "./JourneyCards";
+import { NextMeeting } from "./NextMeeting";
 import { putOffDetailsAction } from "./profile/details/actions";
 import styles from "./member-home.module.css";
 
@@ -19,7 +22,14 @@ export const metadata: Metadata = { title: "Home" };
 
 export default async function HomePage() {
   const actor = await requireActor();
-  const [me, prompt, journeys, handoverWritten] = await Promise.all([getMyProfile(actor), detailsPrompt(actor), myJourneys(actor), hasHandover(actor)]);
+  const [me, prompt, journeys, handoverWritten, meeting, toConfirm] = await Promise.all([
+    getMyProfile(actor),
+    detailsPrompt(actor),
+    myJourneys(actor),
+    hasHandover(actor),
+    nextMeeting(actor),
+    hoursToConfirm(actor),
+  ]);
   const now = new Date();
   // A newcomer's checklist already asks them to check their details.
   const nudge = prompt && !journeys.own.some((j) => j.kind === "ONBOARDING");
@@ -53,6 +63,7 @@ export default async function HomePage() {
       )}
 
       <JourneyCards journeys={journeys} handoverWritten={handoverWritten} />
+      <NextMeeting meeting={meeting} toConfirm={toConfirm.length} />
 
       <section className="card max-w-3xl" aria-labelledby="roles">
         <div className="card-head">

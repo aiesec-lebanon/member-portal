@@ -4,7 +4,9 @@ import { cache } from "react";
 
 import { type Actor, authorize, can } from "@/lib/access/policy";
 import { isActive } from "@/lib/access/roles";
+import { hoursSummary } from "@/lib/data/hours";
 import { db } from "@/lib/db";
+import { termOf } from "@/lib/format";
 import type { JourneyKind, OfficeKind } from "@/lib/generated/prisma/enums";
 
 export type RolePosition = {
@@ -32,6 +34,8 @@ export type PersonPrivate = { emergency: { name: string; relation: string | null
 
 export type ChecklistView = { id: string; kind: JourneyKind; startsOn: Date; finished: boolean; done: number; total: number };
 
+export type ActivityView = { term: string; total: number; pending: number; rate: number | null };
+
 export type PersonProfile = {
   id: number;
   fullName: string;
@@ -39,6 +43,7 @@ export type PersonProfile = {
   details: PersonDetailsView | null;
   private: PersonPrivate | null;
   checklists: ChecklistView[];
+  activity: ActivityView | null;
 };
 
 // Positions run newest first, with current ones leading. Throws Forbidden if the actor may not see this person.
@@ -58,6 +63,11 @@ export async function getPersonProfile(actor: Actor, personId: number, now = new
   const scope = { personId, positions: person.positions };
   authorize(actor, { action: "person.read", person: scope });
   const d = person.details;
+  // For people leads of a committee the person is in now; members see their own on Hours.
+  const tracked =
+    personId !== actor.personId &&
+    person.positions.some((p) => isActive({ ...p, officeKind: p.office.kind }, now) && can(actor, { action: "meet.attendance", officeId: p.officeId }));
+  const activity = tracked ? await hoursSummary(personId, termOf(now), now) : null;
 
   const positions = person.positions.map((p) => ({
     id: p.id,
@@ -98,6 +108,7 @@ export async function getPersonProfile(actor: Actor, personId: number, now = new
         done: j.tasks.filter((t) => t.doneAt).length,
         total: j.tasks.length,
       })),
+    activity: activity && { term: activity.term, total: activity.total, pending: activity.pending, rate: activity.rate },
   };
 }
 

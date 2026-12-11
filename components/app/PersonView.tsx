@@ -102,6 +102,22 @@ function Checklists({ checklists }: { checklists: PersonProfile["checklists"] })
   );
 }
 
+function Activity({ activity }: { activity: NonNullable<PersonProfile["activity"]> }) {
+  return (
+    <section className="card" aria-labelledby="activity">
+      <div className="card-head">
+        <h2 id="activity">Term {activity.term}</h2>
+      </div>
+      <dl className={styles.facts}>
+        <Fact label="Hours">
+          {activity.total.toLocaleString("en-GB")} h{activity.pending > 0 && `, ${activity.pending.toLocaleString("en-GB")} h waiting`}
+        </Fact>
+        <Fact label="Attendance">{activity.rate === null ? "No meetings marked yet" : `${activity.rate}%`}</Fact>
+      </dl>
+    </section>
+  );
+}
+
 // One person's record. The same view serves "Your profile" and a leader opening someone from People.
 export function PersonView({
   person,
@@ -162,6 +178,7 @@ export function PersonView({
         <div className={styles.side}>
           <Details details={person.details} now={now} />
           {person.private && <Private data={person.private} self={self} />}
+          {person.activity && <Activity activity={person.activity} />}
           {person.checklists.length > 0 && <Checklists checklists={person.checklists} />}
         </div>
       </div>
