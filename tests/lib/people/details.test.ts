@@ -109,6 +109,20 @@ describe("fromExpa", () => {
     expect(details).toMatchObject({ universityId: AUB.id, fieldOfStudy: "Engineering", graduationYear: null });
   });
 
+  it("reads EXPA's date-times for studies", () => {
+    const details = fromExpa(
+      expa({
+        academics: [
+          { organisationName: "LAU", title: "BS", backgrounds: ["Computer Science"], startDate: "2024-09-01T00:00:00Z", endDate: "2028-06-30T00:00:00Z" },
+          { organisationName: "AUB", title: "BA", backgrounds: [], startDate: "2019-09-01T00:00:00Z", endDate: "2023-06-30T00:00:00Z" },
+        ],
+      }),
+      [LAU, AUB],
+      today,
+    );
+    expect(details).toMatchObject({ universityId: LAU.id, fieldOfStudy: "Computer Science", graduationYear: 2028 });
+  });
+
   it("leaves odd values empty instead of guessing", () => {
     expect(fromExpa(expa({ phone: "n/a", contactEmail: "not an email", email: "", dob: "2030-01-01" }), [], today)).toEqual(empty);
     expect(fromExpa(expa({ dob: "2005-02-30", contactEmail: null, email: "lea@example.com" }), [], today)).toMatchObject({
