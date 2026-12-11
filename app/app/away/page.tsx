@@ -70,10 +70,8 @@ export default async function AwayPage() {
             <h2 id="add">Add away days</h2>
           </div>
           <ActionForm action={addAwayAction} className={s.cardBody}>
-            <div className={s.row2}>
-              <TextField name="startsOn" label="From" type="date" required value={today} />
-              <TextField name="endsOn" label="To" type="date" required value={today} />
-            </div>
+            <TextField name="startsOn" label="From" type="date" required value={today} />
+            <TextField name="endsOn" label="To" type="date" required value={today} />
             <SelectField name="reason" label="Reason" value="EXAMS" options={Object.entries(REASONS).map(([value, label]) => ({ value, label }))} />
             <TextField name="note" label="Note" hint="Optional. Your leaders see it." max={200} value="" />
             <div>

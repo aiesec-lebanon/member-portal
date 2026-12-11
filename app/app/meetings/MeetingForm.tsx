@@ -43,7 +43,7 @@ export function MeetingForm({ action, values, teams, fixedAudience, submit }: Pr
       </div>
       <div className={s.row2}>
         <TextField name="place" label="Place" hint="Where people meet, if in person." max={200} value={values.place} />
-        <TextField name="link" label="Online link" hint="Only the people expected see it." type="url" max={500} value={values.link} />
+        <TextField name="link" label="Online link" hint="Only the people expected and the committee's leaders see it." type="url" max={500} value={values.link} />
       </div>
       {fixedAudience ? (
         <>

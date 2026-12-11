@@ -59,9 +59,10 @@
 .entries { display: grid; padding: 0; list-style: none; }
 .entries li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 12px; align-items: center; padding: 12px 24px; border-top: 1px solid var(--border); font-size: 15px; }
 .entries li:first-child { border-top: 0; }
-.entries li > div { display: grid; gap: 2px; }
+.entries li > div:not(.decide) { display: grid; gap: 2px; }
 .entries li span { font-size: 13.5px; color: var(--text-muted); }
-.decide { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.decide { display: flex; align-items: flex-start; justify-content: flex-end; gap: 8px; }
+.decide details[open] { display: grid; justify-items: end; gap: 8px; }
 .decide input { width: 180px; }
 
 @media (max-width: 960px) {

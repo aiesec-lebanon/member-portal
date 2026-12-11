@@ -52,7 +52,7 @@ export function NextMeeting({ meeting, toConfirm }: { meeting: Awaited<ReturnTyp
       {toConfirm > 0 && (
         <p className={s.homeFoot}>
           <Link href="/app/hours#confirm">
-            {toConfirm === 1 ? "1 hours entry" : `${toConfirm} hours entries`} waiting for you to confirm
+            Confirm logged hours ({toConfirm} waiting)
           </Link>
         </p>
       )}

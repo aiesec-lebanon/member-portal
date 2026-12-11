@@ -85,11 +85,6 @@ export default async function HoursPage() {
                       </span>
                     </div>
                     <div className={s.decide}>
-                      <form action={confirmHoursAction.bind(null, l.id)}>
-                        <button type="submit" className={buttonClass({ size: "sm" })} aria-label={`Confirm ${h(l.hours)} for ${l.fullName}`}>
-                          Confirm
-                        </button>
-                      </form>
                       <details>
                         <summary className={buttonClass({ variant: "ghost", size: "sm" })}>Decline</summary>
                         <form action={declineHoursAction.bind(null, l.id)} className={s.decide}>
@@ -102,6 +97,11 @@ export default async function HoursPage() {
                           </button>
                         </form>
                       </details>
+                      <form action={confirmHoursAction.bind(null, l.id)}>
+                        <button type="submit" className={buttonClass({ size: "sm" })} aria-label={`Confirm ${h(l.hours)} for ${l.fullName}`}>
+                          Confirm
+                        </button>
+                      </form>
                     </div>
                   </li>
                 ))}
