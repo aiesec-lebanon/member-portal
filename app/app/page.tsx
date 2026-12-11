@@ -2,7 +2,7 @@ import { BriefcaseBusiness } from "lucide-react";
 import type { Metadata } from "next";
 
 import { requireActor } from "@/lib/auth/server";
-import { getMyProfile } from "@/lib/data/me";
+import { getMyProfile } from "@/lib/data/profile";
 import { dateRange, firstName, greeting, longDate, officeLabel } from "@/lib/format";
 
 export const metadata: Metadata = { title: "Home" };

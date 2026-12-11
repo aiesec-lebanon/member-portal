@@ -6,7 +6,7 @@ import { Brand } from "@/components/ui/Brand";
 import { buttonClass } from "@/components/ui/Button";
 import { ThemeToggle } from "@/components/ui/ThemeToggle";
 import { requireActor } from "@/lib/auth/server";
-import { getMyProfile } from "@/lib/data/me";
+import { getMyProfile } from "@/lib/data/profile";
 import { initials, officeLabel, termOf } from "@/lib/format";
 
 import { signOutAction } from "./actions";
