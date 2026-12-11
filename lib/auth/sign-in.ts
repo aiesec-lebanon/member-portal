@@ -1,5 +1,6 @@
 import { type AccessPosition, resolveAccess } from "@/lib/access/roles";
 import { createSession } from "@/lib/auth/session";
+import { recordAudit } from "@/lib/data/audit";
 import type { PrismaClient } from "@/lib/generated/prisma/client";
 import type { GisClient, GisPosition } from "@/lib/gis/client";
 
@@ -47,7 +48,7 @@ export async function signIn(
   const { standing } = resolveAccess([...merged.values()], rules, now);
 
   if (standing === "none") {
-    await prisma.auditEvent.create({ data: { actorPersonId: person.id, action: "auth.denied", at: now } });
+    await recordAudit(prisma, { actorPersonId: person.id, action: "auth.denied", at: now });
     return { ok: false, reason: "not_member" };
   }
 
@@ -58,7 +59,7 @@ export async function signIn(
       await tx.position.upsert({ where: { id: p.id }, create: { id: p.id, ...toStored(p) }, update: toStored(p) });
     }
     const session = await createSession(tx, person.id, now);
-    await tx.auditEvent.create({ data: { actorPersonId: person.id, action: "auth.sign_in", meta: { standing }, at: now } });
+    await recordAudit(tx, { actorPersonId: person.id, action: "auth.sign_in", meta: { standing }, at: now });
     return { ok: true as const, personId: person.id, ...session };
   });
 }
