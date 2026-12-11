@@ -10,7 +10,7 @@ const unbounded = Unbounded({ subsets: ["latin"], variable: "--font-unbounded" }
 // Runs before first paint so the saved or OS theme never flashes the wrong colours.
 const themeScript = `try{var t=localStorage.getItem("theme");if(t!=="light"&&t!=="dark")t=matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";document.documentElement.dataset.theme=t}catch(e){}`;
 
-const description = "Join AIESEC in Lebanon at LAU or AUB and grow as a leader through real responsibility, projects and events.";
+const description = "Join AIESEC in Lebanon and grow as a leader through real responsibility, projects and events.";
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://members.aieseclb.org"),

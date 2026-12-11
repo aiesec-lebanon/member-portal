@@ -12,7 +12,7 @@ import { ApplyForm } from "./ApplyForm";
 
 export const metadata: Metadata = {
   title: "Apply to join",
-  description: "Apply to join AIESEC in Lebanon at LAU or AUB. It takes about five minutes.",
+  description: "Apply to join AIESEC in Lebanon. It takes about five minutes.",
 };
 
 const ICONS = [CalendarCheck, MessagesSquare, Users];

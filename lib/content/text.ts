@@ -17,7 +17,7 @@ export const PAGE_TEXT = {
     long: true,
     max: 300,
     value:
-      "Join AIESEC in Lebanon at LAU or AUB. Run real projects with a team and grow as a leader while you study.",
+      "Join AIESEC in Lebanon. Run real projects with a team and grow as a leader while you study.",
   },
   "home.doTitle": { group: "Home page", label: "What you'll do: heading", max: 60, value: "What you'll actually do" },
   "home.doLead": {
