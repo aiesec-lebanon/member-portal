@@ -1,0 +1,89 @@
+import { expect, test } from "@playwright/test";
+
+import { signInAs, syncFromGis } from "./helpers";
+
+test.describe.configure({ mode: "serial" });
+
+const today = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Beirut" }).format(new Date());
+
+test.beforeAll(async ({ request }) => {
+  await syncFromGis(request);
+});
+
+test("a member says when they're away and logs hours", async ({ page, request }) => {
+  await signInAs(page, request, "newcomer");
+  await page.goto("/app/away");
+  await page.getByLabel("From", { exact: true }).fill(today);
+  await page.getByLabel("To", { exact: true }).fill(today);
+  await page.getByLabel("Reason", { exact: true }).selectOption({ label: "Exams" });
+  await page.getByLabel("Note", { exact: true }).fill("Final exam at 10");
+  await page.getByRole("button", { name: "Add" }).click();
+  await expect(page.getByRole("region", { name: "Coming up" })).toContainText("Exams. Final exam at 10");
+
+  await page.goto("/app/hours");
+  await page.getByLabel("Hours", { exact: true }).fill("2");
+  await page.getByLabel("What you did", { exact: true }).fill("Flyers for the info session");
+  await page.getByLabel("Kind of work", { exact: true }).selectOption({ label: "Event" });
+  await page.getByRole("button", { name: "Log hours" }).click();
+  const logged = page.getByRole("region", { name: "Logged" });
+  await expect(logged).toContainText("2 h, Flyers for the info session");
+  await expect(logged).toContainText("Waiting");
+});
+
+test("a leader plans a meeting, sees who is away and takes attendance", async ({ page, request }) => {
+  await signInAs(page, request, "mxp");
+  await page.getByRole("navigation", { name: "Main" }).first().getByRole("link", { name: "Meetings" }).click();
+  await expect(page.getByRole("region", { name: "Away in the next 30 days" })).toContainText("Nadia Haddad");
+  await page.getByRole("link", { name: "New meeting" }).click();
+  await page.getByLabel("Title", { exact: true }).fill("General assembly");
+  await page.getByLabel("Kind", { exact: true }).selectOption({ label: "General assembly" });
+  await page.getByLabel("Date", { exact: true }).fill(today);
+  await page.getByLabel("Starts", { exact: true }).fill("00:00");
+  await page.getByLabel("Ends", { exact: true }).fill("23:59");
+  await page.getByLabel("Place", { exact: true }).fill("AUB, West Hall 203");
+  await page.getByRole("button", { name: "Plan meeting" }).click();
+
+  await expect(page.getByRole("heading", { level: 1, name: "General assembly" })).toBeVisible();
+  const sheet = page.getByRole("region", { name: "Attendance" });
+  await expect(sheet).toContainText("2 expected");
+  await expect(sheet).toContainText("Away: exams");
+  await sheet.getByRole("group", { name: "Nadia Haddad" }).getByRole("radio", { name: "Excused" }).check();
+  await sheet.getByRole("button", { name: "Everyone else present" }).click();
+  await sheet.getByRole("button", { name: "Save attendance" }).click();
+  await expect(page.getByText("Attendance saved.")).toBeVisible();
+  await expect(sheet).toContainText("1 of 2 came");
+
+  await page.goto("/app/hours");
+  const toConfirm = page.getByRole("region", { name: "To confirm" });
+  await expect(toConfirm).toContainText("Nadia Haddad, 2 h");
+  await toConfirm.getByRole("button", { name: "Confirm 2 h for Nadia Haddad" }).click();
+  await expect(page.getByRole("region", { name: "To confirm" })).toHaveCount(0);
+});
+
+test("the member sees the meeting, their attendance and confirmed hours", async ({ page, request }) => {
+  await signInAs(page, request, "newcomer");
+  const next = page.getByRole("region", { name: "Next meeting" });
+  await expect(next).toContainText("General assembly");
+  const ics = await page.request.get((await next.getByRole("link", { name: "Add to calendar" }).getAttribute("href"))!);
+  expect(ics.headers()["content-type"]).toContain("text/calendar");
+  expect(await ics.text()).toContain("SUMMARY:General assembly");
+
+  await next.getByRole("link", { name: "General assembly" }).click();
+  await expect(page.getByText("Excused", { exact: true })).toBeVisible();
+  await expect(page.getByRole("region", { name: "Attendance" })).toHaveCount(0);
+
+  await page.goto("/app/hours");
+  await expect(page.getByRole("region", { name: "Logged" })).toContainText("Confirmed by Rami Khoury");
+  await expect(page.getByText("2 h").first()).toBeVisible();
+});
+
+test("people outside the committee can't open its meetings", async ({ page, request }) => {
+  await signInAs(page, request, "mxp");
+  await page.goto("/app/meetings");
+  const href = await page.getByRole("link", { name: "General assembly" }).getAttribute("href");
+  await page.context().clearCookies();
+  await signInAs(page, request, "member");
+  const response = await page.goto(href!);
+  expect(response?.status()).toBe(404);
+  expect((await page.request.get(`${href}/ics`)).status()).toBe(404);
+});

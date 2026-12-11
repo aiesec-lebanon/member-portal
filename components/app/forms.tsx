@@ -109,10 +109,12 @@ export function TextField({
   max?: number;
   long?: boolean;
   required?: boolean;
-  type?: "text" | "email" | "date" | "tel" | "url" | "datetime-local";
+  type?: "text" | "email" | "date" | "tel" | "url" | "datetime-local" | "time" | "number";
   autoComplete?: string;
-  inputMode?: "numeric" | "email" | "tel";
+  inputMode?: "numeric" | "decimal" | "email" | "tel";
   placeholder?: string;
+  step?: string;
+  min?: string;
 }) {
   const { id, error, typed, describedBy } = useField(name, hint);
   const props = {
