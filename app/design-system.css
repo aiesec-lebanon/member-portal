@@ -211,7 +211,7 @@ a.card:hover { transform: translateY(-3px); box-shadow: var(--shadow-md); }
 .avatar-xl { --s: 96px; }
 
 /* Forms */
-.field { display: grid; gap: 6px; }
+.field { display: grid; gap: 6px; align-content: start; }
 .field label, .field .label { font: 600 14px/1.4 var(--font-sans); }
 .field .hint { font-size: 13.5px; color: var(--text-muted); }
 .input, .select, .textarea {
