@@ -173,13 +173,17 @@ export function detailsSchema(universities: University[], today = new Date()): z
       emergencyRelation: text(40),
       emergencyPhone: phone("Use a number such as 03 123 456, or one with its country code."),
     })
-    .superRefine((v, ctx) => {
-      if (v.university === OTHER_UNIVERSITY && !v.universityOther) {
-        ctx.addIssue({ code: "custom", path: ["universityOther"], message: "Type your university's name." });
-      }
-      if (v.emergencyName && !v.emergencyPhone) ctx.addIssue({ code: "custom", path: ["emergencyPhone"], message: "Add their phone number too." });
-      if (v.emergencyPhone && !v.emergencyName) ctx.addIssue({ code: "custom", path: ["emergencyName"], message: "Add their name too." });
-    })
+    .superRefine(
+      (v, ctx) => {
+        if (v.university === OTHER_UNIVERSITY && !v.universityOther) {
+          ctx.addIssue({ code: "custom", path: ["universityOther"], message: "Type your university's name." });
+        }
+        if (v.emergencyName && !v.emergencyPhone) ctx.addIssue({ code: "custom", path: ["emergencyPhone"], message: "Add their phone number too." });
+        if (v.emergencyPhone && !v.emergencyName) ctx.addIssue({ code: "custom", path: ["emergencyName"], message: "Add their name too." });
+      },
+      // Run even when a field failed, so every problem shows at once.
+      { when: () => true },
+    )
     .transform(({ university, universityOther, ...v }) => ({
       ...v,
       universityId: university && university !== OTHER_UNIVERSITY ? university : null,

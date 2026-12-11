@@ -6,7 +6,7 @@ import { notFound } from "next/navigation";
 import { buttonClass } from "@/components/ui/Button";
 import { can } from "@/lib/access/policy";
 import { requireActor } from "@/lib/auth/server";
-import { AUDIT_PAGE_SIZE, listAuditEvents } from "@/lib/data/audit";
+import { AUDIT_PAGE_SIZE, type AuditAction, listAuditEvents } from "@/lib/data/audit";
 import { shortDateTime } from "@/lib/format";
 import { cn } from "@/lib/utils";
 
@@ -14,7 +14,7 @@ import styles from "../privacy/requests.module.css";
 
 export const metadata: Metadata = { title: "Audit log" };
 
-const ACTIONS: Record<string, string> = {
+const ACTIONS: Record<AuditAction, string> = {
   "auth.sign_in": "Signed in",
   "auth.denied": "Sign-in refused",
   "privacy.export": "Downloaded their data",
@@ -29,6 +29,7 @@ const ACTIONS: Record<string, string> = {
   "offer.create": "Added a partner offer",
   "offer.update": "Edited a partner offer",
   "offer.delete": "Deleted a partner offer",
+  "person.details_update": "Changed their details",
 };
 const TARGETS: Record<string, string> = {
   person: "Person",
@@ -79,7 +80,7 @@ export default async function AuditLogPage(props: PageProps<"/app/admin/audit">)
                   <tr key={e.id}>
                     <td>{shortDateTime(e.at)}</td>
                     <td>{e.actorName ?? (e.actorPersonId === null ? "System" : `EXPA ${e.actorPersonId}`)}</td>
-                    <td>{ACTIONS[e.action] ?? e.action}</td>
+                    <td>{ACTIONS[e.action as AuditAction] ?? e.action}</td>
                     <td>{e.targetType ? `${TARGETS[e.targetType] ?? e.targetType} ${e.targetId?.slice(0, 8) ?? ""}` : ""}</td>
                   </tr>
                 ))}

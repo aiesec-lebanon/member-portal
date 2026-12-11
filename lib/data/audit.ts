@@ -18,7 +18,8 @@ export type AuditAction =
   | "content.hide"
   | "offer.create"
   | "offer.update"
-  | "offer.delete";
+  | "offer.delete"
+  | "person.details_update";
 
 // Ids and codes only: names and free text never go into the audit log.
 export type AuditEventInput = {

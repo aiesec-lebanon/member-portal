@@ -209,6 +209,14 @@ describe("detailsSchema", () => {
     expect(errors({ birthday: "2026-02-30" })).toEqual({ birthday: "Use a full date." });
   });
 
+  it("shows every problem at once", () => {
+    expect(errors({ phone: "12", university: "other", emergencyName: "Mona" })).toEqual({
+      phone: "Use a number such as 71 234 567, or one with its country code.",
+      universityOther: "Type your university's name.",
+      emergencyPhone: "Add their phone number too.",
+    });
+  });
+
   it("needs both a name and a phone for an emergency contact", () => {
     expect(errors({ emergencyName: "Mona" })).toEqual({ emergencyPhone: "Add their phone number too." });
     expect(errors({ emergencyPhone: "03 123 456" })).toEqual({ emergencyName: "Add their name too." });

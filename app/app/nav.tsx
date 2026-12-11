@@ -1,4 +1,4 @@
-import { Gift, Globe, House, Inbox, ScrollText, ShieldCheck, Users } from "lucide-react";
+import { Gift, Globe, House, Inbox, ScrollText, ShieldCheck, UserRound, Users } from "lucide-react";
 import type { ReactNode } from "react";
 
 import { type Actor, can, hasBenefits, isDirectoryLeader } from "@/lib/access/policy";
@@ -14,6 +14,9 @@ export function navFor(actor: Actor): { main: NavItem[]; account: NavItem[]; adm
   if (can(actor, { action: "content.edit" })) admin.push({ href: "/app/admin/content", label: "Public site", icon: <Globe className="ic" aria-hidden /> });
   if (can(actor, { action: "privacy.manage" })) admin.push({ href: "/app/admin/privacy", label: "Privacy requests", icon: <Inbox className="ic" aria-hidden /> });
   if (can(actor, { action: "audit.read" })) admin.push({ href: "/app/admin/audit", label: "Audit log", icon: <ScrollText className="ic" aria-hidden /> });
-  const account = [{ href: "/app/privacy", label: "Your data", icon: <ShieldCheck className="ic" aria-hidden /> }];
+  const account = [
+    { href: "/app/profile", label: "Your profile", icon: <UserRound className="ic" aria-hidden /> },
+    { href: "/app/privacy", label: "Your data", icon: <ShieldCheck className="ic" aria-hidden /> },
+  ];
   return { main, account, admin };
 }

@@ -1,6 +1,7 @@
 .profile { display: flex; gap: 24px; align-items: center; }
 .profile h1 { font: 600 clamp(26px, 2.6vw, 34px)/1.1 var(--font-display); letter-spacing: -0.03em; }
 .meta { margin-top: 8px; color: var(--text-muted); }
+.notice { margin-bottom: 20px; max-width: 760px; }
 .tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
 @media (max-width: 1023px) {
   .profile { gap: 16px; align-items: flex-start; }
