@@ -28,11 +28,11 @@ The portal is being built into a full HR tool in stages. This README describes t
 | Applicant | LC recruiters | Answers, CV link, steps with dates, interview time and interviewers, scores, ready-made emails that open in the recruiter's own mail app, and the decision. Joined reminds the recruiter to add the person in EXPA. |
 | Your interviews | Interviewers | Scorecard: each criterion from 1 (Weak) to 4 (Strong) and a note. Others' scores show only after you save yours. The menu shows how many are left to score. |
 | Recruitment setup | LCP, LCVP MXP | The LC's steps, task, interview criteria and email templates. |
-| National recruitment | MCP, MCVP MXP | Every LC's numbers by step, applications whose university matched no LC, rounds, whether AIESEC Forms is connected, and CV files to delete from Drive. |
+| National recruitment | MCP, MCVP MXP | Every LC's numbers by step, applications whose university matched no LC, rounds, whether AIESEC Forms is connected, and CV files to delete from Drive. They also delete an application when the applicant asks. |
 | Access | Admins | Which roles hold which recruitment right. The MCM IM always keeps admin. |
 | View as | Admins, test copies only | Shows the portal as another role would see it, read-only, for an hour. Off on the live site whatever the settings say. |
 | Audit log | Platform admin, DPO | Sign-ins and changes, including partner offers, newest first. |
-| Nightly job | System | Syncs people and positions from GIS, signs out people who left, clears emergency contacts of people with no position left, deletes expired data and clears old records. |
+| Nightly job | System | Syncs people and positions from GIS, signs out people who left and clears expired application-limit counters. |
 
 ### Who sees what
 
@@ -117,13 +117,11 @@ Public pages are rendered on request, with their content cached. If the database
 ## Data protection
 
 - The portal keeps only what it needs: name, EXPA ID, positions, the details members keep up to date, sign-ins and an audit log of IDs and action codes. Free text and names never go into the audit log, and logs pass through a redacting logger.
-- Personal data, details included, is deleted 24 months after a person's last position ends and their last visit. Their name, EXPA ID and role history stay permanently as AIESEC in Lebanon's role history, as the privacy notice states.
-- An emergency contact is cleared the night after the person's last position ends.
-- Sign-in records are kept 90 days and the audit log 24 months. The hashed IP addresses used for application limits are kept 1 day.
+- Data is kept until someone asks for it to be deleted. Nothing is deleted on a schedule; only the hashed network addresses behind the application limit expire after a day.
+- Members ask for deletion from Your data; the data protection officer completes it from Privacy requests. Applicants write to the contact email, and the MCP or MCVP MXP deletes the application from its page. Its CV stays in the form owner's Google Drive, so the link is listed on "CVs to delete" until someone deletes the file and marks it done.
+- Applications arrive only with a valid AIESEC Forms signature from the last 5 minutes, at most 256 KB each.
 - Row-level security is on for every table, so the Supabase API can't read them; only the server connects.
 - Member quotes appear on the site only with a recorded consent date and wording.
-- Applications are deleted 3 months after their round closes, or 12 months for people who were not selected and asked to be kept for the next round. Applications with no round are deleted 12 months after they arrived. CV files stay in the form owner's Google Drive, so each deleted CV link is listed on the "CVs to delete" page until someone deletes the files and marks them done.
-- Applications arrive only with a valid AIESEC Forms signature from the last 5 minutes, at most 256 KB each.
 
 The privacy notice is in `app/privacy/page.tsx`. Change it together with the AIESEC in Lebanon Privacy & Cookie Policy.
 
@@ -136,7 +134,7 @@ lib/access/       roles from positions, and the access policy
 lib/auth/         OAuth, sessions, the signed-in person
 lib/data/         every database read and write, each checked against the policy
 lib/gis/          GIS client
-lib/jobs/         nightly sync, retention and clean-up
+lib/jobs/         nightly sync, sign-outs and clean-up
 lib/content/      public site sections, page text and their validation
 lib/benefits/     offer categories and validation
 lib/recruitment/  form answers, webhook signatures, rounds, default steps, criteria and emails
