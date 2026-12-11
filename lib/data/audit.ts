@@ -32,13 +32,17 @@ export function recordAudit(prisma: Pick<PrismaClient, "auditEvent">, event: Aud
   return prisma.auditEvent.create({ data: { ...rest, targetId: targetId === undefined ? undefined : String(targetId) } });
 }
 
-const PAGE_SIZE = 50;
+export const AUDIT_PAGE_SIZE = 50;
 
 export async function listAuditEvents(actor: Actor, before?: Date) {
   authorize(actor, { action: "audit.read" });
-  return db().auditEvent.findMany({
+  const events = await db().auditEvent.findMany({
     where: before ? { at: { lt: before } } : undefined,
     orderBy: { at: "desc" },
-    take: PAGE_SIZE,
+    take: AUDIT_PAGE_SIZE,
   });
+  const ids = [...new Set(events.flatMap((e) => (e.actorPersonId === null ? [] : [e.actorPersonId])))];
+  const people = await db().person.findMany({ where: { id: { in: ids } }, select: { id: true, fullName: true } });
+  const names = new Map(people.map((p) => [p.id, p.fullName]));
+  return events.map((e) => ({ ...e, actorName: e.actorPersonId === null ? null : (names.get(e.actorPersonId) ?? null) }));
 }

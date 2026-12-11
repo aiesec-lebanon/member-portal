@@ -4,7 +4,7 @@ import type { Actor } from "@/lib/access/policy";
 import { Forbidden } from "@/lib/access/policy";
 import { createSession } from "@/lib/auth/session";
 import { listAuditEvents, recordAudit } from "@/lib/data/audit";
-import { closePrivacyRequest, exportMyData, listPrivacyRequests, requestPrivacyAction } from "@/lib/data/privacy";
+import { closePrivacyRequest, exportMyData, listPrivacyRequests, myOpenRequests, requestPrivacyAction } from "@/lib/data/privacy";
 import type { PrismaClient } from "@/lib/generated/prisma/client";
 
 import { testDatabase } from "../db";
@@ -68,6 +68,11 @@ describe("privacy requests", () => {
     expect(await t.prisma.auditEvent.count({ where: { action: "privacy.request", targetId: first.id } })).toBe(1);
   });
 
+  it("shows members only their own open requests", async () => {
+    expect(await myOpenRequests(rana)).toEqual([expect.objectContaining({ kind: "ERASURE" })]);
+    expect(await myOpenRequests(karim)).toEqual([]);
+  });
+
   it("shows the queue to the DPO only", async () => {
     await expect(listPrivacyRequests(karim)).rejects.toBeInstanceOf(Forbidden);
     const queue = await listPrivacyRequests(dpo);
@@ -80,7 +85,22 @@ describe("privacy requests", () => {
     expect(await closePrivacyRequest(dpo, request.id, "DONE")).toBe(true);
     expect(await closePrivacyRequest(dpo, request.id, "REJECTED")).toBe(false);
     expect(await listPrivacyRequests(dpo)).toEqual([]);
+    expect(await listPrivacyRequests(dpo, "DONE")).toEqual([expect.objectContaining({ id: request.id })]);
     expect(await t.prisma.auditEvent.count({ where: { action: "privacy.close", targetId: request.id } })).toBe(1);
+  });
+
+  it("erases the person's data when an erasure request is done, keeping the role history", async () => {
+    const rana42 = await t.prisma.person.findUniqueOrThrow({ where: { id: 42 } });
+    expect(rana42.purgedAt).not.toBeNull();
+    expect(await t.prisma.session.count({ where: { personId: 42 } })).toBe(0);
+    expect(await t.prisma.position.count({ where: { personId: 42 } })).toBe(1);
+  });
+
+  it("leaves the data alone when a request is rejected", async () => {
+    const request = await requestPrivacyAction(karim, "ERASURE");
+    expect(await closePrivacyRequest(dpo, request.id, "REJECTED")).toBe(true);
+    expect((await t.prisma.person.findUniqueOrThrow({ where: { id: 43 } })).purgedAt).toBeNull();
+    expect(await t.prisma.session.count({ where: { personId: 43 } })).toBe(1);
   });
 });
 
@@ -90,6 +110,7 @@ describe("listAuditEvents", () => {
     const events = await listAuditEvents(dpo);
     expect(events.length).toBeGreaterThan(2);
     expect(events[0].at >= events[events.length - 1].at).toBe(true);
+    expect(events.find((e) => e.actorPersonId === 43)?.actorName).toBe("Karim Nassar");
     expect(await listAuditEvents(dpo, events[events.length - 1].at)).toEqual([]);
   });
 });

@@ -20,8 +20,13 @@ export async function revokeLeavers(prisma: PrismaClient, now = new Date()): Pro
   return leavers.length ? revokePersonSessions(prisma, leavers, now) : 0;
 }
 
-// Personal data goes 24 months after the last position ends and the last visit.
 // Name, EXPA id and role history stay as the legacy record.
+export async function erasePersonalData(tx: Pick<PrismaClient, "session" | "person">, ids: number[], now: Date) {
+  await tx.session.deleteMany({ where: { personId: { in: ids } } });
+  await tx.person.updateMany({ where: { id: { in: ids } }, data: { lastActiveAt: null, optOutOfStatistics: false, purgedAt: now } });
+}
+
+// Personal data goes 24 months after the last position ends and the last visit.
 export async function purgeExpired(prisma: PrismaClient, now = new Date()): Promise<number> {
   const cutoff = ago(now, RETENTION_DAYS);
   const expired = await prisma.person.findMany({
@@ -34,10 +39,7 @@ export async function purgeExpired(prisma: PrismaClient, now = new Date()): Prom
   });
   const ids = expired.map((p) => p.id);
   if (ids.length === 0) return 0;
-  await prisma.$transaction([
-    prisma.session.deleteMany({ where: { personId: { in: ids } } }),
-    prisma.person.updateMany({ where: { id: { in: ids } }, data: { lastActiveAt: null, optOutOfStatistics: false, purgedAt: now } }),
-  ]);
+  await prisma.$transaction((tx) => erasePersonalData(tx, ids, now));
   return ids.length;
 }
 

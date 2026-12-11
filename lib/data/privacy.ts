@@ -4,6 +4,7 @@ import { type Actor, authorize } from "@/lib/access/policy";
 import { recordAudit } from "@/lib/data/audit";
 import { db } from "@/lib/db";
 import type { PrivacyRequestKind } from "@/lib/generated/prisma/enums";
+import { erasePersonalData } from "@/lib/jobs/retention";
 
 // Everything held about the signed-in person, for their own download.
 export async function exportMyData(actor: Actor) {
@@ -45,22 +46,33 @@ export async function requestPrivacyAction(actor: Actor, kind: PrivacyRequestKin
   });
 }
 
+export async function myOpenRequests(actor: Actor) {
+  return db().privacyRequest.findMany({
+    where: { personId: actor.personId, status: "OPEN" },
+    select: { id: true, kind: true, createdAt: true },
+    orderBy: { createdAt: "asc" },
+  });
+}
+
 export async function listPrivacyRequests(actor: Actor, status: "OPEN" | "DONE" | "REJECTED" = "OPEN") {
   authorize(actor, { action: "privacy.manage" });
   return db().privacyRequest.findMany({
     where: { status },
     include: { person: { select: { id: true, fullName: true } } },
-    orderBy: { createdAt: "asc" },
+    orderBy: status === "OPEN" ? { createdAt: "asc" } : { closedAt: "desc" },
+    take: 100,
   });
 }
 
-export async function closePrivacyRequest(actor: Actor, id: string, outcome: "DONE" | "REJECTED") {
+// Completing an erasure request erases the person's data in the same step.
+export async function closePrivacyRequest(actor: Actor, id: string, outcome: "DONE" | "REJECTED", now = new Date()) {
   authorize(actor, { action: "privacy.manage" });
   return db().$transaction(async (tx) => {
-    const { count } = await tx.privacyRequest.updateMany({ where: { id, status: "OPEN" }, data: { status: outcome, closedAt: new Date() } });
-    if (count === 1) {
-      await recordAudit(tx, { actorPersonId: actor.personId, action: "privacy.close", targetType: "privacy_request", targetId: id, meta: { outcome } });
-    }
-    return count === 1;
+    const request = await tx.privacyRequest.findUnique({ where: { id }, select: { personId: true, kind: true } });
+    const { count } = await tx.privacyRequest.updateMany({ where: { id, status: "OPEN" }, data: { status: outcome, closedAt: now } });
+    if (count !== 1 || !request) return false;
+    if (outcome === "DONE" && request.kind === "ERASURE") await erasePersonalData(tx, [request.personId], now);
+    await recordAudit(tx, { actorPersonId: actor.personId, action: "privacy.close", targetType: "privacy_request", targetId: id, meta: { outcome } });
+    return true;
   });
 }
