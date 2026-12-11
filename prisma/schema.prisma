@@ -83,7 +83,7 @@ model Position {
   title     String
   roleName  String?   @map("role_name")
   function  String?
-  startsOn  DateTime  @map("starts_on") @db.Date
+  startsOn  DateTime? @map("starts_on") @db.Date
   endsOn    DateTime? @map("ends_on") @db.Date
   status    String?
   updatedAt DateTime  @updatedAt @map("updated_at")
