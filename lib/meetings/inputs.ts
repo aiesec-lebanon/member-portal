@@ -3,7 +3,7 @@ import { z } from "zod";
 import { optional, requiredText, tooLong } from "@/lib/forms";
 import { beirutTime } from "@/lib/recruitment/inputs";
 
-const webLink = z.url({ protocol: /^https$/, hostname: z.regexes.domain, error: "Use a full web address that starts with https://" }).max(500, tooLong(500));
+export const webLink = z.url({ protocol: /^https$/, hostname: z.regexes.domain, error: "Use a full web address that starts with https://" }).max(500, tooLong(500));
 const time = z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/, "Use a time like 18:30.");
 
 export const meetingSchema = z

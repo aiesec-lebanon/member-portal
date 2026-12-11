@@ -1,0 +1,30 @@
+export type BadgeFacts = {
+  welcomed: boolean;
+  meetings: number;
+  hours: number;
+  recognised: number;
+  buddied: boolean;
+  interviews: number;
+  handover: boolean;
+  terms: number;
+};
+
+export type Badge = { key: string; label: string; detail: string };
+
+const HOURS = [100, 50, 10];
+
+// Earned from what the portal already holds; only the highest step of a ladder shows.
+export function badgesFor(f: BadgeFacts): Badge[] {
+  const badges: Badge[] = [];
+  if (f.welcomed) badges.push({ key: "welcome", label: "Welcome aboard", detail: "Finished the first-weeks checklist" });
+  if (f.meetings >= 10) badges.push({ key: "meetings", label: "10 meetings", detail: `Came to ${f.meetings} meetings` });
+  else if (f.meetings >= 1) badges.push({ key: "meetings", label: "First meeting", detail: "Came to a first meeting" });
+  const step = HOURS.find((h) => f.hours >= h);
+  if (step) badges.push({ key: "hours", label: `${step} hours`, detail: "Volunteer hours, meetings included" });
+  if (f.recognised >= 3) badges.push({ key: "recognised", label: "Recognised", detail: `Recognised ${f.recognised} times` });
+  if (f.buddied) badges.push({ key: "buddy", label: "Buddy", detail: "Welcomed a newcomer as their buddy" });
+  if (f.interviews >= 5) badges.push({ key: "interviewer", label: "Interviewer", detail: `${f.interviews} interviews` });
+  if (f.handover) badges.push({ key: "handover", label: "Handover written", detail: "Left notes for the next person in a role" });
+  if (f.terms >= 2) badges.push({ key: "terms", label: `${f.terms} terms`, detail: `Held roles in ${f.terms} AIESEC terms` });
+  return badges;
+}
