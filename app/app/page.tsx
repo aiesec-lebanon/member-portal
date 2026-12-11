@@ -1,9 +1,9 @@
-import { BriefcaseBusiness } from "lucide-react";
 import type { Metadata } from "next";
 
+import { RoleHistory } from "@/components/app/RoleHistory";
 import { requireActor } from "@/lib/auth/server";
 import { getMyProfile } from "@/lib/data/profile";
-import { dateRange, firstName, greeting, longDate, officeLabel } from "@/lib/format";
+import { firstName, greeting, longDate, officeLabel } from "@/lib/format";
 
 export const metadata: Metadata = { title: "Home" };
 
@@ -32,22 +32,7 @@ export default async function HomePage() {
           <h2 id="roles">Your roles</h2>
           <span className="t-sm t-muted">From EXPA, updated nightly</span>
         </div>
-        <ul className="list mt-2">
-          {me.positions.map((p) => (
-            <li key={p.id}>
-              <span className="icon-box">
-                <BriefcaseBusiness className="ic" aria-hidden />
-              </span>
-              <div className="grow">
-                <strong>{p.title}</strong>
-                <p>
-                  {officeLabel(p.office)}, {dateRange(p.startsOn, p.endsOn)}
-                </p>
-              </div>
-              {p.current && <span className="tag tag-success">Current</span>}
-            </li>
-          ))}
-        </ul>
+        <RoleHistory positions={me.positions} />
       </section>
     </>
   );
