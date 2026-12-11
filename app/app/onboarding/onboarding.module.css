@@ -86,7 +86,7 @@
 .next li { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
 .next li span { font-size: 13.5px; color: var(--text-muted); white-space: nowrap; }
 .next li span.late { color: var(--warning-text); font-weight: 600; }
-.next li span :global(.ic) { width: 15px; height: 15px; vertical-align: -3px; color: var(--success-text); }
+.next li span :global(.ic) { display: inline-block; width: 15px; height: 15px; vertical-align: -3px; color: var(--success-text); }
 .homeLinks { display: flex; flex-wrap: wrap; gap: 8px; }
 
 @media (max-width: 860px) {
