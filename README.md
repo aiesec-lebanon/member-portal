@@ -5,14 +5,14 @@ The public recruitment site and the member portal of AIESEC in Lebanon, at [memb
 - **Public site**: home page, application form and privacy notice. Visitors apply to join a local committee (LAU or AUB).
 - **Member portal** (`/app`): members sign in with their AIESEC account. Their roles come from EXPA, so access follows the positions they hold in AIESEC in Lebanon.
 
-The portal is being built into a full HR tool in stages. This README describes the first stage, **Foundation**, and **Partner offers**.
+The portal is being built into a full HR tool in stages. This README describes the stages built so far: **Foundation**, **Partner offers** and **Recruitment**.
 
 ## What it does
 
 | Area | For | What |
 |---|---|---|
 | Home page | Visitors | Numbers, activities, the leadership path, events, member quotes and questions. All of it is edited from the portal, with no redeploy. |
-| Apply | Visitors | Sends applications to the recruitment Google Sheet. Explains each mistake, keeps typed answers and says plainly when sending fails. Limited to 20 applications per network every 10 minutes. |
+| Apply | Visitors | Shows the application form from AIESEC Forms once its link is set in the public site editor. Until then, the old form sends applications to the recruitment Google Sheet. The round notice shows the open round and its last day unless the editor sets one. |
 | Privacy notice | Everyone | What is collected, who sees it, how long it is kept, cookies and rights. |
 | Sign-in | Members | AIESEC account (OAuth). Only people with a position in AIESEC in Lebanon (EXPA office 182 and its committees) get in. |
 | Home | Members | Role history, term by term (terms run July to June). Asks current members to check or add their details until they save them or choose "Not now". |
@@ -24,6 +24,13 @@ The portal is being built into a full HR tool in stages. This README describes t
 | Offer editor | MC members | Anyone with a position in the MC office adds, edits and deletes offers. Each change is in the audit log with who made it. Links must start with https://. |
 | Public site editor | Platform admin | Edit every section of the home page, page text, universities and member quotes (shown only with recorded written consent). |
 | Privacy requests | Data protection officer | Requests from members, with the one-month reply date. Completing a deletion request deletes the data. |
+| Recruitment | LC recruiters | Applicants by step: Applied, an optional task, the LC's own steps, then the decision (Joined, Not selected, Withdrew). Search, "Applied twice" flags, and people kept from the last round. |
+| Applicant | LC recruiters | Answers, CV link, steps with dates, interview time and interviewers, scores, ready-made emails that open in the recruiter's own mail app, and the decision. Joined reminds the recruiter to add the person in EXPA. |
+| Your interviews | Interviewers | Scorecard: each criterion from 1 (Weak) to 4 (Strong) and a note. Others' scores show only after you save yours. The menu shows how many are left to score. |
+| Recruitment setup | LCP, LCVP MXP | The LC's steps, task, interview criteria and email templates. |
+| National recruitment | MCP, MCVP MXP | Every LC's numbers by step, applications whose university matched no LC, rounds, whether AIESEC Forms is connected, and CV files to delete from Drive. |
+| Access | Admins | Which roles hold which recruitment right. The MCM IM always keeps admin. |
+| View as | Admins, test copies only | Shows the portal as another role would see it, read-only, for an hour. Off on the live site whatever the settings say. |
 | Audit log | Platform admin, DPO | Sign-ins and changes, including partner offers, newest first. |
 | Nightly job | System | Syncs people and positions from GIS, signs out people who left, clears emergency contacts of people with no position left, deletes expired data and clears old records. |
 
@@ -39,6 +46,8 @@ Roles come from EXPA positions, through rules stored in the `role_rules` table.
 | MCP, MCVP MXP | Names, roles and full records across AIESEC in Lebanon |
 | Other MCVPs | Names and roles across AIESEC in Lebanon |
 | MCM IM | Platform admin and data protection officer: public site editor, privacy requests, audit log. No member records through this role. |
+
+Recruitment rights are set per role on the Access page (table `access_rights`). The defaults: the MCP and MCVP MXP hold every right across all LCs; the LCP and LCVP MXP see, move, interview and set up their LC; MXP team leaders see, move and interview; MXP team members see and interview; other VPs and team leaders interview. Rounds and admin are national rights, for MC roles only.
 
 Anyone who can open a full record sees the details. The emergency contact and last sign-in are only for the person, the LCP and LCVP MXP of their LC, the MCP and the MCVP MXP.
 
@@ -78,6 +87,8 @@ Every variable is listed in `.env.example`. Secrets live only in `.env.local` (o
 | `GIS_SERVICE_TOKEN` | A service token for this app, used only on the server |
 | `AIESEC_CLIENT_ID`, `AIESEC_CLIENT_SECRET`, `AIESEC_REDIRECT_URI` | The OAuth app registered with AIESEC. The callback is `/api/auth/callback` |
 | `SESSION_SECRET`, `CRON_SECRET` | 32 or more random characters each: `node -e "console.log(require('crypto').randomBytes(32).toString('base64url'))"` |
+| `FORMS_WEBHOOK_SECRET` | The signing secret AIESEC Forms shows when you add the webhook. Paste it only into Vercel |
+| `VIEW_AS` | `on` turns on View as for test copies. Leave it `off`; the live site ignores it |
 
 ## Scripts
 
@@ -99,6 +110,7 @@ CI (`.github/workflows/ci.yml`) runs lint, types, unit tests, end-to-end tests a
 1. Set the environment variables in Vercel. `AIESEC_REDIRECT_URI` is `https://members.aieseclb.org/api/auth/callback`.
 2. Apply new migrations before deploying code that needs them: `npx prisma migrate deploy`, run with the production `DIRECT_URL`.
 3. `vercel.json` schedules `/api/cron/nightly` at 01:00 UTC. Vercel sends `CRON_SECRET` as a bearer token.
+4. Applications: in AIESEC Forms, open the application form, add a webhook to `https://members.aieseclb.org/api/forms/applications` and copy its signing secret into Vercel as `FORMS_WEBHOOK_SECRET`. Send a test from AIESEC Forms; the national recruitment page then shows the form as connected. Paste the form's share link into the public site editor (Page text, Application form link) to show it on the apply page.
 
 Public pages are rendered on request, with their content cached. If the database is down they still load with the default text; the apply page then asks people to write to the contact email, since the list of universities lives in the database.
 
@@ -110,13 +122,15 @@ Public pages are rendered on request, with their content cached. If the database
 - Sign-in records are kept 90 days and the audit log 24 months. The hashed IP addresses used for application limits are kept 1 day.
 - Row-level security is on for every table, so the Supabase API can't read them; only the server connects.
 - Member quotes appear on the site only with a recorded consent date and wording.
+- Applications are deleted 3 months after their round closes, or 12 months for people who were not selected and asked to be kept for the next round. Applications with no round are deleted 12 months after they arrived. CV files stay in the form owner's Google Drive, so each deleted CV link is listed on the "CVs to delete" page until someone deletes the files and marks them done.
+- Applications arrive only with a valid AIESEC Forms signature from the last 5 minutes, at most 256 KB each.
 
 The privacy notice is in `app/privacy/page.tsx`. Change it together with the AIESEC in Lebanon Privacy & Cookie Policy.
 
 ## Project layout
 
 ```
-app/              routes: public pages, /app (portal), /api (auth, cron)
+app/              routes: public pages, /app (portal), /api (auth, cron, AIESEC Forms)
 components/       site header and footer, portal parts, design system parts
 lib/access/       roles from positions, and the access policy
 lib/auth/         OAuth, sessions, the signed-in person
@@ -125,6 +139,7 @@ lib/gis/          GIS client
 lib/jobs/         nightly sync, retention and clean-up
 lib/content/      public site sections, page text and their validation
 lib/benefits/     offer categories and validation
+lib/recruitment/  form answers, webhook signatures, rounds, default steps, criteria and emails
 lib/people/       members' details: validation, phone numbers, values from EXPA
 prisma/           schema and migrations
 tests/, e2e/      unit and database tests, end-to-end tests
@@ -134,14 +149,13 @@ Pages never import Prisma directly; a test in `tests/architecture.test.ts` enfor
 
 ## What comes next
 
-1. Recruitment: applications in the portal, interviews, offers
-2. Onboarding and offboarding
-3. Meetings, attendance, volunteer hours and availability
-4. Engagement: announcements, recognition, badges, certificates, follow-ups, surveys
-5. Performance, learning and talent
-6. Analytics and impact reporting
-7. Compliance and cases
-8. Partner benefits, next: offers from the partner portal, partner logos
+1. Onboarding and offboarding
+2. Meetings, attendance, volunteer hours and availability
+3. Engagement: announcements, recognition, badges, certificates, follow-ups, surveys
+4. Performance, learning and talent
+5. Analytics and impact reporting
+6. Compliance and cases
+7. Partner benefits, next: offers from the partner portal, partner logos
 
 ### Category photos
 
