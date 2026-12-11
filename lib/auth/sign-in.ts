@@ -18,6 +18,11 @@ function toStored(p: GisPosition) {
   };
 }
 
+export async function storedPositions(prisma: Pick<PrismaClient, "position">, personId: number): Promise<(AccessPosition & { id: number })[]> {
+  const rows = await prisma.position.findMany({ where: { personId }, include: { office: { select: { kind: true } } } });
+  return rows.map(({ office, ...p }) => ({ ...p, officeKind: office.kind }));
+}
+
 // The member's token is used for this one GIS call and then dropped.
 export async function signIn(
   prisma: PrismaClient,
@@ -35,8 +40,7 @@ export async function signIn(
   const kindOf = new Map(offices.map((o) => [o.id, o.kind]));
   const current = person.positions.filter((p) => kindOf.has(p.officeId));
 
-  const history = await prisma.position.findMany({ where: { personId: person.id }, include: { office: { select: { kind: true } } } });
-  const merged = new Map<number, AccessPosition>(history.map((p) => [p.id, { ...p, officeKind: p.office.kind }]));
+  const merged = new Map<number, AccessPosition>((await storedPositions(prisma, person.id)).map((p) => [p.id, p]));
   for (const p of current) merged.set(p.id, { ...toStored(p), officeKind: kindOf.get(p.officeId)! });
 
   const rules = await prisma.roleRule.findMany({ where: { active: true } });
