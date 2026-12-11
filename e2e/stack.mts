@@ -16,7 +16,9 @@ await pg.exec(`INSERT INTO offices (id, name, kind, parent_id, updated_at) VALUE
   (182, 'AIESEC in Lebanon', 'MC', NULL, now()), (1001, 'AIESEC in LAU', 'LC', 182, now())`);
 await new PGLiteSocketServer({ db: pg, port: PORTS.db, maxConnections: 20 }).start();
 
-const office = (id: number) => (id === 182 ? { id, name: "AIESEC in Lebanon", tag: "MC", parent: null } : { id, name: `Office ${id}`, tag: "LC", parent: { id: 182 } });
+// Office 9999 is a committee in another country.
+const office = (id: number) =>
+  id === 182 ? { id, name: "AIESEC in Lebanon", tag: "MC", parent: null } : { id, name: `Office ${id}`, tag: "LC", parent: { id: id === 9999 ? 500 : 182 } };
 type StubPerson = { id: number; name: string; officeId: number; title: string; role: string; fn: string };
 const people: Record<string, StubPerson> = {
   member: { id: 42, name: "Test Member", officeId: 1001, title: "Team Member", role: "TM", fn: "Marketing" },

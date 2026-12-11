@@ -66,11 +66,25 @@ describe("signIn", () => {
   });
 
   it("refuses someone with no position in AIESEC in Lebanon and keeps no record or session", async () => {
-    const result = await signIn(t.prisma, gis([position({ officeId: ABROAD })]), "user-token", now);
+    const result = await signIn(t.prisma, gis([position({ officeId: ABROAD, officeParentId: 999 })]), "user-token", now);
     expect(result).toEqual({ ok: false, reason: "not_member" });
     expect(await t.prisma.person.count()).toBe(0);
     expect(await t.prisma.position.count()).toBe(0);
     expect(await t.prisma.session.count()).toBe(0);
+  });
+
+  it("lets members of a committee the nightly sync hasn't copied yet in, and saves the committee", async () => {
+    const AUB = 1002;
+    const result = await signIn(t.prisma, gis([position({ officeId: AUB, officeName: "AIESEC in AUB" })]), "user-token", now);
+    expect(result.ok).toBe(true);
+    expect(await t.prisma.office.findUnique({ where: { id: AUB } })).toMatchObject({ name: "AIESEC in AUB", kind: "LC", parentId: 182 });
+    expect(await t.prisma.position.findMany({ select: { officeId: true } })).toEqual([{ officeId: AUB }]);
+  });
+
+  it("refuses a committee outside AIESEC in Lebanon even when its parent is unknown", async () => {
+    const result = await signIn(t.prisma, gis([position({ officeId: 7777, officeParentId: ABROAD })]), "user-token", now);
+    expect(result).toEqual({ ok: false, reason: "not_member" });
+    expect(await t.prisma.office.findUnique({ where: { id: 7777 } })).toBeNull();
   });
 
   it("lets alumni in from their stored history when GIS lists no current position", async () => {
