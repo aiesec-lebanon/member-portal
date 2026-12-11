@@ -1,142 +1,206 @@
-import Navbar from "@/components/Navbar";
-import Footer from "@/components/Footer";
-import { CookieSettingsButton } from "@/components/CookieConsent";
-import { COOKIES, PRIVACY_CONTACT_EMAIL } from "@/lib/cookie-policy";
+import type { Metadata } from "next";
+import { connection } from "next/server";
 
-export const metadata = {
-  title: "Privacy Notice | AIESEC Lebanon",
-  description: "How AIESEC in Lebanon handles the details you give when you apply to become a member.",
+import { CookieSettingsButton } from "@/components/CookieConsent";
+import { SiteHeader } from "@/components/site/SiteHeader";
+import { COOKIES } from "@/lib/cookie-policy";
+import { getPublicContent } from "@/lib/data/content";
+import { cn } from "@/lib/utils";
+
+import styles from "./privacy.module.css";
+import { Toc } from "./Toc";
+
+export const metadata: Metadata = {
+  title: "Privacy notice",
+  description: "How AIESEC in Lebanon handles your details when you apply, and while you are a member.",
 };
 
 // From the AIESEC in Lebanon Privacy & Cookie Policy (M2), Sections 1-11 and Annex I. Change both together.
-const LAST_UPDATED = "1 December 2026";
+const LAST_UPDATED = "11 December 2026";
 
-const H2 = "mt-10 text-2xl font-bold text-text";
-const P = "mt-3 leading-relaxed text-slate-600";
-const LIST = "mt-3 list-disc space-y-2 pl-6 leading-relaxed text-slate-600";
-const EMAIL = (
-  <a href={`mailto:${PRIVACY_CONTACT_EMAIL}`} className="font-semibold text-primary underline">
-    {PRIVACY_CONTACT_EMAIL}
-  </a>
-);
+const SECTIONS = [
+  { id: "who", label: "Who is responsible" },
+  { id: "what", label: "What we collect" },
+  { id: "who-sees", label: "Who sees it" },
+  { id: "how-long", label: "How long we keep it" },
+  { id: "cookies", label: "Cookies" },
+  { id: "rights", label: "Your rights" },
+  { id: "changes", label: "Changes" },
+];
 
-export default function PrivacyPage() {
+const BASES = [
+  {
+    title: "Your application",
+    basis: "Steps before joining, Art. 6(1)(b)",
+    text: "Full name, email, phone number and university, to process your application and contact you about it.",
+  },
+  {
+    title: "Your date of birth",
+    basis: "Legitimate interest, Art. 6(1)(f)",
+    text: "For member engagement activities, such as birthday wishes. You can object at any time.",
+  },
+  {
+    title: "Keeping you for the next round",
+    basis: "Your consent, Art. 6(1)(a)",
+    text: "Only if you tick the box. You can withdraw it at any time by writing to us.",
+  },
+  {
+    title: "Your membership",
+    basis: "Your membership, Art. 6(1)(b)",
+    text: "When you sign in with your AIESEC account, we receive your EXPA ID, your name and your positions (role, committee, function and dates) from AIESEC's global system, EXPA. We use them to let you in, show your role history, and let your leaders support you.",
+  },
+  {
+    title: "Your quote on the public site",
+    basis: "Your consent, Art. 6(1)(a)",
+    text: "Only with your written agreement: the quote, the name you choose to show, your role and committee. Withdraw it whenever you like and we take it down.",
+  },
+  {
+    title: "Security",
+    basis: "Legitimate interest, Art. 6(1)(f)",
+    text: "A record of sign-ins and administrative changes, holding IDs rather than names. To limit repeated applications from one network, a keyed hash of your IP address, never the address itself. Our hosting provider also keeps technical logs (IP address, time, page, browser).",
+  },
+];
+
+const KEPT = [
+  ["Applications", "Until the end of the recruitment round, plus 3 months. Up to 12 months if you asked us to keep them."],
+  ["Member records", "Deleted 24 months after your last position ends and your last visit to the portal."],
+  ["Role history", "Kept permanently: your name, EXPA ID, and the roles and terms you held, as part of AIESEC in Lebanon's history."],
+  ["Quotes on the public site", "Until you withdraw your consent."],
+  ["Sign-in records", "Sign-ins for 90 days, administrative changes for 24 months."],
+  ["Application limits and hosting logs", "1 day for the hashed network address, at most 30 days for hosting logs."],
+];
+
+export default async function PrivacyPage() {
+  await connection();
+  const { text } = await getPublicContent();
+  const email = text["site.contactEmail"];
+  const mail = <a href={`mailto:${email}`}>{email}</a>;
+
   return (
     <>
-      <Navbar />
-      <main className="mx-auto max-w-3xl px-6 pb-20 pt-32">
-        <h1 className="text-4xl font-bold md:text-5xl">Privacy Notice</h1>
-        <p className={P}>
-          How AIESEC in Lebanon handles the details you give when you apply to become a member. Last updated{" "}
-          {LAST_UPDATED}.
-        </p>
+      <SiteHeader />
+      <main id="main">
+        <section className={styles.hero}>
+          <div className="wrap">
+            <h1 className="t-title">Privacy notice</h1>
+            <p className="t-lead">How AIESEC in Lebanon handles your details when you apply, and while you are a member.</p>
+            <div className={styles.meta}>
+              <span className="tag tag-neutral">Updated {LAST_UPDATED}</span>
+              <span className="tag tag-neutral">About 6 minutes to read</span>
+            </div>
+          </div>
+        </section>
+        <div className={cn("wrap", styles.doc)}>
+          <Toc items={SECTIONS} />
+          <article className={styles.prose}>
+            <h2 id="who">Who is responsible</h2>
+            <p>
+              <strong>AIESEC in Lebanon</strong> runs this membership portal and is the controller of your data. It is a non-profit
+              association registered under the Lebanese Law of Associations of 3 August 1909 (Notification No. 1973 of the Ministry of
+              Interior and Municipalities, 5 December 2011), with its registered office at Souhmarani Building, First Floor, Michel Sheha
+              Street, Al Qantari, Beirut, Lebanon. Questions or requests: write to {mail}, for the attention of our Data Protection Officer.
+            </p>
 
-        <h2 className={H2}>Who is responsible</h2>
-        <p className={P}>
-          <strong>AIESEC in Lebanon</strong> runs this membership portal and is the controller of your data. It is a
-          non-profit association registered under the Lebanese Law of Associations of 3 August 1909 (Notification
-          No. 1973 of the Ministry of Interior and Municipalities, 5 December 2011), with its registered office at
-          Souhmarani Building, First Floor, Michel Sheha Street, Al Qantari, Beirut, Lebanon. Questions or requests:
-          write to {EMAIL}, for the attention of our Data Protection Officer.
-        </p>
-
-        <h2 className={H2}>What we collect, and why</h2>
-        <ul className={LIST}>
-          <li>
-            <strong>Your application</strong>: full name, email, phone number and university. We use them to process
-            your application and contact you about it. These are steps you ask for before joining as a volunteer
-            (Art. 6(1)(b) GDPR).
-          </li>
-          <li>
-            <strong>Your date of birth</strong>, used for member engagement activities. This is our legitimate
-            interest in engaging our members (Art. 6(1)(f)).
-          </li>
-          <li>
-            <strong>Keeping you for the next recruitment round</strong>, only if you tick the box: your consent (Art.
-            6(1)(a)). You can withdraw it at any time by writing to us.
-          </li>
-          <li>
-            <strong>Security</strong>: your IP address is held in server memory for up to 10 minutes to limit repeated
-            submissions from one network. It is not stored with your application. Our hosting provider also keeps
-            technical logs (IP address, time, page, browser). This is our legitimate interest in keeping the portal
-            secure (Art. 6(1)(f)).
-          </li>
-        </ul>
-        <p className={P}>No account, no analytics and no advertising. We do not sell your data.</p>
-
-        <h2 className={H2}>Who receives it, and where</h2>
-        <ul className={LIST}>
-          <li>The AIESEC in Lebanon Talent Management team and the local committee (LC) you are assigned to.</li>
-          <li>
-            Our processors: <strong>Google</strong> (Apps Script and Google Sheets, where applications are stored, in
-            Google&apos;s data centres) and <strong>Vercel Inc.</strong> (hosting, in the United States).
-          </li>
-        </ul>
-        <p className={P}>
-          Where a country has no adequacy decision from the European Commission, transfers rely on the EU Standard
-          Contractual Clauses in our providers&apos; data processing agreements. You can ask us for a copy.
-        </p>
-
-        <h2 className={H2}>How long we keep it</h2>
-        <ul className={LIST}>
-          <li>Applications: until the end of the recruitment round, plus 3 months.</li>
-          <li>If you asked us to keep your details for the next round: up to 12 months.</li>
-          <li>Hosting logs: at most 30 days.</li>
-        </ul>
-
-        <h2 id="cookies" className={H2}>
-          Cookies
-        </h2>
-        <p className={P}>
-          We use only one strictly necessary cookie, set when you answer the cookie banner. No analytics or marketing
-          cookies. You can change your choice at any time with the{" "}
-          <CookieSettingsButton className="font-semibold text-primary underline cursor-pointer" /> link at the bottom
-          of the page.
-        </p>
-        <div className="mt-4 overflow-x-auto">
-          <table className="w-full text-left text-sm">
-            <thead>
-              <tr className="border-b border-slate-200">
-                <th className="py-2 pr-4">Name</th>
-                <th className="py-2 pr-4">Purpose</th>
-                <th className="py-2 pr-4">Lifetime</th>
-                <th className="py-2">Category</th>
-              </tr>
-            </thead>
-            <tbody className="text-slate-600">
-              {COOKIES.map((c) => (
-                <tr key={c.name} className="border-b border-slate-100">
-                  <td className="py-2 pr-4 font-mono">{c.name}</td>
-                  <td className="py-2 pr-4">{c.purpose}</td>
-                  <td className="py-2 pr-4">{c.lifetime}</td>
-                  <td className="py-2">{c.category}</td>
-                </tr>
+            <h2 id="what">What we collect, and why</h2>
+            <div className={styles.basis}>
+              {BASES.map((b) => (
+                <article key={b.title}>
+                  <h3>{b.title}</h3>
+                  <span className="tag tag-neutral">Basis: {b.basis}</span>
+                  <p>{b.text}</p>
+                </article>
               ))}
-            </tbody>
-          </table>
+            </div>
+            <p>No analytics and no advertising. We do not sell your data.</p>
+
+            <h2 id="who-sees">Who sees it, and where</h2>
+            <ul>
+              <li>Applications: the AIESEC in Lebanon talent management team and the local committee (LC) you are assigned to.</li>
+              <li>
+                Member records: you, and leaders according to their role. LC leaders see the names and roles of everyone in their LC. Your
+                full record is open to your LC president, the LC vice president for your function and the LC vice president for talent
+                management. At national level, the board member for talent and the national president see full records; other board
+                members see names and roles only.
+              </li>
+              <li>The member who runs the portal, to keep it working and answer privacy requests.</li>
+              <li>
+                Our processors: <strong>Google</strong> (Apps Script and Google Sheets, where applications are stored, in Google&apos;s
+                data centres), <strong>Supabase, Inc.</strong> (the portal&apos;s database) and <strong>Vercel Inc.</strong> (hosting, in
+                the United States).
+              </li>
+            </ul>
+            <p>
+              Where a country has no adequacy decision from the European Commission, transfers rely on the EU Standard Contractual Clauses
+              in our providers&apos; data processing agreements. You can ask us for a copy.
+            </p>
+
+            <h2 id="how-long">How long we keep it</h2>
+            <table className={cn("data-table", styles.table)}>
+              <thead>
+                <tr>
+                  <th scope="col">Data</th>
+                  <th scope="col">Kept for</th>
+                </tr>
+              </thead>
+              <tbody>
+                {KEPT.map(([what, how]) => (
+                  <tr key={what}>
+                    <td>{what}</td>
+                    <td>{how}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+            <p>
+              The role history is kept so that future boards know who held which role. It is our legitimate interest in keeping the
+              organisation&apos;s history (Art. 6(1)(f)). You can object by writing to us.
+            </p>
+
+            <h2 id="cookies">Cookies</h2>
+            <p>
+              We use only strictly necessary cookies. No analytics or marketing cookies. You can change your choice at any time with{" "}
+              <CookieSettingsButton className={styles.inlineButton} />.
+            </p>
+            <table className={cn("data-table", styles.table)}>
+              <thead>
+                <tr>
+                  <th scope="col">Name</th>
+                  <th scope="col">Purpose</th>
+                  <th scope="col">Lifetime</th>
+                </tr>
+              </thead>
+              <tbody>
+                {COOKIES.map((c) => (
+                  <tr key={c.name}>
+                    <td className={styles.code}>{c.name}</td>
+                    <td>{c.purpose}</td>
+                    <td>{c.lifetime}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+
+            <h2 id="rights">Your rights</h2>
+            <p>
+              You can ask for access to your data and a copy of it, correction, erasure, restriction, or object to its use, and withdraw
+              consent at any time. Write to {mail}. We answer within one month (extendable by two months for complex requests, in which
+              case we tell you within the first month) and may first ask you to confirm who you are. You can also complain to the
+              supervisory authority where you live or work. In the EU this can also be the Dutch Autoriteit Persoonsgegevens, through our EU
+              representative; in the UK, the Information Commissioner&apos;s Office.
+            </p>
+            <p>
+              Under Article 27 GDPR, our representative in the EU is <strong>Stichting AIESEC International</strong> (The Netherlands), and
+              in the UK <strong>A.I.E.S.E.C. (U.K.) Limited</strong>.
+            </p>
+
+            <h2 id="changes">Changes</h2>
+            <p>
+              We review this notice at least once a year and whenever the portal changes what it collects. The date at the top shows the
+              latest change.
+            </p>
+          </article>
         </div>
-
-        <h2 className={H2}>Your rights</h2>
-        <p className={P}>
-          You can ask for access to your data and a copy of it, correction, erasure, restriction, or object to its
-          use, and withdraw consent at any time. Write to {EMAIL}. We answer within one month (extendable by two
-          months for complex requests, in which case we tell you within the first month) and may first ask you to
-          confirm who you are. You can also complain to the supervisory authority where you live or work. In the EU
-          this can also be the Dutch Autoriteit Persoonsgegevens, through our EU representative; in the UK, the
-          Information Commissioner&apos;s Office.
-        </p>
-        <p className={P}>
-          Under Article 27 GDPR, our representative in the EU is <strong>Stichting AIESEC International</strong> (The
-          Netherlands), and in the UK <strong>A.I.E.S.E.C. (U.K.) Limited</strong>.
-        </p>
-
-        <h2 className={H2}>Changes</h2>
-        <p className={P}>
-          We review this notice at least once a year and whenever the portal changes what it collects. The date at
-          the top shows the latest change.
-        </p>
       </main>
-      <Footer />
     </>
   );
 }
