@@ -1,10 +1,12 @@
-.matrix { max-width: 1040px; }
+.matrix { max-width: 1240px; }
+.areas th, .areas td { border-bottom: 0 !important; padding-bottom: 0 !important; background: transparent !important; }
+.areas th { text-align: center !important; font: 700 13.5px/1.3 var(--font-sans) !important; color: var(--text) !important; box-shadow: inset 0 -2px 0 var(--primary); }
 .matrix th[scope='col'] { white-space: normal; vertical-align: bottom; }
 .cell { text-align: center !important; width: 120px; }
 .box { width: 22px; height: 22px; margin: 0; accent-color: var(--primary); cursor: pointer; }
 .box:disabled { cursor: not-allowed; }
 .group th { padding-top: 22px !important; background: transparent !important; color: var(--text) !important; font: 700 15px/1.3 var(--font-sans) !important; }
 .group th span { margin-left: 8px; font-weight: 500; font-size: 13.5px; color: var(--text-muted); }
-.below { max-width: 1040px; margin-top: 16px; }
-.notice { max-width: 1040px; margin-bottom: 16px; }
-.scroll { max-width: 1040px; overflow-x: auto; }
+.below { max-width: 1240px; margin-top: 16px; }
+.notice { max-width: 1240px; margin-bottom: 16px; }
+.scroll { max-width: 1240px; overflow-x: auto; }

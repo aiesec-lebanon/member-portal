@@ -13,7 +13,8 @@ export type Check =
   | { action: "person.read" | "person.private"; person: PersonScope }
   | { action: "content.edit" | "access.edit" | "audit.read" | "privacy.manage" | "benefits.manage" | "recruit.rounds" }
   // A null office is an application no committee matched: national roles only.
-  | { action: "recruit.see" | "recruit.move" | "recruit.interview" | "recruit.setup"; officeId: number | null };
+  | { action: "recruit.see" | "recruit.move" | "recruit.interview" | "recruit.setup"; officeId: number | null }
+  | { action: "onboard.manage" | "onboard.setup"; officeId: number };
 
 export class Forbidden extends Error {
   constructor() {
@@ -100,6 +101,10 @@ export function can(actor: Actor, check: Check): boolean {
       return inScope(rightsOf(actor).interview, check.officeId);
     case "recruit.setup":
       return check.officeId !== null && inScope(rightsOf(actor).setup, check.officeId);
+    case "onboard.manage":
+      return inScope(rightsOf(actor).onboard, check.officeId);
+    case "onboard.setup":
+      return inScope(rightsOf(actor).onboardSetup, check.officeId);
   }
 }
 

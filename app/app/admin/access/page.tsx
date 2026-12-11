@@ -4,7 +4,7 @@ import { notFound } from "next/navigation";
 
 import { buttonClass } from "@/components/ui/Button";
 import { can } from "@/lib/access/policy";
-import { FIXED, NATIONAL_RIGHTS, RIGHTS, ROLES } from "@/lib/access/rights";
+import { AREAS, FIXED, NATIONAL_RIGHTS, RIGHTS, ROLES } from "@/lib/access/rights";
 import { requireActor } from "@/lib/auth/server";
 import { getAccessMatrix } from "@/lib/data/access";
 
@@ -72,6 +72,18 @@ export default async function AccessPage(props: PageProps<"/app/admin/access">) 
       <div className={s.scroll}>
         <table className={`data-table ${s.matrix}`}>
           <thead>
+            <tr className={s.areas}>
+              <td />
+              {AREAS.map((a, i) =>
+                a.label ? (
+                  <th key={a.label} colSpan={a.span} scope="colgroup">
+                    {a.label}
+                  </th>
+                ) : (
+                  <td key={i} colSpan={a.span} />
+                ),
+              )}
+            </tr>
             <tr>
               <th scope="col">Role</th>
               {RIGHTS.map((r) => (

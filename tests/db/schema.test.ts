@@ -66,19 +66,19 @@ describe("database schema", () => {
     expect(person.positions[0].office.parent?.id).toBe(182);
   });
 
-  it("starts recruitment with the approved rights for each role", async () => {
+  it("starts with the approved rights for each role", async () => {
     const rights = await t.prisma.accessRight.findMany({ orderBy: [{ role: "asc" }, { right: "asc" }] });
     const byRole = Object.groupBy(rights, (r) => r.role);
     expect(Object.fromEntries(Object.entries(byRole).map(([role, rows]) => [role, rows!.map((r) => r.right).join(" ")]))).toEqual({
-      lcp: "interview move see setup",
-      lcvp_mxp: "interview move see setup",
+      lcp: "interview move onboard onboard_setup see setup",
+      lcvp_mxp: "interview move onboard onboard_setup see setup",
       lcvp_other: "interview",
       mcm_im: "admin",
-      mcp: "admin interview move rounds see setup",
-      mcvp_mxp: "admin interview move rounds see setup",
+      mcp: "admin interview move onboard onboard_setup rounds see setup",
+      mcvp_mxp: "admin interview move onboard onboard_setup rounds see setup",
       mcvp_other: "interview",
-      member_mxp: "interview see",
-      tl_mxp: "interview move see",
+      member_mxp: "interview onboard see",
+      tl_mxp: "interview move onboard see",
       tl_other: "interview",
     });
   });
@@ -102,6 +102,22 @@ describe("database schema", () => {
     expect(await t.prisma.interview.count()).toBe(0);
     await t.prisma.person.delete({ where: { id: 501 } });
     await t.pg.exec(`DELETE FROM offices WHERE id = 9001`);
+  });
+
+  it("refuses a checklist buddy who is the newcomer, a score off 0 to 10 and unsafe task links", async () => {
+    await t.pg.exec(`INSERT INTO offices (id, name, kind, updated_at) VALUES (9002, 'AIESEC in Test', 'LC', now())`);
+    await t.prisma.person.create({ data: { id: 502, fullName: "Newcomer" } });
+    const own = t.prisma.journey.create({ data: { personId: 502, officeId: 9002, kind: "ONBOARDING", startsOn: new Date("2026-12-01"), buddyId: 502 } });
+    await expect(own).rejects.toThrow();
+    const journey = await t.prisma.journey.create({ data: { personId: 502, officeId: 9002, kind: "OFFBOARDING", startsOn: new Date("2026-12-01") } });
+    await expect(t.prisma.exitSurvey.create({ data: { journeyId: journey.id, reason: "WORK", recommend: 11 } })).rejects.toThrow();
+    const task = (link: string) => t.prisma.journeyTaskSetup.create({ data: { officeId: 9002, kind: "ONBOARDING", title: "Read", link, forWhom: "MEMBER", dueDays: 3, sortOrder: 0 } });
+    await expect(task("javascript:alert(1)")).rejects.toThrow();
+    await expect(task("http://example.org")).rejects.toThrow();
+    await task("/app/handover");
+    await t.prisma.person.delete({ where: { id: 502 } });
+    expect(await t.prisma.exitSurvey.count()).toBe(0);
+    await t.pg.exec(`DELETE FROM journey_task_setups WHERE office_id = 9002; DELETE FROM offices WHERE id = 9002`);
   });
 
   it("removes sessions and positions with the person", async () => {

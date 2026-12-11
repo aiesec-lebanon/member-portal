@@ -34,6 +34,7 @@ export type AuditAction =
   | "recruitment.cvs_done"
   | "access.update"
   | "recruitment.delete"
+  | "onboarding.setup"
   | "view_as.start"
   | "view_as.stop";
 

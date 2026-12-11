@@ -73,6 +73,25 @@ enum EmailKind {
   KEPT
 }
 
+enum JourneyKind {
+  ONBOARDING
+  OFFBOARDING
+}
+
+enum TaskFor {
+  MEMBER
+  MXP
+}
+
+enum LeaveReason {
+  STUDIES
+  WORK
+  TIME
+  EXPERIENCE
+  MOVING
+  OTHER
+}
+
 enum OfferCategory {
   FOOD
   LEARNING
@@ -98,6 +117,9 @@ model Person {
   offersUpdated   Offer[]
   details         PersonDetails?
   interviews      Interview[]
+  journeys        Journey[]        @relation("JourneyPerson")
+  buddyOf         Journey[]        @relation("JourneyBuddy")
+  tasksDone       JourneyTask[]
 
   @@map("people")
 }
@@ -117,6 +139,8 @@ model Office {
   criteria     RecruitmentCriterion[]
   emails       EmailTemplate[]
   applications Application[]
+  journeySetup JourneyTaskSetup[]
+  journeys     Journey[]
   updatedAt    DateTime               @updatedAt @map("updated_at")
 
   @@index([parentId])
@@ -136,6 +160,7 @@ model Position {
   endsOn    DateTime? @map("ends_on") @db.Date
   status    String?
   updatedAt DateTime  @updatedAt @map("updated_at")
+  handover  Handover?
 
   @@index([personId])
   @@index([officeId, endsOn])
@@ -471,4 +496,84 @@ model AccessRight {
 
   @@id([role, right])
   @@map("access_rights")
+}
+
+/// An LC's onboarding or offboarding tasks. Checklists already started keep their own copy.
+model JourneyTaskSetup {
+  id        String      @id @default(uuid()) @db.Uuid
+  officeId  Int         @map("office_id")
+  office    Office      @relation(fields: [officeId], references: [id], onDelete: Cascade)
+  kind      JourneyKind
+  title     String
+  details   String      @default("")
+  link      String?
+  forWhom   TaskFor     @map("for_whom")
+  dueDays   Int         @map("due_days") @db.SmallInt
+  sortOrder Int         @map("sort_order")
+
+  @@index([officeId, kind, sortOrder])
+  @@map("journey_task_setups")
+}
+
+/// A newcomer's first weeks or a leaver's last ones, opened from their positions.
+model Journey {
+  id        String        @id @default(uuid()) @db.Uuid
+  personId  Int           @map("person_id")
+  person    Person        @relation("JourneyPerson", fields: [personId], references: [id], onDelete: Cascade)
+  officeId  Int           @map("office_id")
+  office    Office        @relation(fields: [officeId], references: [id])
+  kind      JourneyKind
+  /// The first position's start, or the last position's end.
+  startsOn  DateTime      @map("starts_on") @db.Date
+  buddyId   Int?          @map("buddy_id")
+  buddy     Person?       @relation("JourneyBuddy", fields: [buddyId], references: [id], onDelete: SetNull)
+  closedAt  DateTime?     @map("closed_at")
+  createdAt DateTime      @default(now()) @map("created_at")
+  tasks     JourneyTask[]
+  survey    ExitSurvey?
+
+  @@unique([personId, kind, startsOn])
+  @@index([officeId, kind, closedAt])
+  @@index([buddyId])
+  @@map("journeys")
+}
+
+model JourneyTask {
+  id        String    @id @default(uuid()) @db.Uuid
+  journeyId String    @map("journey_id") @db.Uuid
+  journey   Journey   @relation(fields: [journeyId], references: [id], onDelete: Cascade)
+  title     String
+  details   String    @default("")
+  link      String?
+  forWhom   TaskFor   @map("for_whom")
+  dueOn     DateTime  @map("due_on") @db.Date
+  sortOrder Int       @map("sort_order")
+  doneAt    DateTime? @map("done_at")
+  doneById  Int?      @map("done_by_id")
+  doneBy    Person?   @relation(fields: [doneById], references: [id], onDelete: SetNull)
+
+  @@index([journeyId, sortOrder])
+  @@map("journey_tasks")
+}
+
+model ExitSurvey {
+  journeyId String      @id @map("journey_id") @db.Uuid
+  journey   Journey     @relation(fields: [journeyId], references: [id], onDelete: Cascade)
+  reason    LeaveReason
+  /// How likely they are to recommend AIESEC, 0 to 10.
+  recommend Int         @db.SmallInt
+  comment   String?
+  savedAt   DateTime    @default(now()) @map("saved_at")
+
+  @@map("exit_surveys")
+}
+
+/// What the next person in a role needs to know, written by whoever held it. Kept from term to term.
+model Handover {
+  positionId Int      @id @map("position_id")
+  position   Position @relation(fields: [positionId], references: [id], onDelete: Cascade)
+  body       String
+  updatedAt  DateTime @updatedAt @map("updated_at")
+
+  @@map("handovers")
 }

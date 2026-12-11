@@ -6,6 +6,7 @@ import { positionRow, storedPositions } from "@/lib/data/people";
 import type { PrismaClient } from "@/lib/generated/prisma/client";
 import type { OfficeKind } from "@/lib/generated/prisma/enums";
 import { GisError, type GisClient, type GisPosition } from "@/lib/gis/client";
+import { openJourneys } from "@/lib/jobs/journeys";
 import { log } from "@/lib/log";
 import { type DetailsValues, expaUpdate, fromExpa } from "@/lib/people/details";
 
@@ -43,7 +44,7 @@ export async function signIn(
   }
   const expa = standing === "current" ? await readExpaDetails(prisma, gis, userToken, now) : null;
 
-  return prisma.$transaction(async (tx) => {
+  const result = await prisma.$transaction(async (tx) => {
     const record = { fullName: person.fullName, optOutOfStatistics: person.optOutOfStatistics, lastActiveAt: now, purgedAt: null };
     await tx.person.upsert({ where: { id: person.id }, create: { id: person.id, ...record }, update: record });
     if (expa) await saveExpaDetails(tx, person.id, expa);
@@ -55,6 +56,8 @@ export async function signIn(
     await recordAudit(tx, { actorPersonId: person.id, action: "auth.sign_in", meta: { standing }, at: now });
     return { ok: true as const, personId: person.id, ...session };
   });
+  await openJourneys(prisma, now, [person.id]).catch((error) => log.error("sign_in.journeys_failed", { error }));
+  return result;
 }
 
 // Missing details never stop a sign-in.

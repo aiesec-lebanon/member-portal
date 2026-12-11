@@ -1,3 +1,4 @@
+import { openJourneys } from "@/lib/jobs/journeys";
 import { cleanUp, revokeLeavers } from "@/lib/jobs/retention";
 import { syncFromGis } from "@/lib/jobs/sync";
 import type { PrismaClient } from "@/lib/generated/prisma/client";
@@ -21,8 +22,9 @@ export async function runNightly(prisma: PrismaClient, gis: Pick<GisClient, "chi
   }
 
   const revoked = synced ? await revokeLeavers(prisma, now) : 0;
+  const journeys = synced ? await openJourneys(prisma, now) : null;
   const cleaned = await cleanUp(prisma, now);
-  const counts = { ...synced, full, revoked, ...cleaned };
+  const counts = { ...synced, full, revoked, ...journeys, ...cleaned };
 
   if (synced) await prisma.syncRun.update({ where: { id: run.id }, data: { status: "SUCCEEDED", finishedAt: new Date(), counts } });
   log.info("nightly.done", { ok: Boolean(synced), ...counts });

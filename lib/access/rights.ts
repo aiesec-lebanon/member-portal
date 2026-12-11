@@ -3,13 +3,23 @@ import type { Grant } from "@/lib/access/roles";
 import type { Tier } from "@/lib/generated/prisma/enums";
 
 export const RIGHTS = [
-  { key: "admin", label: "Admin" },
-  { key: "see", label: "See applicants" },
-  { key: "move", label: "Move and decide" },
-  { key: "interview", label: "Interview" },
-  { key: "setup", label: "Set up steps and emails" },
-  { key: "rounds", label: "Rounds" },
+  { key: "admin", label: "Admin", area: "" },
+  { key: "see", label: "See applicants", area: "Recruitment" },
+  { key: "move", label: "Move and decide", area: "Recruitment" },
+  { key: "interview", label: "Interview", area: "Recruitment" },
+  { key: "setup", label: "Set up steps and emails", area: "Recruitment" },
+  { key: "rounds", label: "Rounds", area: "Recruitment" },
+  { key: "onboard", label: "Newcomers and leavers", area: "Onboarding" },
+  { key: "onboard_setup", label: "Set up checklists", area: "Onboarding" },
 ] as const;
+
+// Neighbouring rights of one area, for the Access page's header.
+export const AREAS = RIGHTS.reduce<{ label: string; span: number }[]>((areas, r) => {
+  const last = areas.at(-1);
+  if (last && last.label === r.area) last.span += 1;
+  else areas.push({ label: r.area, span: 1 });
+  return areas;
+}, []);
 export type Right = (typeof RIGHTS)[number]["key"];
 
 // Admin and rounds are national, so only MC roles can hold them.
@@ -84,9 +94,18 @@ export function heldRoles(grants: Grant[]): HeldRole[] {
 }
 
 export type Scope = "all" | number[];
-export type Rights = { admin: boolean; rounds: boolean; see: Scope; move: Scope; interview: Scope; setup: Scope };
+export type Rights = {
+  admin: boolean;
+  rounds: boolean;
+  see: Scope;
+  move: Scope;
+  interview: Scope;
+  setup: Scope;
+  onboard: Scope;
+  onboardSetup: Scope;
+};
 
-export const NO_RIGHTS: Rights = { admin: false, rounds: false, see: [], move: [], interview: [], setup: [] };
+export const NO_RIGHTS: Rights = { admin: false, rounds: false, see: [], move: [], interview: [], setup: [], onboard: [], onboardSetup: [] };
 
 export function resolveRights(grants: Grant[], matrix: RightRow[]): Rights {
   const held = heldRoles(grants);
@@ -98,7 +117,16 @@ export function resolveRights(grants: Grant[], matrix: RightRow[]): Rights {
     return [...new Set(holders.map((h) => h.officeId))];
   };
   const national = (right: Right) => held.some((h) => isNational(h.role) && granted(h.role, right));
-  return { admin: national("admin"), rounds: national("rounds"), see: scope("see"), move: scope("move"), interview: scope("interview"), setup: scope("setup") };
+  return {
+    admin: national("admin"),
+    rounds: national("rounds"),
+    see: scope("see"),
+    move: scope("move"),
+    interview: scope("interview"),
+    setup: scope("setup"),
+    onboard: scope("onboard"),
+    onboardSetup: scope("onboard_setup"),
+  };
 }
 
 export const inScope = (scope: Scope, officeId: number | null) => scope === "all" || (officeId !== null && scope.includes(officeId));

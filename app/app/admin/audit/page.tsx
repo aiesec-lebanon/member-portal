@@ -43,6 +43,7 @@ const ACTIONS: Record<AuditAction, string> = {
   "recruitment.round": "Changed the rounds",
   "recruitment.cvs_done": "Cleared the CVs to delete",
   "recruitment.delete": "Deleted an application at the applicant's request",
+  "onboarding.setup": "Changed onboarding checklists",
   "access.update": "Changed access",
   "view_as.start": "Started viewing as another role",
   "view_as.stop": "Stopped viewing as another role",
