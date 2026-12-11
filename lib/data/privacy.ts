@@ -1,0 +1,66 @@
+import "server-only";
+
+import { type Actor, authorize } from "@/lib/access/policy";
+import { recordAudit } from "@/lib/data/audit";
+import { db } from "@/lib/db";
+import type { PrivacyRequestKind } from "@/lib/generated/prisma/enums";
+
+// Everything held about the signed-in person, for their own download.
+export async function exportMyData(actor: Actor) {
+  const id = actor.personId;
+  const [person, positions, sessions, requests, activity] = await Promise.all([
+    db().person.findUnique({
+      where: { id },
+      select: { id: true, fullName: true, optOutOfStatistics: true, lastActiveAt: true, createdAt: true, updatedAt: true },
+    }),
+    db().position.findMany({
+      where: { personId: id },
+      select: { id: true, title: true, roleName: true, function: true, status: true, startsOn: true, endsOn: true, office: { select: { id: true, name: true } } },
+      orderBy: { startsOn: "desc" },
+    }),
+    db().session.findMany({
+      where: { personId: id },
+      select: { createdAt: true, lastSeenAt: true, expiresAt: true, revokedAt: true },
+      orderBy: { createdAt: "desc" },
+    }),
+    db().privacyRequest.findMany({ where: { personId: id }, select: { kind: true, status: true, createdAt: true, closedAt: true } }),
+    db().auditEvent.findMany({
+      where: { OR: [{ actorPersonId: id }, { targetType: "person", targetId: String(id) }] },
+      select: { action: true, at: true },
+      orderBy: { at: "desc" },
+    }),
+  ]);
+  await recordAudit(db(), { actorPersonId: id, action: "privacy.export" });
+  return { generatedAt: new Date().toISOString(), person, positions, sessions, privacyRequests: requests, activity };
+}
+
+// One open request per kind; asking again returns the open one.
+export async function requestPrivacyAction(actor: Actor, kind: PrivacyRequestKind) {
+  return db().$transaction(async (tx) => {
+    const open = await tx.privacyRequest.findFirst({ where: { personId: actor.personId, kind, status: "OPEN" } });
+    if (open) return open;
+    const created = await tx.privacyRequest.create({ data: { personId: actor.personId, kind } });
+    await recordAudit(tx, { actorPersonId: actor.personId, action: "privacy.request", targetType: "privacy_request", targetId: created.id, meta: { kind } });
+    return created;
+  });
+}
+
+export async function listPrivacyRequests(actor: Actor, status: "OPEN" | "DONE" | "REJECTED" = "OPEN") {
+  authorize(actor, { action: "privacy.manage" });
+  return db().privacyRequest.findMany({
+    where: { status },
+    include: { person: { select: { id: true, fullName: true } } },
+    orderBy: { createdAt: "asc" },
+  });
+}
+
+export async function closePrivacyRequest(actor: Actor, id: string, outcome: "DONE" | "REJECTED") {
+  authorize(actor, { action: "privacy.manage" });
+  return db().$transaction(async (tx) => {
+    const { count } = await tx.privacyRequest.updateMany({ where: { id, status: "OPEN" }, data: { status: outcome, closedAt: new Date() } });
+    if (count === 1) {
+      await recordAudit(tx, { actorPersonId: actor.personId, action: "privacy.close", targetType: "privacy_request", targetId: id, meta: { outcome } });
+    }
+    return count === 1;
+  });
+}
