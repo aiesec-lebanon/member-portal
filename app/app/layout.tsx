@@ -47,8 +47,9 @@ export default async function AppLayout({ children }: LayoutProps<"/app">) {
       <header className="mobile-bar">
         <Brand href="/app" />
         <details className="account">
-          <summary className="avatar avatar-blue" aria-label="Your account">
-            {avatar}
+          <summary className="avatar avatar-blue">
+            <span aria-hidden="true">{avatar}</span>
+            <span className="sr-only">Your account</span>
           </summary>
           <div className="card account-menu">
             <p>

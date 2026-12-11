@@ -112,7 +112,7 @@
     font-feature-settings: 'ss01' on;
     -webkit-font-smoothing: antialiased;
   }
-  a { color: var(--primary-text); text-underline-offset: 3px; }
+  a { color: var(--primary-text); text-decoration: underline; text-decoration-thickness: from-font; text-underline-offset: 3px; }
   :is(a, button, input, select, textarea, [tabindex]):focus-visible { outline: none; box-shadow: var(--focus); }
   h1, h2, h3, h4 { text-wrap: balance; }
   p { text-wrap: pretty; }
