@@ -1,0 +1,120 @@
+import { LogOut } from "lucide-react";
+import type { Metadata } from "next";
+
+import { NavLink } from "@/components/app/NavLink";
+import { Brand } from "@/components/ui/Brand";
+import { buttonClass } from "@/components/ui/Button";
+import { ThemeToggle } from "@/components/ui/ThemeToggle";
+import { requireActor } from "@/lib/auth/server";
+import { getMyProfile } from "@/lib/data/me";
+import { initials, officeLabel, termLabel } from "@/lib/format";
+
+import { signOutAction } from "./actions";
+import { navFor } from "./nav";
+
+export const metadata: Metadata = { title: { default: "Member portal", template: "%s | Member portal" } };
+
+function SignOutButton({ withLabel = false }: { withLabel?: boolean }) {
+  return (
+    <form action={signOutAction}>
+      <button
+        type="submit"
+        className={buttonClass({ variant: "ghost", size: "sm", icon: !withLabel })}
+        aria-label={withLabel ? undefined : "Sign out"}
+      >
+        <LogOut className="ic" aria-hidden />
+        {withLabel && "Sign out"}
+      </button>
+    </form>
+  );
+}
+
+export default async function AppLayout({ children }: LayoutProps<"/app">) {
+  const actor = await requireActor();
+  const me = await getMyProfile(actor);
+  const lead = me.positions.find((p) => p.current) ?? me.positions[0];
+  const role = actor.standing === "alumni" ? "Alumni" : (lead?.title ?? "Member");
+  const scope = lead ? officeLabel(lead.office) : "AIESEC in Lebanon";
+  const term = lead && actor.standing === "current" ? termLabel(lead.startsOn, lead.endsOn) : null;
+  const nav = navFor();
+  const avatar = initials(me.fullName);
+
+  return (
+    <>
+      <a className="skip-link" href="#main">
+        Skip to content
+      </a>
+      <header className="mobile-bar">
+        <Brand href="/app" />
+        <details className="account">
+          <summary className="avatar avatar-blue" aria-label="Your account">
+            {avatar}
+          </summary>
+          <div className="card account-menu">
+            <p>
+              <strong>{me.fullName}</strong>
+              {role}
+            </p>
+            <div className="account-actions">
+              <ThemeToggle />
+              <SignOutButton withLabel />
+            </div>
+          </div>
+        </details>
+      </header>
+      <div className="app">
+        <nav className="side-nav" aria-label="Main">
+          <div className="side-top">
+            <Brand href="/app" />
+            <ThemeToggle />
+          </div>
+          <div className="scope">
+            <span>
+              {scope}
+              {term && <small>{term}</small>}
+            </span>
+          </div>
+          <div className="nav-group">
+            {nav.main.map((item) => (
+              <NavLink key={item.href} href={item.href} icon={item.icon}>
+                {item.label}
+              </NavLink>
+            ))}
+          </div>
+          {nav.admin.length > 0 && (
+            <div className="nav-group">
+              <h2>Admin</h2>
+              {nav.admin.map((item) => (
+                <NavLink key={item.href} href={item.href} icon={item.icon}>
+                  {item.label}
+                </NavLink>
+              ))}
+            </div>
+          )}
+          <div className="me">
+            <span className="avatar avatar-blue" aria-hidden="true">
+              {avatar}
+            </span>
+            <p>
+              <strong>{me.fullName}</strong>
+              {role}
+            </p>
+            <SignOutButton />
+          </div>
+        </nav>
+        <main id="main" className="main" tabIndex={-1}>
+          {children}
+        </main>
+      </div>
+      {nav.main.length > 1 && (
+        <nav className="tabbar" aria-label="Main">
+          {nav.main.map((item) => (
+            <NavLink key={item.href} href={item.href} icon={item.icon}>
+              {item.label}
+            </NavLink>
+          ))}
+        </nav>
+      )}
+    </>
+  );
+}

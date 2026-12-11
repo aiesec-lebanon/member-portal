@@ -1,7 +1,6 @@
 import { Figtree, Unbounded } from "next/font/google";
 
 import "./globals.css";
-import ScrollProgress from "@/components/ScrollProgress";
 import CookieConsent from "@/components/CookieConsent";
 
 const figtree = Figtree({ subsets: ["latin"], variable: "--font-figtree" });
@@ -41,7 +40,6 @@ export default function RootLayout({
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
       </head>
       <body>
-        <ScrollProgress />
         {children}
         <CookieConsent />
       </body>

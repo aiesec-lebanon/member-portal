@@ -50,3 +50,26 @@ test("the nightly job runs only with the cron secret", async ({ request }) => {
   expect(response.status()).toBe(200);
   expect(await response.json()).toMatchObject({ ok: true, full: true, offices: 2 });
 });
+
+test("the sign-in page explains a refused sign-in", async ({ page }) => {
+  await page.goto("/signin?error=not_member");
+  await expect(page.getByRole("heading", { name: "Member portal" })).toBeVisible();
+  await expect(page.getByRole("main").getByRole("alert")).toContainText("no position in AIESEC in Lebanon");
+  await expect(page.getByRole("link", { name: "Sign in with AIESEC" })).toHaveAttribute("href", "/api/auth/start?returnTo=%2Fapp");
+});
+
+test("a member sees their home and can sign out", async ({ page, request }) => {
+  await scenario(request, "member");
+  await page.goto("/signin");
+  await page.getByRole("button", { name: "Reject all" }).click();
+  await page.getByRole("link", { name: "Sign in with AIESEC" }).click();
+
+  await expect(page.getByRole("heading", { level: 1 })).toContainText(", Test");
+  await expect(page.getByRole("region", { name: "Your roles" })).toContainText("Team Member");
+  await expect(page.getByRole("region", { name: "Your roles" })).toContainText("Aug 2026 to Jul 2027");
+
+  await page.getByRole("button", { name: "Sign out" }).click();
+  await expect(page).toHaveURL(/\/signin$/);
+  await page.goto("/app");
+  expect(new URL(page.url()).pathname).toBe("/signin");
+});

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { firstName, greeting, initials, longDate, monthYear, officeLabel, termLabel } from "@/lib/format";
+import { dateRange, firstName, greeting, initials, longDate, monthYear, officeLabel, termLabel } from "@/lib/format";
 
 describe("format", () => {
   it.each([
@@ -41,5 +41,14 @@ describe("format", () => {
   it("formats dates for Lebanon", () => {
     expect(longDate(new Date("2026-12-15T07:00:00Z"))).toBe("Tuesday 15 December");
     expect(monthYear(new Date("2026-08-01"))).toBe("Aug 2026");
+  });
+
+  it.each([
+    ["2026-08-01", "2027-07-31", "Aug 2026 to Jul 2027"],
+    ["2026-08-01", null, "Since Aug 2026"],
+    [null, "2027-07-31", "Until Jul 2027"],
+    [null, null, "Dates not set in EXPA"],
+  ])("describes a role from %s to %s", (start, end, expected) => {
+    expect(dateRange(start ? new Date(start) : null, end ? new Date(end) : null)).toBe(expected);
   });
 });
