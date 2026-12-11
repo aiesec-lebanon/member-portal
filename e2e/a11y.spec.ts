@@ -26,6 +26,8 @@ test.beforeAll(async ({ request }) => {
 for (const view of VIEWS) {
   test.describe(view.name, () => {
     test.use({ colorScheme: view.colorScheme, viewport: view.viewport });
+    // Each test checks several pages, and the dev server compiles each one on first visit.
+    test.setTimeout(120_000);
 
     test("public pages", async ({ page }) => {
       await page.goto("/");
