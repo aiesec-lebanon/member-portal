@@ -41,7 +41,7 @@ export function isActive(position: AccessPosition, now: Date): boolean {
   );
 }
 
-function matches(rule: AccessRule, position: AccessPosition): boolean {
+export function ruleMatches(rule: AccessRule, position: AccessPosition): boolean {
   const role = norm(rule.roleName);
   const title = norm(rule.titleContains);
   // A rule that names neither a role nor a title would match everyone.
@@ -65,7 +65,7 @@ export function resolveAccess(positions: AccessPosition[], rules: AccessRule[], 
   const add = (grant: Grant) => grants.set(`${grant.tier}|${grant.officeId}|${norm(grant.function)}`, grant);
   for (const position of active) {
     add({ tier: "MEMBER", officeId: position.officeId, function: position.function });
-    for (const rule of rules.filter((r) => matches(r, position))) {
+    for (const rule of rules.filter((r) => ruleMatches(r, position))) {
       add({ tier: rule.tier, officeId: position.officeId, function: rule.scopeFunction ?? position.function });
     }
   }

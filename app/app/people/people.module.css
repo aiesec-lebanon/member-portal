@@ -14,3 +14,26 @@
   .search { max-width: none; flex-basis: 100%; }
   .filter { flex: 1; min-width: 0; }
 }
+.bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 20px; }
+.pick { display: flex; gap: 8px; }
+.pills { flex-wrap: wrap; margin-bottom: 20px; }
+.stepper { display: inline-flex; align-items: center; gap: 4px; padding: 4px; border-radius: var(--radius-full); background: var(--fill); margin-left: auto; }
+.stepper strong { padding: 0 12px; font: 600 15px/1 var(--font-sans); font-variant-numeric: tabular-nums; }
+.stepper a, .stepper span { width: 36px; height: 36px; display: grid; place-items: center; border-radius: 50%; color: var(--text-muted); }
+.stepper span { opacity: 0.35; }
+.stepper a:hover { background: var(--surface); color: var(--text); }
+.stepper :global(.ic) { width: 18px; height: 18px; }
+.committee { margin-bottom: 14px; }
+.president { display: flex; align-items: center; gap: 16px; padding: 18px 24px; margin-bottom: 16px; }
+.teams { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 16px; align-items: start; }
+.members { list-style: none; margin: 0; padding: 10px 12px 14px; display: grid; gap: 2px; }
+.members li { display: flex; align-items: center; gap: 12px; padding: 8px 12px; border-radius: var(--radius-md); }
+.members li :global(.avatar) { --s: 34px; }
+.who { min-width: 0; flex: 1; }
+.who strong, .who a { display: block; font-weight: 600; font-size: 15px; color: var(--text); text-decoration: none; }
+.president .who strong, .president .who a { font-size: 17px; }
+.who a:hover { text-decoration: underline; }
+.who p { font-size: 13px; color: var(--text-muted); }
+.president .who p { font-size: 14px; }
+.lead { background: var(--surface-2); }
+.you { margin-left: auto; }
