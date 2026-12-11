@@ -17,7 +17,24 @@ await pg.exec(`INSERT INTO offices (id, name, kind, parent_id, updated_at) VALUE
 await new PGLiteSocketServer({ db: pg, port: PORTS.db, maxConnections: 20 }).start();
 
 const office = (id: number) => ({ id, name: `Office ${id}`, tag: "LC", parent: { id: 182 } });
-const people: Record<string, { id: number; officeId: number }> = { member: { id: 42, officeId: 1001 }, outsider: { id: 77, officeId: 9999 } };
+type StubPerson = { id: number; name: string; officeId: number; title: string; role: string; fn: string };
+const people: Record<string, StubPerson> = {
+  member: { id: 42, name: "Test Member", officeId: 1001, title: "Team Member", role: "TM", fn: "Marketing" },
+  leader: { id: 43, name: "Lea Leader", officeId: 1001, title: "LCVP Marketing", role: "LCVP", fn: "Marketing" },
+  outsider: { id: 77, name: "Out Sider", officeId: 9999, title: "Team Member", role: "TM", fn: "Marketing" },
+};
+const finance: StubPerson = { id: 44, name: "Sara Finance", officeId: 1001, title: "Team Member", role: "TM", fn: "Finance" };
+
+const gisPosition = (p: StubPerson) => ({
+  id: p.id * 10,
+  title: p.title,
+  status: "active",
+  start_date: "2026-08-01",
+  end_date: "2027-07-31",
+  office: office(p.officeId),
+  role: { name: p.role },
+  function: { name: p.fn },
+});
 let scenario = "member";
 
 function json(res: ServerResponse, body: unknown) {
@@ -33,22 +50,16 @@ async function body(req: IncomingMessage): Promise<string> {
 function graphql(operation: string, token: string, variables: Record<string, unknown>) {
   if (operation === "CurrentPerson") {
     const person = people[token.replace("token-", "")];
-    return {
-      currentPerson: {
-        id: person.id,
-        full_name: "Test Member",
-        meta: null,
-        current_positions: [
-          { id: person.id * 10, title: "Team Member", status: "active", start_date: "2026-08-01", end_date: "2027-07-31", office: office(person.officeId), role: { name: "TM" }, function: { name: "Marketing" } },
-        ],
-      },
-    };
+    return { currentPerson: { id: person.id, full_name: person.name, meta: null, current_positions: [gisPosition(person)] } };
   }
   if (operation === "OfficeChildren") {
     const parents = variables.parentIds as number[];
     return { committees: { data: parents.includes(182) ? [office(1001)] : [], paging: { total_pages: 1 } } };
   }
-  return { memberPositions: { data: [], paging: { total_pages: 1 } } };
+  const filters = variables.filters as { office_id?: number } | undefined;
+  const members = filters?.office_id === 1001 ? [people.member, people.leader, finance] : [];
+  const data = members.map((p) => ({ ...gisPosition(p), person: { id: p.id, full_name: p.name, meta: null } }));
+  return { memberPositions: { data, paging: { total_pages: 1 } } };
 }
 
 createServer(async (req, res) => {

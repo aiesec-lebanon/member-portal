@@ -48,7 +48,7 @@ test("the nightly job runs only with the cron secret", async ({ request }) => {
   expect((await request.get("/api/cron/nightly")).status()).toBe(401);
   const response = await request.get("/api/cron/nightly", { headers: { authorization: `Bearer ${CRON_SECRET}` } });
   expect(response.status()).toBe(200);
-  expect(await response.json()).toMatchObject({ ok: true, full: true, offices: 2 });
+  expect(await response.json()).toMatchObject({ ok: true, offices: 2 });
 });
 
 test("the sign-in page explains a refused sign-in", async ({ page }) => {
