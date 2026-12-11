@@ -52,6 +52,27 @@ enum ContentSection {
   UNIVERSITY
 }
 
+enum StepKind {
+  APPLIED
+  TASK
+  STEP
+  DECISION
+}
+
+enum Outcome {
+  JOINED
+  NOT_SELECTED
+  WITHDREW
+}
+
+enum EmailKind {
+  TASK
+  INVITE
+  JOINED
+  NOT_SELECTED
+  KEPT
+}
+
 enum OfferCategory {
   FOOD
   LEARNING
@@ -76,22 +97,27 @@ model Person {
   privacyRequests PrivacyRequest[]
   offersUpdated   Offer[]
   details         PersonDetails?
+  interviews      Interview[]
 
   @@map("people")
 }
 
 model Office {
-  id           Int           @id
+  id           Int                    @id
   name         String
   tag          String?
   kind         OfficeKind
-  parentId     Int?          @map("parent_id")
-  parent       Office?       @relation("OfficeTree", fields: [parentId], references: [id])
-  children     Office[]      @relation("OfficeTree")
+  parentId     Int?                   @map("parent_id")
+  parent       Office?                @relation("OfficeTree", fields: [parentId], references: [id])
+  children     Office[]               @relation("OfficeTree")
   positions    Position[]
   testimonials Testimonial[]
   offers       Offer[]
-  updatedAt    DateTime      @updatedAt @map("updated_at")
+  steps        RecruitmentStep[]
+  criteria     RecruitmentCriterion[]
+  emails       EmailTemplate[]
+  applications Application[]
+  updatedAt    DateTime               @updatedAt @map("updated_at")
 
   @@index([parentId])
   @@map("offices")
@@ -285,4 +311,164 @@ model PersonDetails {
   updatedAt         DateTime     @updatedAt @map("updated_at")
 
   @@map("person_details")
+}
+
+/// National application rounds. An application joins the latest round that has opened.
+model RecruitmentRound {
+  id           String        @id @default(uuid()) @db.Uuid
+  name         String
+  opensOn      DateTime      @map("opens_on") @db.Date
+  closesOn     DateTime      @map("closes_on") @db.Date
+  createdAt    DateTime      @default(now()) @map("created_at")
+  updatedAt    DateTime      @updatedAt @map("updated_at")
+  applications Application[] @relation("ApplicationRound")
+  kept         Application[] @relation("KeptFrom")
+
+  @@index([opensOn])
+  @@map("recruitment_rounds")
+}
+
+/// An LC's steps in order. Applied and Decision are always there; Task can be switched off.
+model RecruitmentStep {
+  id           String            @id @default(uuid()) @db.Uuid
+  officeId     Int               @map("office_id")
+  office       Office            @relation(fields: [officeId], references: [id], onDelete: Cascade)
+  kind         StepKind
+  name         String
+  sortOrder    Int               @map("sort_order")
+  enabled      Boolean           @default(true)
+  task         String?
+  dueDays      Int?              @map("due_days") @db.SmallInt
+  applications Application[]
+  moves        ApplicationMove[]
+
+  @@index([officeId, sortOrder])
+  @@map("recruitment_steps")
+}
+
+/// What interviewers score, per LC. A removed criterion keeps the scores already given.
+model RecruitmentCriterion {
+  id        String           @id @default(uuid()) @db.Uuid
+  officeId  Int              @map("office_id")
+  office    Office           @relation(fields: [officeId], references: [id], onDelete: Cascade)
+  name      String
+  sortOrder Int              @map("sort_order")
+  removedAt DateTime?        @map("removed_at")
+  scores    InterviewScore[]
+
+  @@index([officeId, sortOrder])
+  @@map("recruitment_criteria")
+}
+
+/// An LC's edited email texts; the defaults live in code.
+model EmailTemplate {
+  officeId  Int       @map("office_id")
+  office    Office    @relation(fields: [officeId], references: [id], onDelete: Cascade)
+  kind      EmailKind
+  subject   String
+  body      String
+  updatedAt DateTime  @updatedAt @map("updated_at")
+
+  @@id([officeId, kind])
+  @@map("email_templates")
+}
+
+/// One AIESEC Forms response. Deleted 3 months after its round closes, or 12 for someone kept for the next round.
+model Application {
+  id           String            @id @default(uuid()) @db.Uuid
+  responseId   String            @unique @map("response_id")
+  roundId      String?           @map("round_id") @db.Uuid
+  round        RecruitmentRound? @relation("ApplicationRound", fields: [roundId], references: [id], onDelete: Restrict)
+  officeId     Int?              @map("office_id")
+  office       Office?           @relation(fields: [officeId], references: [id], onDelete: SetNull)
+  stepId       String?           @map("step_id") @db.Uuid
+  step         RecruitmentStep?  @relation(fields: [stepId], references: [id], onDelete: Restrict)
+  outcome      Outcome?
+  fullName     String            @map("full_name")
+  email        String?
+  phone        String?
+  birthday     DateTime?         @db.Date
+  university   String?
+  fieldOfStudy String?           @map("field_of_study")
+  area         String?
+  motivation   String?
+  cvUrl        String?           @map("cv_url")
+  /// Asked to be kept for the next round if not selected.
+  keep         Boolean           @default(false)
+  /// Answers to any other questions, as [{ label, value }].
+  otherAnswers Json              @default("[]") @map("other_answers")
+  taskLink     String?           @map("task_link")
+  interviewAt  DateTime?         @map("interview_at")
+  keptFromId   String?           @map("kept_from_id") @db.Uuid
+  keptFrom     RecruitmentRound? @relation("KeptFrom", fields: [keptFromId], references: [id], onDelete: SetNull)
+  submittedAt  DateTime          @map("submitted_at")
+  createdAt    DateTime          @default(now()) @map("created_at")
+  updatedAt    DateTime          @updatedAt @map("updated_at")
+  interviews   Interview[]
+  moves        ApplicationMove[]
+
+  @@index([roundId, officeId])
+  @@index([roundId, email])
+  @@index([officeId, outcome])
+  @@map("applications")
+}
+
+/// When an applicant reached each step or outcome, for the step tracker.
+model ApplicationMove {
+  id            String           @id @default(uuid()) @db.Uuid
+  applicationId String           @map("application_id") @db.Uuid
+  application   Application      @relation(fields: [applicationId], references: [id], onDelete: Cascade)
+  stepId        String?          @map("step_id") @db.Uuid
+  step          RecruitmentStep? @relation(fields: [stepId], references: [id], onDelete: Cascade)
+  outcome       Outcome?
+  at            DateTime         @default(now())
+
+  @@index([applicationId, at])
+  @@map("application_moves")
+}
+
+/// One interviewer's scorecard for one applicant.
+model Interview {
+  id            String           @id @default(uuid()) @db.Uuid
+  applicationId String           @map("application_id") @db.Uuid
+  application   Application      @relation(fields: [applicationId], references: [id], onDelete: Cascade)
+  personId      Int              @map("person_id")
+  person        Person           @relation(fields: [personId], references: [id], onDelete: Cascade)
+  note          String?
+  savedAt       DateTime?        @map("saved_at")
+  scores        InterviewScore[]
+
+  @@unique([applicationId, personId])
+  @@index([personId])
+  @@map("interviews")
+}
+
+model InterviewScore {
+  interviewId String               @map("interview_id") @db.Uuid
+  interview   Interview            @relation(fields: [interviewId], references: [id], onDelete: Cascade)
+  criterionId String               @map("criterion_id") @db.Uuid
+  criterion   RecruitmentCriterion @relation(fields: [criterionId], references: [id], onDelete: Cascade)
+  score       Int                  @db.SmallInt
+
+  @@id([interviewId, criterionId])
+  @@map("interview_scores")
+}
+
+/// CV links of deleted applications, listed until someone deletes the files in Drive.
+model CvDeletion {
+  id        String   @id @default(uuid()) @db.Uuid
+  url       String
+  roundName String   @map("round_name")
+  deletedAt DateTime @default(now()) @map("deleted_at")
+
+  @@map("cv_deletions")
+}
+
+/// Which roles hold which rights, set on the Access page. A row means the role has the right.
+model AccessRight {
+  role  String
+  right String
+
+  @@id([role, right])
+  @@map("access_rights")
 }

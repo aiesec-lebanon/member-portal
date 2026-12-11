@@ -66,6 +66,44 @@ describe("database schema", () => {
     expect(person.positions[0].office.parent?.id).toBe(182);
   });
 
+  it("starts recruitment with the approved rights for each role", async () => {
+    const rights = await t.prisma.accessRight.findMany({ orderBy: [{ role: "asc" }, { right: "asc" }] });
+    const byRole = Object.groupBy(rights, (r) => r.role);
+    expect(Object.fromEntries(Object.entries(byRole).map(([role, rows]) => [role, rows!.map((r) => r.right).join(" ")]))).toEqual({
+      lcp: "interview move see setup",
+      lcvp_mxp: "interview move see setup",
+      lcvp_other: "interview",
+      mcm_im: "admin",
+      mcp: "admin interview move rounds see setup",
+      mcvp_mxp: "admin interview move rounds see setup",
+      mcvp_other: "interview",
+      member_mxp: "interview see",
+      tl_mxp: "interview move see",
+      tl_other: "interview",
+    });
+  });
+
+  it("refuses national rights for LC roles, unknown rights and scores off the 1 to 4 scale", async () => {
+    await expect(t.prisma.accessRight.create({ data: { role: "lcp", right: "admin" } })).rejects.toThrow();
+    await expect(t.prisma.accessRight.create({ data: { role: "lcp", right: "delete" } })).rejects.toThrow();
+    const round = t.prisma.recruitmentRound.create({ data: { name: "Late", opensOn: new Date("2027-03-01"), closesOn: new Date("2027-02-01") } });
+    await expect(round).rejects.toThrow();
+    await t.pg.exec(`INSERT INTO offices (id, name, kind, updated_at) VALUES (9001, 'AIESEC in Test', 'LC', now())`);
+    const step = t.prisma.recruitmentStep.create({ data: { officeId: 9001, kind: "STEP", name: "Call", sortOrder: 1, task: "Not a task step" } });
+    await expect(step).rejects.toThrow();
+    const criterion = await t.prisma.recruitmentCriterion.create({ data: { officeId: 9001, name: "Ownership", sortOrder: 0 } });
+    await t.prisma.person.create({ data: { id: 501, fullName: "Interviewer" } });
+    const application = await t.prisma.application.create({
+      data: { responseId: "r-schema", fullName: "Applicant", submittedAt: new Date(), officeId: 9001 },
+    });
+    const interview = await t.prisma.interview.create({ data: { applicationId: application.id, personId: 501 } });
+    await expect(t.prisma.interviewScore.create({ data: { interviewId: interview.id, criterionId: criterion.id, score: 5 } })).rejects.toThrow();
+    await t.prisma.application.delete({ where: { id: application.id } });
+    expect(await t.prisma.interview.count()).toBe(0);
+    await t.prisma.person.delete({ where: { id: 501 } });
+    await t.pg.exec(`DELETE FROM offices WHERE id = 9001`);
+  });
+
   it("removes sessions and positions with the person", async () => {
     await t.prisma.session.create({ data: { idHash: "h1", personId: 4410286, expiresAt: new Date(Date.now() + 3600_000) } });
     await t.prisma.person.delete({ where: { id: 4410286 } });
