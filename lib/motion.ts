@@ -1,4 +1,6 @@
-export const fadeUp = {
+import type { Variants } from "framer-motion";
+
+export const fadeUp: Variants = {
   hidden: {
     opacity: 0,
     y: 50,

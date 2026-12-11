@@ -100,7 +100,7 @@ export default function Hero() {
             text-white/90
             "
           >
-            Join the world's largest youth-led
+            Join the world&apos;s largest youth-led
             organization and build leadership
             through real experiences.
           </motion.p>

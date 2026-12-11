@@ -40,7 +40,7 @@ export default function Statistics() {
           {stats.map((stat) => (
             <motion.div
               key={stat.label}
-              variants={fadeUp as any}
+              variants={fadeUp}
               initial="hidden"
               whileInView="visible"
               viewport={{ once: true }}

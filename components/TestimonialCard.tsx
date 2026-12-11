@@ -52,7 +52,7 @@ export default function TestimonialCard({
 
       <div className="mt-6 text-lg leading-relaxed">
         <span className="text-primary text-4xl block font-serif">
-          "
+          &quot;
         </span>
 
         <p className="mt-2">

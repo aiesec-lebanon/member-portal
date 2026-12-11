@@ -37,7 +37,7 @@ export default function LeadershipJourney() {
               text-muted
               "
             >
-              Leadership isn't taught in a classroom.
+              Leadership isn&apos;t taught in a classroom.
               It is developed through experiences,
               challenges and responsibility.
             </p>

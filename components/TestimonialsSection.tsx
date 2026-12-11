@@ -1,5 +1,4 @@
 import TestimonialsCarousel from "./TestimonialsCarousel";
-import { testimonials } from "@/data/testimonials";
 
 export default function TestimonialsSection() {
   return (

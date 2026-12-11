@@ -1,7 +1,6 @@
 import * as React from "react";
 
-interface Props
-  extends React.InputHTMLAttributes<HTMLInputElement> {}
+type Props = React.InputHTMLAttributes<HTMLInputElement>;
 
 export function Checkbox(props: Props) {
   return (
