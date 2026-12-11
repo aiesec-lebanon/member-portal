@@ -1,7 +1,8 @@
 import { type APIRequestContext, expect, test } from "@playwright/test";
 
+import { CRON_SECRET } from "./helpers";
+
 const STUB = "http://127.0.0.1:4010";
-const CRON_SECRET = "e2e-cron-secret-at-least-32-characters-long";
 
 async function scenario(request: APIRequestContext, name: "member" | "outsider" | "cancel") {
   await request.get(`${STUB}/__scenario?name=${name}`);

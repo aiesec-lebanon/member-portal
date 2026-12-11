@@ -1,17 +1,9 @@
-import { type APIRequestContext, expect, type Page, test } from "@playwright/test";
+import { expect, test } from "@playwright/test";
 
-const STUB = "http://127.0.0.1:4010";
-const CRON_SECRET = "e2e-cron-secret-at-least-32-characters-long";
-
-async function signInAs(page: Page, request: APIRequestContext, who: "member" | "leader") {
-  await request.get(`${STUB}/__scenario?name=${who}`);
-  await page.goto("/api/auth/start");
-  await page.getByRole("button", { name: "Reject all" }).click();
-}
+import { signInAs, syncFromGis } from "./helpers";
 
 test.beforeAll(async ({ request }) => {
-  const sync = await request.get("/api/cron/nightly", { headers: { authorization: `Bearer ${CRON_SECRET}` } });
-  expect(sync.status()).toBe(200);
+  await syncFromGis(request);
 });
 
 test("a team member has no directory", async ({ page, request }) => {

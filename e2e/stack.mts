@@ -16,11 +16,12 @@ await pg.exec(`INSERT INTO offices (id, name, kind, parent_id, updated_at) VALUE
   (182, 'AIESEC in Lebanon', 'MC', NULL, now()), (1001, 'AIESEC in LAU', 'LC', 182, now())`);
 await new PGLiteSocketServer({ db: pg, port: PORTS.db, maxConnections: 20 }).start();
 
-const office = (id: number) => ({ id, name: `Office ${id}`, tag: "LC", parent: { id: 182 } });
+const office = (id: number) => (id === 182 ? { id, name: "AIESEC in Lebanon", tag: "MC", parent: null } : { id, name: `Office ${id}`, tag: "LC", parent: { id: 182 } });
 type StubPerson = { id: number; name: string; officeId: number; title: string; role: string; fn: string };
 const people: Record<string, StubPerson> = {
   member: { id: 42, name: "Test Member", officeId: 1001, title: "Team Member", role: "TM", fn: "Marketing" },
   leader: { id: 43, name: "Lea Leader", officeId: 1001, title: "LCVP Marketing", role: "LCVP", fn: "Marketing" },
+  admin: { id: 45, name: "Ada Admin", officeId: 182, title: "MCM IM", role: "MCM", fn: "Information Management" },
   outsider: { id: 77, name: "Out Sider", officeId: 9999, title: "Team Member", role: "TM", fn: "Marketing" },
 };
 const finance: StubPerson = { id: 44, name: "Sara Finance", officeId: 1001, title: "Team Member", role: "TM", fn: "Finance" };
