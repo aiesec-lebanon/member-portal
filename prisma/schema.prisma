@@ -75,6 +75,7 @@ model Person {
   sessions        Session[]
   privacyRequests PrivacyRequest[]
   offersUpdated   Offer[]
+  details         PersonDetails?
 
   @@map("people")
 }
@@ -198,16 +199,17 @@ model SyncRun {
 
 /// Edited by the platform admin; public pages read only visible rows.
 model ContentItem {
-  id        String         @id @default(uuid()) @db.Uuid
+  id        String          @id @default(uuid()) @db.Uuid
   section   ContentSection
   title     String
-  body      String         @default("")
-  note      String         @default("")
+  body      String          @default("")
+  note      String          @default("")
   /// A key into the photo library in lib/content/photos.ts.
   image     String?
-  sortOrder Int            @default(0) @map("sort_order")
-  visible   Boolean        @default(true)
-  updatedAt DateTime       @updatedAt @map("updated_at")
+  sortOrder Int             @default(0) @map("sort_order")
+  visible   Boolean         @default(true)
+  updatedAt DateTime        @updatedAt @map("updated_at")
+  students  PersonDetails[]
 
   @@index([section, sortOrder])
   @@map("content_items")
@@ -260,4 +262,27 @@ model Offer {
 
   @@index([expiresOn])
   @@map("offers")
+}
+
+/// A member's own details, copied from EXPA at sign-in or typed in the portal. Sign-in leaves the fields in memberFields alone.
+model PersonDetails {
+  personId          Int          @id @map("person_id")
+  person            Person       @relation(fields: [personId], references: [id], onDelete: Cascade)
+  phone             String?
+  email             String?
+  birthday          DateTime?    @db.Date
+  universityId      String?      @map("university_id") @db.Uuid
+  university        ContentItem? @relation(fields: [universityId], references: [id], onDelete: SetNull)
+  universityOther   String?      @map("university_other")
+  fieldOfStudy      String?      @map("field_of_study")
+  graduationYear    Int?         @map("graduation_year") @db.SmallInt
+  emergencyName     String?      @map("emergency_name")
+  emergencyRelation String?      @map("emergency_relation")
+  emergencyPhone    String?      @map("emergency_phone")
+  memberFields      String[]     @default([]) @map("member_fields")
+  /// When the member saved the form or put off the Home card.
+  checkedAt         DateTime?    @map("checked_at")
+  updatedAt         DateTime     @updatedAt @map("updated_at")
+
+  @@map("person_details")
 }
