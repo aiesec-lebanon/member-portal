@@ -1,3 +1,4 @@
+import { MC_OFFICE_ID } from "@/lib/access/offices";
 import type { Access, Grant } from "@/lib/access/roles";
 
 export type Actor = { personId: number; standing: Exclude<Access["standing"], "none">; grants: Grant[] };
@@ -7,7 +8,7 @@ export type PersonScope = { personId: number; positions: { officeId: number; fun
 
 export type Check =
   | { action: "person.read"; person: PersonScope }
-  | { action: "content.edit" | "rules.edit" | "audit.read" | "privacy.manage" };
+  | { action: "content.edit" | "rules.edit" | "audit.read" | "privacy.manage" | "benefits.manage" };
 
 export class Forbidden extends Error {
   constructor() {
@@ -28,6 +29,9 @@ export function directoryScope(actor: Actor): "all" | number[] {
   if (has(actor, "MCVP")) return "all";
   return [...new Set(actor.grants.filter((g) => g.tier === "LCP" || g.tier === "LCVP").map((g) => g.officeId))];
 }
+
+// Partner offers are for people who hold a position now.
+export const hasBenefits = (actor: Actor) => actor.standing === "current";
 
 export function hasDirectory(actor: Actor): boolean {
   const scope = directoryScope(actor);
@@ -57,6 +61,8 @@ export function can(actor: Actor, check: Check): boolean {
     case "audit.read":
     case "privacy.manage":
       return has(actor, "PLATFORM_ADMIN", "DPO");
+    case "benefits.manage":
+      return actor.standing === "current" && actor.grants.some((g) => g.officeId === MC_OFFICE_ID);
   }
 }
 

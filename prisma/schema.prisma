@@ -52,6 +52,15 @@ enum ContentSection {
   UNIVERSITY
 }
 
+enum OfferCategory {
+  FOOD
+  LEARNING
+  TRAVEL
+  HEALTH
+  SHOPPING
+  SERVICES
+}
+
 /// Ids are the GIS (EXPA) ids, so nothing is duplicated beyond what the tool needs.
 model Person {
   id                 Int       @id
@@ -65,6 +74,7 @@ model Person {
   positions       Position[]
   sessions        Session[]
   privacyRequests PrivacyRequest[]
+  offersUpdated   Offer[]
 
   @@map("people")
 }
@@ -79,6 +89,7 @@ model Office {
   children     Office[]      @relation("OfficeTree")
   positions    Position[]
   testimonials Testimonial[]
+  offers       Offer[]
   updatedAt    DateTime      @updatedAt @map("updated_at")
 
   @@index([parentId])
@@ -227,4 +238,26 @@ model SiteText {
   updatedAt DateTime @updatedAt @map("updated_at")
 
   @@map("site_texts")
+}
+
+/// Partner discounts the MC enters for members. No office means every committee.
+model Offer {
+  id          String        @id @default(uuid()) @db.Uuid
+  partner     String
+  title       String
+  details     String        @default("")
+  code        String?
+  howToRedeem String        @map("how_to_redeem")
+  link        String?
+  category    OfferCategory
+  officeId    Int?          @map("office_id")
+  office      Office?       @relation(fields: [officeId], references: [id], onDelete: SetNull)
+  expiresOn   DateTime?     @map("expires_on") @db.Date
+  createdAt   DateTime      @default(now()) @map("created_at")
+  updatedAt   DateTime      @updatedAt @map("updated_at")
+  updatedById Int?          @map("updated_by_id")
+  updatedBy   Person?       @relation(fields: [updatedById], references: [id], onDelete: SetNull)
+
+  @@index([expiresOn])
+  @@map("offers")
 }

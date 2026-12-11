@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { type Actor, authorize, can, directoryScope, Forbidden, hasDirectory, type PersonScope } from "@/lib/access/policy";
+import { type Actor, authorize, can, directoryScope, Forbidden, hasBenefits, hasDirectory, type PersonScope } from "@/lib/access/policy";
 import type { Grant } from "@/lib/access/roles";
 
 const MC = 182;
@@ -78,6 +78,20 @@ describe("admin actions", () => {
   it("throws Forbidden when denied", () => {
     expect(() => authorize(mcp, { action: "content.edit" })).toThrow(Forbidden);
     expect(() => authorize(admin, { action: "content.edit" })).not.toThrow();
+  });
+});
+
+describe("benefits", () => {
+  it("lets anyone with a current MC position manage offers, and no one else", () => {
+    expect(can(actor(member(MC, "Information Management")), { action: "benefits.manage" })).toBe(true);
+    expect(can(actor(grant("MCVP", MC, "Finance")), { action: "benefits.manage" })).toBe(true);
+    expect(can(actor(grant("LCP", LAU)), { action: "benefits.manage" })).toBe(false);
+    expect(can(actor(), { action: "benefits.manage" })).toBe(false);
+  });
+
+  it("shows offers to current members only", () => {
+    expect(hasBenefits(actor(member()))).toBe(true);
+    expect(hasBenefits(actor())).toBe(false);
   });
 });
 
