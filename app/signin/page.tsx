@@ -8,8 +8,8 @@ import { Brand } from "@/components/ui/Brand";
 import { buttonClass } from "@/components/ui/Button";
 import { ThemeToggle } from "@/components/ui/ThemeToggle";
 import { getActor } from "@/lib/auth/server";
+import { getPublicContent } from "@/lib/data/content";
 import { safeReturnTo } from "@/lib/security/return-to";
-import { CONTACT_EMAIL } from "@/lib/site";
 
 import styles from "./signin.module.css";
 
@@ -35,6 +35,7 @@ export default async function SignInPage(props: PageProps<"/signin">) {
   const error = ERRORS[first(params.error) ?? ""];
   const idle = first(params.reason) === "idle";
   const start = `/api/auth/start?${new URLSearchParams({ returnTo })}`;
+  const { text } = await getPublicContent();
 
   return (
     <div className={styles.page}>
@@ -72,7 +73,7 @@ export default async function SignInPage(props: PageProps<"/signin">) {
             <ArrowRight className="ic" aria-hidden />
           </a>
           <p className={styles.help}>
-            Trouble signing in? <a href={`mailto:${CONTACT_EMAIL}`}>Email the platforms team</a>
+            Trouble signing in? <a href={`mailto:${text["site.contactEmail"]}`}>Email the platforms team</a>
           </p>
           <section className={styles.reads}>
             <h2>

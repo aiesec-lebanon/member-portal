@@ -10,4 +10,3 @@ export const COOKIES = [
   { name: "__Host-session", purpose: "Keeps a member signed in", lifetime: "Up to 12 hours", category: "Strictly necessary" },
 ];
 
-export const PRIVACY_CONTACT_EMAIL = "platforms@aieseclb.org";
