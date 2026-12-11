@@ -118,9 +118,9 @@ export default async function PrivacyPage() {
               <li>Applications: the AIESEC in Lebanon talent management team and the local committee (LC) you are assigned to.</li>
               <li>
                 Member records: you, and leaders according to their role. LC leaders see the names and roles of everyone in their LC. Your
-                full record is open to your LC president, the LC vice president for your function and the LC vice president for talent
-                management. At national level, the board member for talent and the national president see full records; other board
-                members see names and roles only.
+                full record is open to your LC president, the LC vice president for your function and the LC vice presidents for talent
+                management and member experience. At national level, the national president and the board members for talent management
+                and member experience see full records; other board members see names and roles only.
               </li>
               <li>The member who runs the portal, to keep it working and answer privacy requests.</li>
               <li>
