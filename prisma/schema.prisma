@@ -1,0 +1,175 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../lib/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum OfficeKind {
+  MC
+  LC
+}
+
+enum Tier {
+  MEMBER
+  TEAM_LEADER
+  LCVP
+  LCP
+  MCVP
+  PLATFORM_ADMIN
+  DPO
+}
+
+enum PrivacyRequestKind {
+  ERASURE
+  RECTIFICATION
+  OBJECTION
+  RESTRICTION
+  OTHER
+}
+
+enum RequestStatus {
+  OPEN
+  DONE
+  REJECTED
+}
+
+enum SyncStatus {
+  RUNNING
+  SUCCEEDED
+  FAILED
+}
+
+/// Ids are the GIS (EXPA) ids, so nothing is duplicated beyond what the tool needs.
+model Person {
+  id                 Int       @id
+  fullName           String    @map("full_name")
+  optOutOfStatistics Boolean   @default(false) @map("opt_out_of_statistics")
+  lastActiveAt       DateTime? @map("last_active_at")
+  purgedAt           DateTime? @map("purged_at")
+  createdAt          DateTime  @default(now()) @map("created_at")
+  updatedAt          DateTime  @updatedAt @map("updated_at")
+
+  positions       Position[]
+  sessions        Session[]
+  privacyRequests PrivacyRequest[]
+
+  @@map("people")
+}
+
+model Office {
+  id        Int        @id
+  name      String
+  tag       String?
+  kind      OfficeKind
+  parentId  Int?       @map("parent_id")
+  parent    Office?    @relation("OfficeTree", fields: [parentId], references: [id])
+  children  Office[]   @relation("OfficeTree")
+  positions Position[]
+  updatedAt DateTime   @updatedAt @map("updated_at")
+
+  @@index([parentId])
+  @@map("offices")
+}
+
+model Position {
+  id        Int       @id
+  personId  Int       @map("person_id")
+  person    Person    @relation(fields: [personId], references: [id], onDelete: Cascade)
+  officeId  Int       @map("office_id")
+  office    Office    @relation(fields: [officeId], references: [id])
+  title     String
+  roleName  String?   @map("role_name")
+  function  String?
+  startsOn  DateTime  @map("starts_on") @db.Date
+  endsOn    DateTime? @map("ends_on") @db.Date
+  status    String?
+  updatedAt DateTime  @updatedAt @map("updated_at")
+
+  @@index([personId])
+  @@index([officeId, endsOn])
+  @@map("positions")
+}
+
+/// Maps a GIS position to an access tier. Editable by platform admins.
+model RoleRule {
+  id            String      @id @default(uuid()) @db.Uuid
+  roleName      String?     @map("role_name")
+  titleContains String?     @map("title_contains")
+  officeKind    OfficeKind? @map("office_kind")
+  tier          Tier
+  scopeFunction String?     @map("scope_function")
+  active        Boolean     @default(true)
+  createdAt     DateTime    @default(now()) @map("created_at")
+  updatedAt     DateTime    @updatedAt @map("updated_at")
+
+  @@map("role_rules")
+}
+
+/// Only a SHA-256 hash of the cookie value is stored.
+model Session {
+  idHash        String    @id @map("id_hash")
+  personId      Int       @map("person_id")
+  person        Person    @relation(fields: [personId], references: [id], onDelete: Cascade)
+  createdAt     DateTime  @default(now()) @map("created_at")
+  expiresAt     DateTime  @map("expires_at")
+  lastSeenAt    DateTime  @default(now()) @map("last_seen_at")
+  revokedAt     DateTime? @map("revoked_at")
+  elevatedUntil DateTime? @map("elevated_until")
+
+  @@index([personId])
+  @@index([expiresAt])
+  @@map("sessions")
+}
+
+/// Append-only. Holds ids and action codes, never names or free text.
+model AuditEvent {
+  id            String   @id @default(uuid()) @db.Uuid
+  actorPersonId Int?     @map("actor_person_id")
+  action        String
+  targetType    String?  @map("target_type")
+  targetId      String?  @map("target_id")
+  at            DateTime @default(now())
+  meta          Json?
+
+  @@index([at])
+  @@index([actorPersonId, at])
+  @@map("audit_events")
+}
+
+model RateLimit {
+  keyHash     String   @map("key_hash")
+  windowStart DateTime @map("window_start")
+  count       Int      @default(0)
+
+  @@id([keyHash, windowStart])
+  @@index([windowStart])
+  @@map("rate_limits")
+}
+
+model PrivacyRequest {
+  id        String             @id @default(uuid()) @db.Uuid
+  personId  Int                @map("person_id")
+  person    Person             @relation(fields: [personId], references: [id], onDelete: Cascade)
+  kind      PrivacyRequestKind
+  status    RequestStatus      @default(OPEN)
+  createdAt DateTime           @default(now()) @map("created_at")
+  closedAt  DateTime?          @map("closed_at")
+
+  @@index([status, createdAt])
+  @@map("privacy_requests")
+}
+
+model SyncRun {
+  id         String     @id @default(uuid()) @db.Uuid
+  startedAt  DateTime   @default(now()) @map("started_at")
+  finishedAt DateTime?  @map("finished_at")
+  status     SyncStatus @default(RUNNING)
+  counts     Json?
+  errorCode  String?    @map("error_code")
+
+  @@index([startedAt])
+  @@map("sync_runs")
+}

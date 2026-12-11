@@ -44,5 +44,8 @@ next-env.d.ts
 /.10x/
 /cook/
 
+# generated Prisma client
+/lib/generated/
+
 # example env file is safe to commit
 !.env.example

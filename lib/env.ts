@@ -3,6 +3,8 @@ import { z } from "zod";
 
 const schema = z.object({
   GOOGLE_SCRIPT_URL: z.url(),
+  DATABASE_URL: z.string().min(1).optional(),
+  DATABASE_CA_CERT: z.string().optional(),
 });
 
 export type Env = z.infer<typeof schema>;
