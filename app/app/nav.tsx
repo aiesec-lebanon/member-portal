@@ -1,7 +1,7 @@
-import { Globe, House, Inbox, ScrollText, ShieldCheck, Users } from "lucide-react";
+import { Gift, Globe, House, Inbox, ScrollText, ShieldCheck, Users } from "lucide-react";
 import type { ReactNode } from "react";
 
-import { type Actor, can, hasDirectory } from "@/lib/access/policy";
+import { type Actor, can, hasBenefits, hasDirectory } from "@/lib/access/policy";
 
 export type NavItem = { href: string; label: string; icon: ReactNode };
 
@@ -9,6 +9,7 @@ export type NavItem = { href: string; label: string; icon: ReactNode };
 export function navFor(actor: Actor): { main: NavItem[]; account: NavItem[]; admin: NavItem[] } {
   const main: NavItem[] = [{ href: "/app", label: "Home", icon: <House className="ic" aria-hidden /> }];
   if (hasDirectory(actor)) main.push({ href: "/app/people", label: "People", icon: <Users className="ic" aria-hidden /> });
+  if (hasBenefits(actor)) main.push({ href: "/app/benefits", label: "Benefits", icon: <Gift className="ic" aria-hidden /> });
   const admin: NavItem[] = [];
   if (can(actor, { action: "content.edit" })) admin.push({ href: "/app/admin/content", label: "Public site", icon: <Globe className="ic" aria-hidden /> });
   if (can(actor, { action: "privacy.manage" })) admin.push({ href: "/app/admin/privacy", label: "Privacy requests", icon: <Inbox className="ic" aria-hidden /> });

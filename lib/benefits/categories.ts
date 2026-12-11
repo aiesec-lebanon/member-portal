@@ -1,5 +1,7 @@
 import type { OfferCategory } from "@/lib/generated/prisma/enums";
 
+export type { OfferCategory };
+
 // Images are optional: until a file exists, the page shows the category's icon.
 export const CATEGORIES: Record<OfferCategory, { label: string; image: string }> = {
   FOOD: { label: "Food and drinks", image: "/images/benefits/food.png" },
