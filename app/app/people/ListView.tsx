@@ -4,7 +4,7 @@ import Link from "next/link";
 import { buttonClass } from "@/components/ui/Button";
 import type { Actor } from "@/lib/access/policy";
 import { listDirectory, PAGE_SIZE } from "@/lib/data/directory";
-import { dayTime, initials, officeLabel } from "@/lib/format";
+import { functionName, initials, officeLabel } from "@/lib/format";
 
 import styles from "./people.module.css";
 import { first, type Params, toInt, ViewSwitch } from "./shared";
@@ -21,7 +21,8 @@ export async function ListView({ actor, params }: { actor: Actor; params: Params
     if (page > 1) query.set("page", String(page));
     return `/app/people?view=list&${query.toString()}`.replace(/&$/, "");
   };
-  const where = d.offices.length === 1 ? officeLabel(d.offices[0]) : "AIESEC in Lebanon";
+  // With one committee, the column would repeat it on every row.
+  const manyOffices = d.offices.length > 1;
   const from = (d.page - 1) * PAGE_SIZE + 1;
 
   return (
@@ -29,10 +30,6 @@ export async function ListView({ actor, params }: { actor: Actor; params: Params
       <div className="page-head">
         <div>
           <h1 className="t-title">People</h1>
-          <p className="sub">
-            {d.total} {d.total === 1 ? "person" : "people"} with a position in {where} now
-            {d.syncedAt ? `, synced from GIS on ${dayTime(d.syncedAt)}.` : ". Not synced from GIS yet."}
-          </p>
         </div>
         <ViewSwitch current="list" />
       </div>
@@ -44,7 +41,7 @@ export async function ListView({ actor, params }: { actor: Actor; params: Params
           <Search className="ic" aria-hidden />
           <input className="input" type="search" name="q" defaultValue={filter.q} placeholder="Search by name or EXPA ID" />
         </label>
-        {d.offices.length > 1 && (
+        {manyOffices && (
           <select className={`select ${styles.filter}`} name="office" aria-label="Committee" defaultValue={filter.officeId ?? ""}>
             <option value="">All committees</option>
             {d.offices.map((o) => (
@@ -58,7 +55,9 @@ export async function ListView({ actor, params }: { actor: Actor; params: Params
           <select className={`select ${styles.filter}`} name="fn" aria-label="Function" defaultValue={filter.fn ?? ""}>
             <option value="">All functions</option>
             {d.functions.map((fn) => (
-              <option key={fn}>{fn}</option>
+              <option key={fn} value={fn}>
+                {functionName(fn)}
+              </option>
             ))}
           </select>
         )}
@@ -77,7 +76,7 @@ export async function ListView({ actor, params }: { actor: Actor; params: Params
                 <tr>
                   <th scope="col">Name</th>
                   <th scope="col">Position</th>
-                  <th scope="col">Committee</th>
+                  {manyOffices && <th scope="col">Committee</th>}
                 </tr>
               </thead>
               <tbody>
@@ -95,7 +94,7 @@ export async function ListView({ actor, params }: { actor: Actor; params: Params
                       </div>
                     </td>
                     <td>{r.title}</td>
-                    <td>{officeLabel(r.office)}</td>
+                    {manyOffices && <td>{officeLabel(r.office)}</td>}
                   </tr>
                 ))}
               </tbody>

@@ -1,10 +1,10 @@
 import { CircleCheck, Lock, Pencil } from "lucide-react";
 import type { ReactNode } from "react";
 
-import { groupByTerm, RoleHistory } from "@/components/app/RoleHistory";
+import { RoleHistory } from "@/components/app/RoleHistory";
 import { ButtonLink } from "@/components/ui/Button";
 import type { PersonDetailsView, PersonPrivate, PersonProfile } from "@/lib/data/profile";
-import { birthdayWithAge, initials, monthYear, officeLabel, shortDate } from "@/lib/format";
+import { birthdayWithAge, functionName, initials, monthYear, officeLabel, shortDate, titleNamesTeam } from "@/lib/format";
 import { displayPhone } from "@/lib/people/details";
 
 import styles from "./person-view.module.css";
@@ -32,7 +32,6 @@ function Details({ details: d, now }: { details: PersonDetailsView | null; now: 
     <section className="card" aria-labelledby="details">
       <div className="card-head">
         <h2 id="details">Details</h2>
-        {d && <span className="t-sm t-muted">Updated {shortDate(d.updatedAt)}</span>}
       </div>
       <dl className={styles.facts}>
         <Fact label="Phone">{phoneLink(d?.phone ?? null)}</Fact>
@@ -44,18 +43,21 @@ function Details({ details: d, now }: { details: PersonDetailsView | null; now: 
   );
 }
 
+const lock = (
+  <span className={styles.lock} title="Only presidents and TM and MX VPs see this">
+    <Lock className="ic" aria-hidden />
+    <span className="sr-only">Private</span>
+  </span>
+);
+
 function Private({ data, self }: { data: PersonPrivate; self: boolean }) {
-  const note = (
-    <p className={styles.private}>
-      <Lock className="ic" aria-hidden /> {self ? "Only your president and people leads see this." : "Only presidents and people leads see this."}
-    </p>
-  );
   const e = data.emergency;
   return (
     <>
       <section className="card" aria-labelledby="emergency">
         <div className="card-head">
           <h2 id="emergency">Emergency contact</h2>
+          {lock}
         </div>
         <dl className={styles.facts}>
           {e ? (
@@ -67,17 +69,16 @@ function Private({ data, self }: { data: PersonPrivate; self: boolean }) {
             <Fact label="Contact">{null}</Fact>
           )}
         </dl>
-        {note}
       </section>
       {!self && (
         <section className="card" aria-labelledby="activity">
           <div className="card-head">
             <h2 id="activity">Activity</h2>
+            {lock}
           </div>
           <dl className={styles.facts}>
             <Fact label="Last signed in">{data.lastSignIn ? shortDate(data.lastSignIn) : "Not signed in yet"}</Fact>
           </dl>
-          {note}
         </section>
       )}
     </>
@@ -102,8 +103,6 @@ export function PersonView({
   const lead = person.positions.find((p) => p.current);
   const starts = person.positions.flatMap((p) => (p.startsOn ? [p.startsOn.getTime()] : []));
   const since = starts.length ? monthYear(new Date(Math.min(...starts))) : null;
-  const terms = groupByTerm(person.positions).length;
-  const termCount = terms === 1 ? "1 term" : `${terms} terms`;
 
   return (
     <>
@@ -111,7 +110,7 @@ export function PersonView({
       {saved && (
         <div className={`alert alert-info ${styles.notice}`} role="status">
           <CircleCheck className="ic" aria-hidden />
-          <p>Your details are saved.</p>
+          <p>Details saved.</p>
         </div>
       )}
       <div className="page-head">
@@ -123,16 +122,15 @@ export function PersonView({
             <h1>{person.fullName}</h1>
             <p className={styles.meta}>{lead ? `${lead.title}, ${officeLabel(lead.office)}` : "Alumni of AIESEC in Lebanon"}</p>
             <div className={styles.tags}>
-              {lead?.function && <span className="tag tag-teal">{lead.function} team</span>}
+              {lead?.function && !titleNamesTeam(lead.title, lead.function) && <span className="tag tag-teal">{functionName(lead.function)}</span>}
               {since && <span className="tag tag-neutral">Member since {since}</span>}
-              <span className="tag tag-neutral">{termCount}</span>
-              <span className="tag tag-neutral">EXPA {person.id}</span>
+              {!self && <span className="tag tag-neutral">EXPA {person.id}</span>}
             </div>
           </div>
         </div>
         {editable && (
           <ButtonLink href="/app/profile/details" variant="secondary">
-            <Pencil className="ic" aria-hidden /> Edit your details
+            <Pencil className="ic" aria-hidden /> Edit details
           </ButtonLink>
         )}
       </div>
@@ -141,7 +139,6 @@ export function PersonView({
         <section className="card" aria-labelledby="history">
           <div className="card-head">
             <h2 id="history">Role history</h2>
-            <span className="t-sm t-muted">{termCount}, from GIS</span>
           </div>
           <RoleHistory positions={person.positions} />
         </section>

@@ -36,10 +36,6 @@ export function greeting(now: Date): string {
   return hour < 18 ? "Good afternoon" : "Good evening";
 }
 
-export function longDate(date: Date): string {
-  return new Intl.DateTimeFormat("en-GB", { weekday: "long", day: "numeric", month: "long", timeZone: TIME_ZONE }).format(date);
-}
-
 export function shortDate(date: Date): string {
   return new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: TIME_ZONE }).format(date);
 }
@@ -60,10 +56,29 @@ export function monthYear(date: Date): string {
   return new Intl.DateTimeFormat("en-GB", { month: "short", year: "numeric", timeZone: "UTC" }).format(date);
 }
 
-export function dateRange(startsOn: Date | null, endsOn: Date | null): string {
-  if (startsOn && endsOn) return `${monthYear(startsOn)} to ${monthYear(endsOn)}`;
+// Only when the role doesn't simply run for its term (from July or August to the next June, July or August).
+export function roleDates(startsOn: Date | null, endsOn: Date | null): string | null {
+  if (startsOn && endsOn) {
+    const wholeTerm =
+      [6, 7].includes(startsOn.getUTCMonth()) && endsOn.getUTCFullYear() === startsOn.getUTCFullYear() + 1 && [5, 6, 7].includes(endsOn.getUTCMonth());
+    return wholeTerm ? null : `${monthYear(startsOn)} to ${monthYear(endsOn)}`;
+  }
   if (startsOn) return `Since ${monthYear(startsOn)}`;
-  return endsOn ? `Until ${monthYear(endsOn)}` : "Dates not set in EXPA";
+  return endsOn ? `Until ${monthYear(endsOn)}` : null;
+}
+
+const FUNCTION_CODE = /^([A-Za-z&]{2,6})\s+-\s+/;
+
+// EXPA puts a code before some functions, as in "IM - Information Management".
+export function functionName(fn: string): string {
+  return fn.replace(FUNCTION_CODE, "").trim() || fn;
+}
+
+// "LCVP Marketing" and "MCM IM" already say which team.
+export function titleNamesTeam(title: string, fn: string): boolean {
+  const code = FUNCTION_CODE.exec(fn)?.[1].toLowerCase();
+  const lower = title.toLowerCase();
+  return lower.includes(functionName(fn).toLowerCase()) || (code !== undefined && lower.split(/\s+/).includes(code));
 }
 
 // A date of birth is a calendar date, so it is read in UTC.

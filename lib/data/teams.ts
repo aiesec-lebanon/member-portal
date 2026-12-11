@@ -20,7 +20,6 @@ export type Teams = {
   teams: Team[];
   count: number;
   leader: boolean;
-  syncedAt: Date | null;
 };
 
 const NO_FUNCTION = "Other roles";
@@ -65,10 +64,9 @@ export async function listTeams(actor: Actor, request: { officeId?: number; term
     offices.find((o) => o.id === request.officeId) ?? offices.find((o) => o.kind === "LC" && own.includes(o.id)) ?? offices.find((o) => own.includes(o.id)) ?? offices[0];
   if (!office) throw new Forbidden();
 
-  const [positions, rules, lastSync] = await Promise.all([
+  const [positions, rules] = await Promise.all([
     db().position.findMany({ where: { officeId: office.id, person: { purgedAt: null } }, include: { person: { select: { fullName: true } } } }),
     db().roleRule.findMany({ where: { active: true } }),
-    leader ? db().syncRun.findFirst({ where: { status: "SUCCEEDED" }, orderBy: { finishedAt: "desc" }, select: { finishedAt: true } }) : null,
   ]);
 
   const currentTerm = termOf(now);
@@ -121,6 +119,5 @@ export async function listTeams(actor: Actor, request: { officeId?: number; term
     teams: sorted,
     count: new Set(held.map((p) => p.personId)).size,
     leader,
-    syncedAt: lastSync?.finishedAt ?? null,
   };
 }

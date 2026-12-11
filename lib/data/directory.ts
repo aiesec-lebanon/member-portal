@@ -17,7 +17,6 @@ export type Directory = {
   pages: number;
   offices: Office[];
   functions: string[];
-  syncedAt: Date | null;
 };
 
 const norm = (value: string | null | undefined) => (value ?? "").trim().toLowerCase();
@@ -43,18 +42,15 @@ export async function listDirectory(actor: Actor, filter: DirectoryFilter, now =
   const scope = directoryScope(actor);
   if (scope !== "all" && scope.length === 0) throw new Forbidden();
 
-  const [positions, lastSync] = await Promise.all([
-    db().position.findMany({
-      where: {
-        ...(scope === "all" ? {} : { officeId: { in: scope } }),
-        person: { purgedAt: null },
-        OR: [{ endsOn: null }, { endsOn: { gte: startOfUtcDay(now) } }],
-      },
-      include: { office: { select: { id: true, name: true, kind: true } }, person: { select: { id: true, fullName: true } } },
-      orderBy: [{ startsOn: { sort: "desc", nulls: "last" } }, { id: "desc" }],
-    }),
-    db().syncRun.findFirst({ where: { status: "SUCCEEDED" }, orderBy: { finishedAt: "desc" }, select: { finishedAt: true } }),
-  ]);
+  const positions = await db().position.findMany({
+    where: {
+      ...(scope === "all" ? {} : { officeId: { in: scope } }),
+      person: { purgedAt: null },
+      OR: [{ endsOn: null }, { endsOn: { gte: startOfUtcDay(now) } }],
+    },
+    include: { office: { select: { id: true, name: true, kind: true } }, person: { select: { id: true, fullName: true } } },
+    orderBy: [{ startsOn: { sort: "desc", nulls: "last" } }, { id: "desc" }],
+  });
   const active = positions.filter((p) => isActive({ ...p, officeKind: p.office.kind }, now));
 
   const offices = [...new Map(active.map((p) => [p.office.id, p.office])).values()].sort(
@@ -94,6 +90,5 @@ export async function listDirectory(actor: Actor, filter: DirectoryFilter, now =
     pages,
     offices,
     functions,
-    syncedAt: lastSync?.finishedAt ?? null,
   };
 }

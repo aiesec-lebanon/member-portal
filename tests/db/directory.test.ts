@@ -51,7 +51,6 @@ beforeAll(async () => {
       { id: 7, personId: 6, officeId: LAU, title: "Team Member", function: "Marketing", ...term },
     ],
   });
-  await t.prisma.syncRun.create({ data: { status: "SUCCEEDED", finishedAt: new Date("2026-12-11T00:01:00Z") } });
 });
 
 afterAll(async () => {
@@ -70,7 +69,6 @@ describe("listDirectory", () => {
     expect(d.rows.every((r) => r.canOpen)).toBe(true);
     expect(d.offices.map((o) => o.name)).toEqual(["AIESEC in Lebanon", "AUB", "LAU"]);
     expect(d.functions).toEqual(["Marketing", "Outgoing Exchange", "Talent Management"]);
-    expect(d.syncedAt).toEqual(new Date("2026-12-11T00:01:00Z"));
   });
 
   it("limits an LCVP to their LC and lets them open only their function's profiles", async () => {

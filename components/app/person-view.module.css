@@ -9,8 +9,8 @@
 .facts div { display: grid; gap: 2px; }
 .facts dt { font-size: 13px; color: var(--text-subtle); }
 .facts dd { margin: 0; font-size: 15px; font-weight: 500; overflow-wrap: anywhere; }
-.private { display: flex; align-items: center; gap: 6px; padding: 0 24px 18px; font-size: 13px; color: var(--text-subtle); }
-.private :global(.ic) { width: 14px; height: 14px; }
+.lock { display: inline-grid; place-items: center; color: var(--text-subtle); }
+.lock :global(.ic) { width: 16px; height: 16px; }
 @media (max-width: 1023px) {
   .grid { grid-template-columns: 1fr; }
   .profile { gap: 16px; align-items: flex-start; }

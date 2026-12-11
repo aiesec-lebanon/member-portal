@@ -33,7 +33,6 @@ export default async function BenefitsPage(props: PageProps<"/app/benefits">) {
       <div className="page-head">
         <div>
           <h1 className="t-title">Partner offers</h1>
-          <p className="sub">Discounts from AIESEC in Lebanon&apos;s partners, for members who hold a position now.</p>
         </div>
         {manage && (
           <ButtonLink href="/app/benefits/new">
@@ -72,8 +71,6 @@ export default async function BenefitsPage(props: PageProps<"/app/benefits">) {
         <div className={cn("card", styles.empty)}>
           <Gift className="ic" aria-hidden />
           <h2 className="t-h3">No offers right now</h2>
-          <p>{manage ? "Add the first offer from a partner, and every member will see it here." : "New offers appear here as partners join."}</p>
-          {manage && <ButtonLink href="/app/benefits/new">Add an offer</ButtonLink>}
         </div>
       )}
 
@@ -82,7 +79,7 @@ export default async function BenefitsPage(props: PageProps<"/app/benefits">) {
           <h2 id="ended-title" className="t-h3">
             Ended
           </h2>
-          <p>Members no longer see these. Change the end date to bring one back, or delete it.</p>
+          <p>Hidden from members. Change the end date to show one again.</p>
           <div className={styles.grid}>
             {expired.map((offer) => (
               <OfferCard key={offer.id} offer={offer} manage />

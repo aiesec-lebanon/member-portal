@@ -33,14 +33,13 @@ export async function OfferEditor({ id, confirmDelete = false }: { id: string | 
             <span aria-current="page">{title}</span>
           </nav>
           <h1 className="t-title">{title}</h1>
-          <p className="sub">Every current member sees it, or only the committee you pick. All fields are required unless marked optional.</p>
         </div>
       </div>
 
       {offer && confirmDelete && (
         <div className={cn("alert alert-warning", styles.confirm)} role="alert">
           <p>
-            <strong>Delete this offer?</strong> Members stop seeing it straight away. The audit log keeps a record that it was deleted.
+            <strong>Delete this offer?</strong> Members stop seeing it now.
           </p>
           <form action={deleteOfferAction.bind(null, offer.id)}>
             <button type="submit" className={buttonClass({ variant: "ink" })}>

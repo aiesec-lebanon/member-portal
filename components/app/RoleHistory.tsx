@@ -1,7 +1,7 @@
 import { BriefcaseBusiness } from "lucide-react";
 
 import type { RolePosition } from "@/lib/data/profile";
-import { dateRange, officeLabel, termOf } from "@/lib/format";
+import { functionName, officeLabel, roleDates, termOf, titleNamesTeam } from "@/lib/format";
 import { cn } from "@/lib/utils";
 
 const UNDATED = "Undated";
@@ -15,6 +15,11 @@ export function groupByTerm(positions: RolePosition[]): [string, RolePosition[]]
   }
   const latest = (roles: RolePosition[]) => Math.max(...roles.map((r) => r.startsOn?.getTime() ?? Number.NEGATIVE_INFINITY));
   return [...terms.entries()].sort(([, a], [, b]) => latest(b) - latest(a));
+}
+
+function roleLine(p: RolePosition): string {
+  const team = p.function && !titleNamesTeam(p.title, p.function) ? functionName(p.function) : null;
+  return [team, officeLabel(p.office), roleDates(p.startsOn, p.endsOn)].filter(Boolean).join(", ");
 }
 
 export function RoleHistory({ positions }: { positions: RolePosition[] }) {
@@ -36,10 +41,7 @@ export function RoleHistory({ positions }: { positions: RolePosition[] }) {
                   </span>
                   <div>
                     <strong>{p.title}</strong>
-                    <p>
-                      {p.function && `${p.function} team, `}
-                      {officeLabel(p.office)}, {dateRange(p.startsOn, p.endsOn)}
-                    </p>
+                    <p>{roleLine(p)}</p>
                   </div>
                 </li>
               ))}

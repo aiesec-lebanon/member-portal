@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { birthdayWithAge, dateAndTime, dateRange, dayTime, firstName, greeting, initials, longDate, monthYear, officeLabel, publicOfficeLabel, shortDate, shortDateTime, termOf } from "@/lib/format";
+import { birthdayWithAge, dateAndTime, dayTime, firstName, functionName, greeting, initials, monthYear, officeLabel, publicOfficeLabel, roleDates, shortDate, shortDateTime, termOf, titleNamesTeam } from "@/lib/format";
 
 describe("format", () => {
   it.each([
@@ -48,7 +48,6 @@ describe("format", () => {
   });
 
   it("formats dates for Lebanon", () => {
-    expect(longDate(new Date("2026-12-15T07:00:00Z"))).toBe("Tuesday 15 December");
     expect(monthYear(new Date("2026-08-01"))).toBe("Aug 2026");
     expect(dayTime(new Date("2026-12-11T00:01:00Z"))).toBe("11 Dec, 02:01");
     expect(dateAndTime(new Date("2026-12-11T12:32:00Z"))).toBe("11 December 2026 at 14:32");
@@ -57,12 +56,24 @@ describe("format", () => {
   });
 
   it.each([
-    ["2026-08-01", "2027-07-31", "Aug 2026 to Jul 2027"],
+    ["2026-08-01", "2027-07-31", null],
+    ["2026-07-01", "2027-06-30", null],
+    ["2026-10-15", "2027-07-31", "Oct 2026 to Jul 2027"],
+    ["2025-08-01", "2027-07-31", "Aug 2025 to Jul 2027"],
     ["2026-08-01", null, "Since Aug 2026"],
     [null, "2027-07-31", "Until Jul 2027"],
-    [null, null, "Dates not set in EXPA"],
-  ])("describes a role from %s to %s", (start, end, expected) => {
-    expect(dateRange(start ? new Date(start) : null, end ? new Date(end) : null)).toBe(expected);
+    [null, null, null],
+  ])("gives a role from %s to %s the dates %s", (start, end, expected) => {
+    expect(roleDates(start ? new Date(start) : null, end ? new Date(end) : null)).toBe(expected);
+  });
+
+  it("names a team once", () => {
+    expect(functionName("IM - Information Management")).toBe("Information Management");
+    expect(functionName("Marketing")).toBe("Marketing");
+    expect(titleNamesTeam("MCM IM", "IM - Information Management")).toBe(true);
+    expect(titleNamesTeam("LCVP Marketing", "Marketing")).toBe(true);
+    expect(titleNamesTeam("Team Member", "Marketing")).toBe(false);
+    expect(titleNamesTeam("Team Leader", "TL - Talent")).toBe(false);
   });
 
   it("shows a birthday with the age, counting this year's birthday only once it has passed", () => {

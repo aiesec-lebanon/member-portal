@@ -88,7 +88,7 @@ describe("listTeams", () => {
 
   it("gives members this term's names in their LC and the Member Committee, opening only themselves", async () => {
     const d = await listTeams(member, { term: "24.25", officeId: AUB }, now);
-    expect(d).toMatchObject({ office: { id: LAU }, term: "26.27", terms: ["26.27"], leader: false, syncedAt: null });
+    expect(d).toMatchObject({ office: { id: LAU }, term: "26.27", terms: ["26.27"], leader: false });
     expect(d.offices.map((o) => o.id)).toEqual([MC, LAU]);
     const everyone = [...d.presidents, ...d.teams.flatMap((team) => team.people)];
     expect(everyone.filter((p) => p.canOpen).map((p) => [p.fullName, p.self])).toEqual([["Test Member", true]]);

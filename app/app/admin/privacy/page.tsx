@@ -37,7 +37,6 @@ export default async function PrivacyRequestsPage(props: PageProps<"/app/admin/p
       <div className="page-head">
         <div>
           <h1 className="t-title">Privacy requests</h1>
-          <p className="sub">Requests members sent about their data. Reply within one month of the request.</p>
         </div>
       </div>
 
@@ -52,8 +51,8 @@ export default async function PrivacyRequestsPage(props: PageProps<"/app/admin/p
       {confirming && (
         <div className={cn("alert alert-warning", styles.confirm)} role="alert">
           <p>
-            <strong>Delete {confirming.person.fullName}&apos;s data?</strong> This signs them out everywhere, deletes their sign-ins and
-            hides them from the portal. Their name and role history stay. Tell them once it is done.
+            <strong>Delete {confirming.person.fullName}&apos;s data?</strong> This deletes their details and sign-ins and signs them out.
+            Their name and past roles stay. Tell them when it&apos;s done.
           </p>
           <form action={closeRequestAction.bind(null, confirming.id, "DONE")}>
             <button type="submit" className={buttonClass({ variant: "ink" })}>

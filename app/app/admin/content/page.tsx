@@ -27,7 +27,7 @@ function DeleteConfirm({ kind, tab, id, noun }: { kind: ContentKind; tab: string
   return (
     <div className={cn("alert alert-warning", styles.confirm)} role="alert">
       <p>
-        <strong>Delete this {noun}?</strong> It comes off the site straight away and can&apos;t be brought back.
+        <strong>Delete this {noun}?</strong> You can&apos;t undo this.
       </p>
       <form action={deleteAction.bind(null, kind, tab, id)} className={styles.actions}>
         <button type="submit" className={buttonClass({ variant: "ink" })}>
@@ -75,7 +75,7 @@ export default async function ContentPage(props: PageProps<"/app/admin/content">
       <div className="page-head">
         <div>
           <h1 className="t-title">Public site</h1>
-          <p className="sub">Edit what visitors see on members.aieseclb.org. Saved changes show on the site within a minute.</p>
+          <p className="sub">Changes show on the site within a minute.</p>
           {editor.lastChange && (
             <p className={cn("sub", styles.live)}>
               <span className={styles.dot} aria-hidden="true" />

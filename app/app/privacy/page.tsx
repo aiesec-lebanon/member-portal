@@ -27,7 +27,6 @@ export default async function YourDataPage(props: PageProps<"/app/privacy">) {
       <div className="page-head">
         <div>
           <h1 className="t-title">Your data</h1>
-          <p className="sub">What the portal holds about you, and how to get a copy or have it deleted.</p>
         </div>
       </div>
 
@@ -38,20 +37,19 @@ export default async function YourDataPage(props: PageProps<"/app/privacy">) {
           </h2>
           <dl className={styles.held}>
             <dt>Name and EXPA ID</dt>
-            <dd>From EXPA, when you sign in and every night.</dd>
-            <dt>Positions</dt>
-            <dd>Your roles, committees, functions and dates, from EXPA.</dd>
+            <dd>From EXPA.</dd>
+            <dt>Roles</dt>
+            <dd>Committees, teams and dates, from EXPA.</dd>
             <dt>Your details</dt>
             <dd>
-              Phone, email, studies and birthday, copied from your EXPA profile when you sign in, or added by you.{" "}
-              <Link href="/app/profile/details">Check or change them</Link>.
+              Phone, email, studies and birthday, from EXPA or you. <Link href="/app/profile/details">Edit</Link>
             </dd>
             <dt>Emergency contact</dt>
-            <dd>Only if you add one. Cleared when you no longer hold a position.</dd>
+            <dd>If you add one. Cleared when your last role ends.</dd>
             <dt>Sign-ins</dt>
-            <dd>When you signed in and were last active. Kept 90 days after they end.</dd>
+            <dd>Kept 90 days.</dd>
             <dt>Security log</dt>
-            <dd>Codes for what you did in the portal, such as signing in. Kept up to 24 months.</dd>
+            <dd>What you did here, as codes. Kept 24 months.</dd>
           </dl>
         </section>
 
@@ -59,7 +57,6 @@ export default async function YourDataPage(props: PageProps<"/app/privacy">) {
           <h2 id="copy-title" className="t-h3">
             Download a copy
           </h2>
-          <p>A file with everything above, in JSON. Any text editor can open it.</p>
           <div className={styles.actions}>
             <a href="/app/privacy/export" download className={buttonClass({ variant: "secondary" })}>
               <Download className="ic" aria-hidden /> Download my data
@@ -71,10 +68,7 @@ export default async function YourDataPage(props: PageProps<"/app/privacy">) {
           <h2 id="erase-title" className="t-h3">
             Delete my data
           </h2>
-          <p>
-            The data protection officer signs you out everywhere, deletes your sign-ins and hides you from the portal. Your name and the
-            roles you held stay in AIESEC in Lebanon&apos;s role history. If you sign in again later, the portal starts a new record.
-          </p>
+          <p>We delete your details and sign-ins and sign you out. Your name and past roles stay in AIESEC in Lebanon&apos;s history.</p>
           {erasure ? (
             <div className={cn("alert alert-info", styles.confirm)} role="status">
               <Clock className="ic" aria-hidden />
@@ -109,13 +103,9 @@ export default async function YourDataPage(props: PageProps<"/app/privacy">) {
           <h2 id="else-title" className="t-h3">
             Something else
           </h2>
+          <p>Wrong name or role? Ask your LCVP TM to fix it in EXPA.</p>
           <p>
-            Names and positions come from EXPA. If something is wrong, ask your LCVP Talent Management to correct it in EXPA, and the
-            portal updates overnight.
-          </p>
-          <p>
-            To object to a use of your data or for any other request, write to <a href={`mailto:${email}`}>{email}</a>. The{" "}
-            <Link href="/privacy">privacy notice</Link> explains your rights.
+            For anything else, write to <a href={`mailto:${email}`}>{email}</a> or read the <Link href="/privacy">privacy notice</Link>.
           </p>
         </section>
       </div>

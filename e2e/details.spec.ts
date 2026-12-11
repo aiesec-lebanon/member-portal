@@ -21,7 +21,7 @@ test("a member checks what EXPA filled in and adds an emergency contact that lea
   await member.getByLabel("Relationship").fill("Mother");
   await member.getByLabel("Their phone").fill("03 123 456");
   await member.getByRole("button", { name: "Save details" }).click();
-  await expect(member.getByRole("status")).toHaveText("Your details are saved.");
+  await expect(member.getByRole("status")).toHaveText("Details saved.");
   await expect(member.getByRole("region", { name: "Emergency contact" })).toContainText("Mona Member, Mother");
   await expect(member.getByRole("region", { name: "Details" })).toContainText("Computer Science");
 

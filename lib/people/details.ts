@@ -133,11 +133,6 @@ export function memberFieldsAfterSave(stored: DetailsValues | null, memberFields
   });
 }
 
-export function fieldSource(values: DetailsValues | null, memberFields: readonly string[], field: ExpaField): "expa" | "member" | null {
-  if (!values || isEmpty(values, field)) return null;
-  return memberFields.includes(field) ? "member" : "expa";
-}
-
 const PHONE_HINT = "Use a number such as 71 234 567, or one with its country code.";
 
 function phone(message: string) {

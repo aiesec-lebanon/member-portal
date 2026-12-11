@@ -4,7 +4,7 @@ import Link from "next/link";
 import { buttonClass } from "@/components/ui/Button";
 import type { Actor } from "@/lib/access/policy";
 import { listTeams, type TeamMember } from "@/lib/data/teams";
-import { dayTime, initials, officeLabel } from "@/lib/format";
+import { functionName, initials, officeLabel } from "@/lib/format";
 import { cn } from "@/lib/utils";
 
 import styles from "./people.module.css";
@@ -28,14 +28,7 @@ export async function TeamsView({ actor, params }: { actor: Actor; params: Param
   return (
     <>
       <div className="page-head">
-        <div>
-          <h1 className="t-title">People</h1>
-          <p className="sub">
-            {t.leader
-              ? `${people(t.count)} in ${where} in term ${t.term}${t.syncedAt ? `, synced from GIS on ${dayTime(t.syncedAt)}.` : "."}`
-              : "Who is in your LC and the Member Committee this term, by team."}
-          </p>
-        </div>
+        <h1 className="t-title">People</h1>
         {t.leader && <ViewSwitch current="teams" />}
       </div>
 
@@ -103,17 +96,16 @@ export async function TeamsView({ actor, params }: { actor: Actor; params: Param
             </span>
             <div className={styles.who}>
               <Name m={m} />
-              <p>{m.title}, president</p>
+              <p>{m.title}</p>
             </div>
             <You m={m} />
           </div>
         ))}
         <div className={styles.teams}>
           {t.teams.map((team) => (
-            <article key={team.fn} className="card" aria-label={`${team.fn} team`}>
+            <article key={team.fn} className="card" aria-label={`${functionName(team.fn)} team`}>
               <div className="card-head">
-                <h3>{team.fn}</h3>
-                <span className="tag tag-neutral">{people(team.people.length)}</span>
+                <h3>{functionName(team.fn)}</h3>
               </div>
               <ul className={styles.members}>
                 {team.people.map((m) => (

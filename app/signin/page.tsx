@@ -16,9 +16,8 @@ import styles from "./signin.module.css";
 export const metadata: Metadata = { title: "Sign in to the member portal" };
 
 const ERRORS: Record<string, string> = {
-  not_member:
-    "This AIESEC account has no position in AIESEC in Lebanon. If you joined recently, ask your LCVP Talent Management to check your position in EXPA.",
-  cancelled: "Sign-in was cancelled. Sign in again when you're ready.",
+  not_member: "This account has no position in AIESEC in Lebanon. Just joined? Ask your LCVP TM to add it in EXPA.",
+  cancelled: "Sign-in was cancelled.",
   expired: "Sign-in took too long or started in another browser. Please try again.",
   busy: "Too many sign-in attempts from your network. Wait ten minutes and try again.",
   unavailable: "AIESEC's sign-in can't be reached just now. Try again in a few minutes.",
@@ -54,7 +53,7 @@ export default async function SignInPage(props: PageProps<"/signin">) {
         <div className={styles.box}>
           <h1 className="t-title">Member portal</h1>
           <p className={styles.intro}>
-            For members and alumni of AIESEC in Lebanon. Sign in with your AIESEC account, the same one you use for EXPA.
+            For members and alumni. Use the AIESEC account you use for EXPA.
           </p>
           {error && (
             <p className={`alert alert-danger ${styles.notice}`} role="alert">
@@ -65,7 +64,7 @@ export default async function SignInPage(props: PageProps<"/signin">) {
           {idle && !error && (
             <p className={`alert alert-info ${styles.notice}`} role="status">
               <Info className="ic" aria-hidden />
-              You were signed out of the admin area after 30 minutes without activity.
+              Signed out after 30 minutes without activity.
             </p>
           )}
           <a className={buttonClass({ size: "lg" }, styles.cta)} href={start}>
@@ -78,12 +77,12 @@ export default async function SignInPage(props: PageProps<"/signin">) {
           <section className={styles.reads}>
             <h2>
               <Lock aria-hidden />
-              What we read from your AIESEC account
+              What we read from your account
             </h2>
             <ul>
-              <li>Your name, EXPA ID and positions, to show the right pages for your role</li>
-              <li>Your phone, email, birthday and studies, to fill in your member details. You can change them here.</li>
-              <li>Nothing else, such as your address, gender or social profiles. We never see your password.</li>
+              <li>Name, EXPA ID and roles, to show what your role needs</li>
+              <li>Phone, email, birthday and studies, to fill in your details</li>
+              <li>Nothing else. Never your password.</li>
             </ul>
           </section>
           <p className={styles.alt}>

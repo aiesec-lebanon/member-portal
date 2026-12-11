@@ -58,7 +58,6 @@ export default async function AuditLogPage(props: PageProps<"/app/admin/audit">)
       <div className="page-head">
         <div>
           <h1 className="t-title">Audit log</h1>
-          <p className="sub">Sign-ins and changes, newest first. Sign-ins are kept 90 days and everything else 24 months.</p>
         </div>
       </div>
       <div className={cn("card", styles.tableCard)}>

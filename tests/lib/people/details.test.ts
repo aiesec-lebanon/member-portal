@@ -6,7 +6,6 @@ import {
   type DetailsValues,
   type ExpaDetails,
   expaUpdate,
-  fieldSource,
   fromExpa,
   memberFieldsAfterSave,
   normalisePhone,
@@ -155,13 +154,6 @@ describe("whose value a field holds", () => {
 
   it("treats a change of case or spacing as the same value", () => {
     expect(memberFieldsAfterSave(fromEXPA, [], { ...fromEXPA, fieldOfStudy: "computer  science" })).toEqual([]);
-  });
-
-  it("tells the form where each value came from", () => {
-    expect(fieldSource(fromEXPA, [], "phone")).toBe("expa");
-    expect(fieldSource(fromEXPA, ["phone"], "phone")).toBe("member");
-    expect(fieldSource(fromEXPA, [], "email")).toBeNull();
-    expect(fieldSource(null, [], "phone")).toBeNull();
   });
 });
 

@@ -33,19 +33,22 @@ export function OfferCard({ offer, manage }: { offer: OfferView; manage: boolean
         <p className={styles.partner}>{offer.partner}</p>
         <h2 id={`offer-${offer.id}`}>{offer.title}</h2>
         {offer.details && <p className={styles.details}>{offer.details}</p>}
-        <div className={styles.meta}>
-          <span className="tag tag-neutral">{category.label}</span>
-          <span className="tag tag-neutral">
-            <CalendarClock className="ic" aria-hidden />
-            {offer.expiresOn ? `Until ${shortDate(offer.expiresOn)}` : "No end date"}
-          </span>
-          {offer.office && (
-            <span className="tag tag-blue">
-              <MapPin className="ic" aria-hidden />
-              {officeLabel(offer.office)} only
-            </span>
-          )}
-        </div>
+        {(offer.expiresOn || offer.office) && (
+          <div className={styles.meta}>
+            {offer.expiresOn && (
+              <span className="tag tag-neutral">
+                <CalendarClock className="ic" aria-hidden />
+                Until {shortDate(offer.expiresOn)}
+              </span>
+            )}
+            {offer.office && (
+              <span className="tag tag-blue">
+                <MapPin className="ic" aria-hidden />
+                {officeLabel(offer.office)} only
+              </span>
+            )}
+          </div>
+        )}
         <div className={styles.redeem}>
           {offer.code && (
             <div className={styles.codeRow}>
