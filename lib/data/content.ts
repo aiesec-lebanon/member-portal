@@ -57,34 +57,51 @@ function toQuote(q: Omit<Quote, "consentGivenOn"> & { consentGivenOn: Date | nul
 const defaultText = () => Object.fromEntries(PAGE_TEXT_KEYS.map((k) => [k, PAGE_TEXT[k].value])) as PageText;
 const noSections = () => bySection([]);
 
-async function readPageText(): Promise<PageText> {
-  const saved = await db().siteText.findMany({ select: { key: true, value: true } });
+type Saved = { key: string; value: string }[];
+
+// Defaults are added after the cache, so a new default shows without anyone saving.
+function withDefaults(saved: Saved): PageText {
   const text = defaultText();
   for (const { key, value } of saved) if (key in text) text[key as keyof PageText] = value;
   return text;
 }
 
-export type PublicContent = { sections: Sections; quotes: Quote[]; text: PageText };
+const readSavedText = (): Promise<Saved> => db().siteText.findMany({ select: { key: true, value: true } });
 
-export async function readPublicContent(): Promise<PublicContent> {
-  const [items, quotes, text] = await Promise.all([
+async function readPageText(): Promise<PageText> {
+  return withDefaults(await readSavedText());
+}
+
+export type PublicContent = { sections: Sections; quotes: Quote[]; text: PageText };
+type StoredContent = Omit<PublicContent, "text"> & { saved: Saved };
+
+async function readStoredContent(): Promise<StoredContent> {
+  const [items, quotes, saved] = await Promise.all([
     db().contentItem.findMany({ where: { visible: true }, select: itemSelect, orderBy: ORDER }),
     db().testimonial.findMany({
       where: { visible: true, consentGivenOn: { not: null }, consentVersion: { not: null } },
       select: quoteSelect,
       orderBy: ORDER,
     }),
-    readPageText(),
+    readSavedText(),
   ]);
-  return { sections: bySection(items), quotes: quotes.map(toQuote), text };
+  return { sections: bySection(items), quotes: quotes.map(toQuote), saved };
 }
 
-const cachedPublicContent = unstable_cache(readPublicContent, ["public-content"], { tags: [CONTENT_TAG] });
+function toPublic({ saved, ...content }: StoredContent): PublicContent {
+  return { ...content, text: withDefaults(saved) };
+}
+
+export async function readPublicContent(): Promise<PublicContent> {
+  return toPublic(await readStoredContent());
+}
+
+const cachedContent = unstable_cache(readStoredContent, ["public-content-v2"], { tags: [CONTENT_TAG] });
 
 // What the public pages read. Saving in the editor expires it. Without the database the pages still show their default text.
 export async function getPublicContent(): Promise<PublicContent> {
   try {
-    return await cachedPublicContent();
+    return toPublic(await cachedContent());
   } catch (error) {
     log.error("content.unavailable", { error });
     return { sections: noSections(), quotes: [], text: defaultText() };
