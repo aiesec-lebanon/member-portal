@@ -7,6 +7,12 @@ const schema = z.object({
   DATABASE_CA_CERT: z.string().optional(),
   GIS_GRAPHQL_URL: z.url().default("https://gis-api.aiesec.org/graphql"),
   GIS_SERVICE_TOKEN: z.string().min(1).optional(),
+  AIESEC_AUTH_URL: z.url().default("https://auth.aiesec.org/oauth"),
+  AIESEC_CLIENT_ID: z.string().min(1).optional(),
+  AIESEC_CLIENT_SECRET: z.string().min(1).optional(),
+  AIESEC_REDIRECT_URI: z.url().optional(),
+  OAUTH_PKCE: z.enum(["true", "false"]).default("false").transform((v) => v === "true"),
+  SESSION_SECRET: z.string().min(32).optional(),
 });
 
 export type Env = z.infer<typeof schema>;
