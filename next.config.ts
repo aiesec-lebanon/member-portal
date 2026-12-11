@@ -10,6 +10,8 @@ const contentSecurityPolicy = [
   "img-src 'self' data: blob:",
   "font-src 'self'",
   `connect-src 'self'${isDev ? " ws: wss:" : ""}`,
+  // The apply page shows the application form from AIESEC Forms.
+  "frame-src https://forms.aieseclb.org",
   "frame-ancestors 'none'",
   "object-src 'none'",
   "base-uri 'self'",

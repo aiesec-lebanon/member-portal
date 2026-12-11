@@ -78,7 +78,7 @@ export const PAGE_TEXT = {
   "apply.step1Title": { group: "Apply page", label: "Step 1: heading", max: 60, value: "We reply within two weeks" },
   "apply.step1Text": { group: "Apply page", label: "Step 1: text", max: 160, value: "Someone from AIESEC at your university emails you to book a time." },
   "apply.step2Title": { group: "Apply page", label: "Step 2: heading", max: 60, value: "A short conversation" },
-  "apply.step2Text": { group: "Apply page", label: "Step 2: text", max: 160, value: "About 20 minutes, on campus or online. No preparation needed." },
+  "apply.step2Text": { group: "Apply page", label: "Step 2: text", max: 160, value: "About 20 minutes, on campus or online. Some committees send a short task first." },
   "apply.step3Title": { group: "Apply page", label: "Step 3: heading", max: 60, value: "Meet your team" },
   "apply.step3Text": { group: "Apply page", label: "Step 3: text", max: 160, value: "If it is a match, you join a team and a welcome session at your committee." },
   "footer.tagline": { group: "Footer and contact", label: "Footer line", max: 80, value: "Activating youth leadership since 1948." },

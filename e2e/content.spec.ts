@@ -68,3 +68,28 @@ test("page text saves and keeps an optional notice empty", async ({ page, reques
   await expect(page.getByText("Use a full email address.")).toBeVisible();
   await expect(page.getByLabel("Application round notice")).toHaveValue("Spring round is open.");
 });
+
+test("the apply page shows the AIESEC Forms form once its link is set, and only an AIESEC Forms link", async ({ page, request }) => {
+  await page.route("https://forms.aieseclb.org/**", (route) => route.fulfill({ contentType: "text/html", body: "<!doctype html><title>Form</title><p>Join AIESEC</p>" }));
+  await signInAs(page, request, "admin");
+  await page.goto(`${EDITOR}?tab=text`);
+  const link = page.getByLabel("Application form link");
+  await link.fill("https://example.com/f/apply");
+  await page.getByRole("button", { name: "Save page text" }).click();
+  await expect(page.getByText("Use the form's link from AIESEC Forms, like https://forms.aieseclb.org/f/apply.").first()).toBeVisible();
+
+  await link.fill("https://forms.aieseclb.org/f/apply");
+  await page.getByRole("button", { name: "Save page text" }).click();
+  await expect(page.getByRole("status").filter({ hasText: "Saved." })).toBeVisible();
+
+  await page.goto("/apply");
+  await expect(page.getByTitle("Application form")).toHaveAttribute("src", "https://forms.aieseclb.org/embed/apply");
+  await expect(page.frameLocator("iframe[title='Application form']").getByText("Join AIESEC")).toBeVisible();
+
+  await page.goto(`${EDITOR}?tab=text`);
+  await link.fill("");
+  await page.getByRole("button", { name: "Save page text" }).click();
+  await expect(page.getByRole("status").filter({ hasText: "Saved." })).toBeVisible();
+  await page.goto("/apply");
+  await expect(page.getByRole("textbox", { name: "Full name" })).toBeVisible();
+});

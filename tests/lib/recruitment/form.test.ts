@@ -4,8 +4,9 @@ import { describe, expect, it } from "vitest";
 
 import { fillTemplate, mailtoLink } from "@/lib/recruitment/defaults";
 import { formsEvent, readApplication } from "@/lib/recruitment/form";
-import { deleteOn, roundFor, roundState } from "@/lib/recruitment/rounds";
+import { deleteOn, openRoundNotice, roundFor, roundState } from "@/lib/recruitment/rounds";
 import { verifySignature } from "@/lib/recruitment/signature";
+import { formSlug } from "@/lib/site";
 
 const SECRET = "whsec_test_secret_value";
 const sign = (timestamp: number, body: string) => `v1=${createHmac("sha256", SECRET).update(`${timestamp}.${body}`).digest("hex")}`;
@@ -123,5 +124,25 @@ describe("email templates", () => {
   it("opens the sender's mail with the address, subject and message", () => {
     expect(mailtoLink("lea@example.com", "Hi & bye", "Line 1\nLine 2")).toBe("mailto:lea@example.com?subject=Hi%20%26%20bye&body=Line%201%0ALine%202");
     expect(mailtoLink("a?cc=x@y.z", "s", "b")).toBe("mailto:a%3Fcc%3Dx@y.z?subject=s&body=b");
+  });
+});
+
+describe("public round notice and form link", () => {
+  const spring = { name: "Spring 2027", opensOn: new Date("2027-02-01T00:00:00Z"), closesOn: new Date("2027-03-01T00:00:00Z") };
+
+  it("names the open round and its last day, and nothing when none is open", () => {
+    expect(openRoundNotice([spring], new Date("2027-02-10T10:00:00Z"))).toBe("Spring 2027 is open. Apply by 1 Mar.");
+    expect(openRoundNotice([spring], new Date("2027-03-01T20:00:00Z"))).toBe("Spring 2027 is open. Apply by 1 Mar.");
+    expect(openRoundNotice([spring], new Date("2027-03-02T10:00:00Z"))).toBe("");
+    expect(openRoundNotice([spring], new Date("2027-01-31T10:00:00Z"))).toBe("");
+  });
+
+  it("takes only AIESEC Forms share links", () => {
+    expect(formSlug("https://forms.aieseclb.org/f/apply-2027")).toBe("apply-2027");
+    expect(formSlug(" https://forms.aieseclb.org/f/apply/ ")).toBe("apply");
+    expect(formSlug("https://forms.aieseclb.org.evil.com/f/apply")).toBeNull();
+    expect(formSlug("http://forms.aieseclb.org/f/apply")).toBeNull();
+    expect(formSlug("https://forms.aieseclb.org/f/Apply")).toBeNull();
+    expect(formSlug("https://forms.aieseclb.org/embed/apply")).toBeNull();
   });
 });

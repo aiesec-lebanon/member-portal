@@ -9,6 +9,7 @@ import { PAGE_TEXT, PAGE_TEXT_KEYS, type PageText } from "@/lib/content/text";
 import { recordAudit } from "@/lib/data/audit";
 import { db } from "@/lib/db";
 import { log } from "@/lib/log";
+import { openRoundNotice } from "@/lib/recruitment/rounds";
 import type { ContentSection, OfficeKind } from "@/lib/generated/prisma/enums";
 
 export const CONTENT_TAG = "content";
@@ -73,10 +74,11 @@ async function readPageText(): Promise<PageText> {
 }
 
 export type PublicContent = { sections: Sections; quotes: Quote[]; text: PageText };
-type StoredContent = Omit<PublicContent, "text"> & { saved: Saved };
+// The cache stores JSON, so round dates are kept as strings.
+type StoredContent = Omit<PublicContent, "text"> & { saved: Saved; rounds: { name: string; opensOn: string; closesOn: string }[] };
 
 async function readStoredContent(): Promise<StoredContent> {
-  const [items, quotes, saved] = await Promise.all([
+  const [items, quotes, saved, rounds] = await Promise.all([
     db().contentItem.findMany({ where: { visible: true }, select: itemSelect, orderBy: ORDER }),
     db().testimonial.findMany({
       where: { visible: true, consentGivenOn: { not: null }, consentVersion: { not: null } },
@@ -84,19 +86,28 @@ async function readStoredContent(): Promise<StoredContent> {
       orderBy: ORDER,
     }),
     readSavedText(),
+    db().recruitmentRound.findMany({ select: { name: true, opensOn: true, closesOn: true } }),
   ]);
-  return { sections: bySection(items), quotes: quotes.map(toQuote), saved };
+  return {
+    sections: bySection(items),
+    quotes: quotes.map(toQuote),
+    saved,
+    rounds: rounds.map((r) => ({ name: r.name, opensOn: r.opensOn.toISOString(), closesOn: r.closesOn.toISOString() })),
+  };
 }
 
-function toPublic({ saved, ...content }: StoredContent): PublicContent {
-  return { ...content, text: withDefaults(saved) };
+function toPublic({ saved, rounds, ...content }: StoredContent): PublicContent {
+  const text = withDefaults(saved);
+  const dated = rounds.map((r) => ({ name: r.name, opensOn: new Date(r.opensOn), closesOn: new Date(r.closesOn) }));
+  text["apply.round"] ||= openRoundNotice(dated, new Date());
+  return { ...content, text };
 }
 
 export async function readPublicContent(): Promise<PublicContent> {
   return toPublic(await readStoredContent());
 }
 
-const cachedContent = unstable_cache(readStoredContent, ["public-content-v2"], { tags: [CONTENT_TAG] });
+const cachedContent = unstable_cache(readStoredContent, ["public-content-v3"], { tags: [CONTENT_TAG] });
 
 // What the public pages read. Saving in the editor expires it. Without the database the pages still show their default text.
 export async function getPublicContent(): Promise<PublicContent> {
