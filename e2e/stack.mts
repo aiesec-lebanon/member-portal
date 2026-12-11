@@ -37,6 +37,8 @@ const gisPosition = (p: StubPerson) => ({
   function: { name: p.fn },
 });
 let scenario = "member";
+let sheetsDown = false;
+const applications: unknown[] = [];
 
 function json(res: ServerResponse, body: unknown) {
   res.writeHead(200, { "content-type": "application/json" }).end(JSON.stringify(body));
@@ -69,6 +71,16 @@ createServer(async (req, res) => {
     scenario = url.searchParams.get("name") ?? "member";
     return res.end("ok");
   }
+  if (url.pathname === "/sheets") {
+    if (req.method === "GET") return json(res, applications);
+    if (sheetsDown) return res.writeHead(500).end();
+    applications.push(JSON.parse(await body(req)));
+    return res.end("ok");
+  }
+  if (url.pathname === "/__sheets") {
+    sheetsDown = url.searchParams.get("down") === "1";
+    return res.end("ok");
+  }
   if (url.pathname === "/oauth/authorize") {
     const back = new URL(url.searchParams.get("redirect_uri") ?? "");
     back.searchParams.set("state", url.searchParams.get("state") ?? "");
@@ -94,7 +106,7 @@ const app = spawn(process.execPath, ["node_modules/next/dist/bin/next", "dev", "
     DATABASE_URL: `postgresql://postgres@127.0.0.1:${PORTS.db}/postgres`,
     DATABASE_CA_CERT: "",
     NEXT_DIST_DIR: ".next-e2e",
-    GOOGLE_SCRIPT_URL: "https://script.google.com/macros/s/e2e/exec",
+    GOOGLE_SCRIPT_URL: `http://127.0.0.1:${PORTS.stub}/sheets`,
     GIS_GRAPHQL_URL: `http://127.0.0.1:${PORTS.stub}/graphql`,
     GIS_SERVICE_TOKEN: "e2e-service-token",
     AIESEC_AUTH_URL: `http://127.0.0.1:${PORTS.stub}/oauth`,
