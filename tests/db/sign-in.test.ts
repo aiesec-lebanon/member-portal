@@ -2,7 +2,8 @@ import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 
 import { findSession } from "@/lib/auth/session";
 import { signIn } from "@/lib/auth/sign-in";
-import type { GisPerson, GisPosition } from "@/lib/gis/client";
+import { GisError, type GisPerson, type GisPosition } from "@/lib/gis/client";
+import type { ExpaDetails } from "@/lib/people/details";
 
 import { testDatabase } from "../db";
 
@@ -29,9 +30,24 @@ function position(overrides: Partial<GisPosition> = {}): GisPosition {
   };
 }
 
-function gis(positions: GisPosition[], person: Partial<GisPerson> = {}) {
-  return { currentPerson: async () => ({ id: 42, fullName: "Rana Haddad", optOutOfStatistics: false, ...person, positions }) };
+const noDetails: ExpaDetails = { phone: null, countryCode: null, contactEmail: null, email: null, dob: null, academics: [] };
+
+function gis(positions: GisPosition[], person: Partial<GisPerson> = {}, details: () => Promise<ExpaDetails> = async () => noDetails) {
+  return {
+    currentPerson: async () => ({ id: 42, fullName: "Rana Haddad", optOutOfStatistics: false, ...person, positions }),
+    currentPersonDetails: details,
+  };
 }
+
+const expaHolds = (overrides: Partial<ExpaDetails> = {}) => async (): Promise<ExpaDetails> => ({
+  ...noDetails,
+  phone: "71 234 567",
+  countryCode: "+961",
+  contactEmail: "rana@example.com",
+  dob: "2004-05-20",
+  academics: [{ organisationName: "LAU", title: null, backgrounds: ["Business"], startDate: "2023-09-01", endDate: "2027-06-30" }],
+  ...overrides,
+});
 
 beforeAll(async () => {
   t = await testDatabase();
@@ -95,6 +111,61 @@ describe("signIn", () => {
     const result = await signIn(t.prisma, gis([]), "user-token", now);
     expect(result.ok).toBe(true);
     expect((await t.prisma.auditEvent.findFirstOrThrow()).meta).toEqual({ standing: "alumni" });
+  });
+
+  it("copies the details EXPA holds for a current member", async () => {
+    const lau = await t.prisma.contentItem.findFirstOrThrow({ where: { section: "UNIVERSITY", note: "LAU" } });
+    await signIn(t.prisma, gis([position()], {}, expaHolds()), "user-token", now);
+    expect(await t.prisma.personDetails.findUnique({ where: { personId: 42 } })).toMatchObject({
+      phone: "+96171234567",
+      email: "rana@example.com",
+      birthday: new Date("2004-05-20"),
+      universityId: lau.id,
+      universityOther: null,
+      fieldOfStudy: "Business",
+      graduationYear: 2027,
+      memberFields: [],
+      checkedAt: null,
+    });
+  });
+
+  it("refreshes EXPA's values at each sign-in but keeps what the member set in the portal", async () => {
+    await t.prisma.person.create({ data: { id: 42, fullName: "Rana Haddad" } });
+    await t.prisma.personDetails.create({
+      data: { personId: 42, phone: "+9613123456", fieldOfStudy: "Marketing", email: "old@example.com", memberFields: ["phone"] },
+    });
+    await signIn(t.prisma, gis([position()], {}, expaHolds({ contactEmail: null })), "user-token", now);
+    expect(await t.prisma.personDetails.findUnique({ where: { personId: 42 } })).toMatchObject({
+      phone: "+9613123456",
+      email: null,
+      fieldOfStudy: "Business",
+      memberFields: ["phone"],
+    });
+  });
+
+  it("still signs in when EXPA won't give the details, leaving them as they were", async () => {
+    await t.prisma.person.create({ data: { id: 42, fullName: "Rana Haddad" } });
+    await t.prisma.personDetails.create({ data: { personId: 42, phone: "+9613123456" } });
+    const failing = async () => {
+      throw new GisError("CurrentPersonDetails", 403);
+    };
+    expect((await signIn(t.prisma, gis([position()], {}, failing), "user-token", now)).ok).toBe(true);
+    expect(await t.prisma.personDetails.findUnique({ where: { personId: 42 } })).toMatchObject({ phone: "+9613123456" });
+  });
+
+  it("reads no details for alumni", async () => {
+    await t.prisma.person.create({ data: { id: 42, fullName: "Rana Haddad" } });
+    await t.prisma.position.create({
+      data: { id: 700, personId: 42, officeId: LAU, title: "Team Member", status: "completed", startsOn: new Date("2024-02-01"), endsOn: new Date("2025-01-31") },
+    });
+    let asked = false;
+    const details = async () => {
+      asked = true;
+      return noDetails;
+    };
+    expect((await signIn(t.prisma, gis([], {}, details), "user-token", now)).ok).toBe(true);
+    expect(asked).toBe(false);
+    expect(await t.prisma.personDetails.count()).toBe(0);
   });
 
   it("updates details GIS changed and restores a purged record", async () => {

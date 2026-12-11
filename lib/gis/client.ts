@@ -4,6 +4,7 @@ import { z } from "zod";
 
 import { env } from "@/lib/env";
 import { log } from "@/lib/log";
+import type { ExpaDetails } from "@/lib/people/details";
 
 // Closed set of GIS operations. With an entity-wide token GIS gives no isolation, so nothing here takes a query from a caller.
 
@@ -53,6 +54,9 @@ const PERSON_FIELDS = "id full_name meta { opt_out_of_statistical_data }";
 
 const QUERIES = {
   CurrentPerson: `query CurrentPerson { currentPerson { ${PERSON_FIELDS} current_positions { ${POSITION_FIELDS} } } }`,
+  // Only the fields the member details need; never address, gender or social profiles.
+  CurrentPersonDetails: `query CurrentPersonDetails { currentPerson { id dob email contact_detail { country_code phone email }
+    academic_experiences { organisation_name title start_date end_date backgrounds { name } } } }`,
   OfficeChildren: `query OfficeChildren($parentIds: [Int], $page: Int) {
     committees(filters: { parent: $parentIds }, pagination: { page: $page, per_page: ${PAGE_SIZE} }) {
       data { id name tag parent { id } } paging { total_pages } } }`,
@@ -81,7 +85,19 @@ const position = z.object({
   function: named,
 });
 
+const scalar = z.union([z.string(), z.number()]).transform(String).nullish();
+const details = z.object({
+  id,
+  dob: text,
+  email: text,
+  contact_detail: z.object({ country_code: scalar, phone: scalar, email: text }).nullish(),
+  academic_experiences: z
+    .array(z.object({ organisation_name: text, title: text, start_date: text, end_date: text, backgrounds: z.array(named).nullish() }))
+    .nullish(),
+});
+
 const responses = {
+  CurrentPersonDetails: z.object({ currentPerson: details }),
   CurrentPerson: z.object({ currentPerson: person.extend({ current_positions: z.array(position).nullish() }) }),
   OfficeChildren: z.object({ committees: z.object({ data: z.array(office).nullish(), paging }) }),
   MemberPositions: z.object({
@@ -167,10 +183,28 @@ export function createGisClient({ url, serviceToken, fetch: fetchFn = fetch }: G
   }
 
   return {
-    // The only call made with a member's own token: used once at sign-in, never stored.
+    // The member's own token is used for these two calls at sign-in only, and never stored.
     async currentPerson(userToken: string): Promise<GisPerson & { positions: GisPosition[] }> {
       const { currentPerson: p } = await request("CurrentPerson", userToken);
       return { ...toPerson(p), positions: (p.current_positions ?? []).map((pos) => toPosition(pos, p.id)) };
+    },
+
+    async currentPersonDetails(userToken: string): Promise<ExpaDetails> {
+      const { currentPerson: p } = await request("CurrentPersonDetails", userToken);
+      return {
+        phone: p.contact_detail?.phone ?? null,
+        countryCode: p.contact_detail?.country_code ?? null,
+        contactEmail: p.contact_detail?.email ?? null,
+        email: p.email ?? null,
+        dob: p.dob ?? null,
+        academics: (p.academic_experiences ?? []).map((a) => ({
+          organisationName: a.organisation_name ?? null,
+          title: a.title ?? null,
+          backgrounds: (a.backgrounds ?? []).flatMap((b) => (b?.name ? [b.name] : [])),
+          startDate: a.start_date ?? null,
+          endDate: a.end_date ?? null,
+        })),
+      };
     },
 
     async childOffices(parentIds: number[], page = 1): Promise<{ offices: GisOffice[]; totalPages: number }> {

@@ -44,6 +44,48 @@ describe("currentPerson", () => {
   });
 });
 
+describe("currentPersonDetails", () => {
+  it("reads only the details fields with the member's token", async () => {
+    const stub = gisStub({
+      CurrentPersonDetails: () => ({
+        data: {
+          currentPerson: {
+            id: 4410286,
+            dob: "2005-03-14",
+            email: "masked@example.com",
+            contact_detail: { country_code: "+961", phone: 71234567, email: null },
+            academic_experiences: [
+              { organisation_name: "LAU", title: "BS", start_date: "2024-09-01", end_date: null, backgrounds: [{ name: "Computer Science" }, null] },
+            ],
+          },
+        },
+      }),
+    });
+    const details = await createGisClient({ url: URL, fetch: stub.fetch }).currentPersonDetails("user-token");
+    expect(details).toEqual({
+      phone: "71234567",
+      countryCode: "+961",
+      contactEmail: null,
+      email: "masked@example.com",
+      dob: "2005-03-14",
+      academics: [{ organisationName: "LAU", title: "BS", backgrounds: ["Computer Science"], startDate: "2024-09-01", endDate: null }],
+    });
+    expect(stub.calls).toMatchObject([{ operation: "CurrentPersonDetails", authorization: "user-token" }]);
+  });
+
+  it("copes with a member who has no contact or studies on file", async () => {
+    const stub = gisStub({ CurrentPersonDetails: () => ({ data: { currentPerson: { id: 1, dob: null, email: null, contact_detail: null, academic_experiences: null } } }) });
+    expect(await createGisClient({ url: URL, fetch: stub.fetch }).currentPersonDetails("user-token")).toEqual({
+      phone: null,
+      countryCode: null,
+      contactEmail: null,
+      email: null,
+      dob: null,
+      academics: [],
+    });
+  });
+});
+
 describe("service operations", () => {
   it("pages office children with the service token", async () => {
     const stub = gisStub({

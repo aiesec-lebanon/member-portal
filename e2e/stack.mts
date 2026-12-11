@@ -58,6 +58,21 @@ function graphql(operation: string, token: string, variables: Record<string, unk
     const person = people[token.replace("token-", "")];
     return { currentPerson: { id: person.id, full_name: person.name, meta: null, current_positions: [gisPosition(person)] } };
   }
+  if (operation === "CurrentPersonDetails") {
+    const person = people[token.replace("token-", "")];
+    const held = person.id === 42;
+    return {
+      currentPerson: {
+        id: person.id,
+        dob: held ? "2005-03-14" : null,
+        email: null,
+        contact_detail: held ? { country_code: "+961", phone: "71 234 567", email: "test.member@example.com" } : null,
+        academic_experiences: held
+          ? [{ organisation_name: "Lebanese American University", title: "BS", start_date: "2024-09-01", end_date: "2028-06-30", backgrounds: [{ name: "Computer Science" }] }]
+          : [],
+      },
+    };
+  }
   if (operation === "OfficeChildren") {
     const parents = variables.parentIds as number[];
     return { committees: { data: parents.includes(182) ? [office(1001)] : [], paging: { total_pages: 1 } } };

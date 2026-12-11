@@ -5,14 +5,16 @@ import { recordAudit } from "@/lib/data/audit";
 import { positionRow, storedPositions } from "@/lib/data/people";
 import type { PrismaClient } from "@/lib/generated/prisma/client";
 import type { OfficeKind } from "@/lib/generated/prisma/enums";
-import type { GisClient, GisPosition } from "@/lib/gis/client";
+import { GisError, type GisClient, type GisPosition } from "@/lib/gis/client";
+import { log } from "@/lib/log";
+import { type DetailsValues, expaUpdate, fromExpa } from "@/lib/people/details";
 
 export type SignInResult = { ok: true; personId: number; token: string; expiresAt: Date } | { ok: false; reason: "not_member" };
 
-// The member's token is used for this one GIS call and then dropped.
+// The member's token is used for these GIS calls and then dropped.
 export async function signIn(
   prisma: PrismaClient,
-  gis: Pick<GisClient, "currentPerson">,
+  gis: Pick<GisClient, "currentPerson" | "currentPersonDetails">,
   userToken: string,
   now = new Date(),
 ): Promise<SignInResult> {
@@ -39,10 +41,12 @@ export async function signIn(
     await recordAudit(prisma, { actorPersonId: person.id, action: "auth.denied", at: now });
     return { ok: false, reason: "not_member" };
   }
+  const expa = standing === "current" ? await readExpaDetails(prisma, gis, userToken, now) : null;
 
   return prisma.$transaction(async (tx) => {
-    const details = { fullName: person.fullName, optOutOfStatistics: person.optOutOfStatistics, lastActiveAt: now, purgedAt: null };
-    await tx.person.upsert({ where: { id: person.id }, create: { id: person.id, ...details }, update: details });
+    const record = { fullName: person.fullName, optOutOfStatistics: person.optOutOfStatistics, lastActiveAt: now, purgedAt: null };
+    await tx.person.upsert({ where: { id: person.id }, create: { id: person.id, ...record }, update: record });
+    if (expa) await saveExpaDetails(tx, person.id, expa);
     if (unsynced.length > 0) await saveOffices(tx, unsynced);
     for (const p of current) {
       await tx.position.upsert({ where: { id: p.id }, create: { id: p.id, ...positionRow(p) }, update: positionRow(p) });
@@ -51,6 +55,26 @@ export async function signIn(
     await recordAudit(tx, { actorPersonId: person.id, action: "auth.sign_in", meta: { standing }, at: now });
     return { ok: true as const, personId: person.id, ...session };
   });
+}
+
+// Missing details never stop a sign-in.
+async function readExpaDetails(prisma: PrismaClient, gis: Pick<GisClient, "currentPersonDetails">, token: string, now: Date) {
+  try {
+    const [raw, universities] = await Promise.all([
+      gis.currentPersonDetails(token),
+      prisma.contentItem.findMany({ where: { section: "UNIVERSITY", visible: true }, select: { id: true, title: true, note: true } }),
+    ]);
+    return fromExpa(raw, universities, now);
+  } catch (error) {
+    log.warn("sign_in.details_skipped", { cause: error instanceof GisError ? error.operation : "unexpected" });
+    return null;
+  }
+}
+
+async function saveExpaDetails(tx: Pick<PrismaClient, "personDetails">, personId: number, expa: DetailsValues) {
+  const stored = await tx.personDetails.findUnique({ where: { personId }, select: { memberFields: true } });
+  const update = expaUpdate(expa, stored?.memberFields ?? []);
+  await tx.personDetails.upsert({ where: { personId }, create: { personId, ...update }, update });
 }
 
 const underLebanon = (p: GisPosition, known: Map<number, OfficeKind>) =>
