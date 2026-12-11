@@ -1,0 +1,100 @@
+// Runs the app against an in-memory Postgres and stand-ins for AIESEC sign-in and GIS.
+import { spawn } from "node:child_process";
+import { readdirSync, readFileSync } from "node:fs";
+import { createServer, type IncomingMessage, type ServerResponse } from "node:http";
+import { join } from "node:path";
+
+import { PGlite } from "@electric-sql/pglite";
+import { PGLiteSocketServer } from "@electric-sql/pglite-socket";
+
+export const PORTS = { app: 3200, db: 54329, stub: 4010 };
+
+const pg = await PGlite.create();
+const migrations = readdirSync("prisma/migrations", { withFileTypes: true }).filter((d) => d.isDirectory()).map((d) => d.name).sort();
+for (const dir of migrations) await pg.exec(readFileSync(join("prisma/migrations", dir, "migration.sql"), "utf8"));
+await pg.exec(`INSERT INTO offices (id, name, kind, parent_id, updated_at) VALUES
+  (182, 'AIESEC in Lebanon', 'MC', NULL, now()), (1001, 'AIESEC in LAU', 'LC', 182, now())`);
+await new PGLiteSocketServer({ db: pg, port: PORTS.db, maxConnections: 20 }).start();
+
+const office = (id: number) => ({ id, name: `Office ${id}`, tag: "LC", parent: { id: 182 } });
+const people: Record<string, { id: number; officeId: number }> = { member: { id: 42, officeId: 1001 }, outsider: { id: 77, officeId: 9999 } };
+let scenario = "member";
+
+function json(res: ServerResponse, body: unknown) {
+  res.writeHead(200, { "content-type": "application/json" }).end(JSON.stringify(body));
+}
+
+async function body(req: IncomingMessage): Promise<string> {
+  let text = "";
+  for await (const chunk of req) text += chunk;
+  return text;
+}
+
+function graphql(operation: string, token: string, variables: Record<string, unknown>) {
+  if (operation === "CurrentPerson") {
+    const person = people[token.replace("token-", "")];
+    return {
+      currentPerson: {
+        id: person.id,
+        full_name: "Test Member",
+        meta: null,
+        current_positions: [
+          { id: person.id * 10, title: "Team Member", status: "active", start_date: "2026-08-01", end_date: "2027-07-31", office: office(person.officeId), role: { name: "TM" }, function: { name: "Marketing" } },
+        ],
+      },
+    };
+  }
+  if (operation === "OfficeChildren") {
+    const parents = variables.parentIds as number[];
+    return { committees: { data: parents.includes(182) ? [office(1001)] : [], paging: { total_pages: 1 } } };
+  }
+  return { memberPositions: { data: [], paging: { total_pages: 1 } } };
+}
+
+createServer(async (req, res) => {
+  const url = new URL(req.url ?? "/", `http://127.0.0.1:${PORTS.stub}`);
+  if (url.pathname === "/__scenario") {
+    scenario = url.searchParams.get("name") ?? "member";
+    return res.end("ok");
+  }
+  if (url.pathname === "/oauth/authorize") {
+    const back = new URL(url.searchParams.get("redirect_uri") ?? "");
+    back.searchParams.set("state", url.searchParams.get("state") ?? "");
+    if (scenario === "cancel") back.searchParams.set("error", "access_denied");
+    else back.searchParams.set("code", `code-${scenario}`);
+    return res.writeHead(302, { location: back.toString() }).end();
+  }
+  if (url.pathname === "/oauth/token") {
+    const code = new URLSearchParams(await body(req)).get("code") ?? "";
+    return json(res, { access_token: code.replace("code-", "token-") });
+  }
+  if (url.pathname === "/graphql") {
+    const { operationName, variables } = JSON.parse(await body(req));
+    return json(res, { data: graphql(operationName, req.headers.authorization ?? "", variables) });
+  }
+  res.writeHead(404).end();
+}).listen(PORTS.stub, "127.0.0.1");
+
+const app = spawn(process.execPath, ["node_modules/next/dist/bin/next", "dev", "-p", String(PORTS.app)], {
+  stdio: "inherit",
+  env: {
+    ...process.env,
+    DATABASE_URL: `postgresql://postgres@127.0.0.1:${PORTS.db}/postgres`,
+    GOOGLE_SCRIPT_URL: "https://script.google.com/macros/s/e2e/exec",
+    GIS_GRAPHQL_URL: `http://127.0.0.1:${PORTS.stub}/graphql`,
+    GIS_SERVICE_TOKEN: "e2e-service-token",
+    AIESEC_AUTH_URL: `http://127.0.0.1:${PORTS.stub}/oauth`,
+    AIESEC_CLIENT_ID: "e2e",
+    AIESEC_CLIENT_SECRET: "e2e-client-secret",
+    AIESEC_REDIRECT_URI: `http://localhost:${PORTS.app}/api/auth/callback`,
+    SESSION_SECRET: "e2e-session-secret-at-least-32-characters",
+    CRON_SECRET: "e2e-cron-secret-at-least-32-characters-long",
+  },
+});
+
+for (const signal of ["SIGINT", "SIGTERM"] as const) {
+  process.on(signal, () => {
+    app.kill();
+    process.exit(0);
+  });
+}
