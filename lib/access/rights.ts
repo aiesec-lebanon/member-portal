@@ -104,3 +104,35 @@ export function resolveRights(grants: Grant[], matrix: RightRow[]): Rights {
 export const inScope = (scope: Scope, officeId: number | null) => scope === "all" || (officeId !== null && scope.includes(officeId));
 
 export const hasAny = (scope: Scope) => scope === "all" || scope.length > 0;
+
+const MXP = "Member Experience";
+
+// What a role looks like as grants, for View as on test copies. National roles sit in the MC.
+export function grantsFor(role: RoleKey, officeId: number, fn: string | null): Grant[] {
+  const at = isNational(role) ? MC_OFFICE_ID : officeId;
+  const g = (tier: Tier, f: string | null): Grant => ({ tier, officeId: at, function: f });
+  switch (role) {
+    case "mcp":
+      return [g("MEMBER", "Presidency"), g("MCVP", "Presidency")];
+    case "mcvp_mxp":
+      return [g("MEMBER", MXP), g("MCVP", MXP)];
+    case "mcvp_other":
+      return [g("MEMBER", fn), g("MCVP", fn)];
+    case "mcm_im":
+      return [g("MEMBER", "Information Management"), g("PLATFORM_ADMIN", null), g("DPO", null)];
+    case "lcp":
+      return [g("MEMBER", "Presidency"), g("LCP", "Presidency")];
+    case "lcvp_mxp":
+      return [g("MEMBER", MXP), g("LCVP", MXP)];
+    case "lcvp_other":
+      return [g("MEMBER", fn), g("LCVP", fn)];
+    case "tl_mxp":
+      return [g("MEMBER", MXP), g("TEAM_LEADER", MXP)];
+    case "tl_other":
+      return [g("MEMBER", fn), g("TEAM_LEADER", fn)];
+    case "member_mxp":
+      return [g("MEMBER", MXP)];
+    default:
+      return [g("MEMBER", fn)];
+  }
+}

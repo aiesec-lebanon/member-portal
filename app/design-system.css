@@ -306,6 +306,8 @@ a.card:hover { transform: translateY(-3px); box-shadow: var(--shadow-md); }
 .me strong { display: block; font-size: 14.5px; color: var(--text); }
 .me p { flex: 1; }
 .main { padding: 32px 40px 64px; min-width: 0; }
+.view-as { position: sticky; top: 12px; z-index: 5; align-items: center; margin-bottom: 20px; }
+.view-as p { flex: 1; }
 .main:focus-visible { box-shadow: none; }
 .skip-link { position: absolute; left: 16px; top: -100px; z-index: 100; padding: 10px 16px; border-radius: var(--radius-md); background: var(--ink); color: var(--on-ink); font-weight: 600; text-decoration: none; }
 .skip-link:focus { top: 16px; }

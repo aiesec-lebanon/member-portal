@@ -1,4 +1,4 @@
-import { LogOut } from "lucide-react";
+import { Eye, LogOut } from "lucide-react";
 import type { Metadata } from "next";
 
 import { NavLink } from "@/components/app/NavLink";
@@ -6,6 +6,7 @@ import { Brand } from "@/components/ui/Brand";
 import { buttonClass } from "@/components/ui/Button";
 import { ThemeToggle } from "@/components/ui/ThemeToggle";
 import { requireActor } from "@/lib/auth/server";
+import { viewAsEnabled } from "@/lib/auth/view-as";
 import { getMyProfile } from "@/lib/data/profile";
 import { toScoreCount } from "@/lib/data/recruitment/interviews";
 import { initials, officeLabel, termOf } from "@/lib/format";
@@ -38,7 +39,7 @@ export default async function AppLayout({ children }: LayoutProps<"/app">) {
   const scope = lead ? officeLabel(lead.office) : "AIESEC in Lebanon";
   const term = lead?.current && lead.startsOn ? `Term ${termOf(lead.startsOn)}` : null;
   const toScore = recruits(actor) ? await toScoreCount(actor) : 0;
-  const nav = navFor(actor, { toScore });
+  const nav = navFor(actor, { toScore, viewAs: viewAsEnabled() });
   const avatar = initials(me.fullName);
 
   return (
@@ -120,6 +121,19 @@ export default async function AppLayout({ children }: LayoutProps<"/app">) {
           </div>
         </nav>
         <main id="main" className="main" tabIndex={-1}>
+          {actor.viewing && (
+            <div className="alert alert-warning view-as" role="status">
+              <Eye className="ic" aria-hidden />
+              <p>
+                Viewing as <strong>{actor.viewing}</strong>. Read-only.
+              </p>
+              <form action="/app/view-as/exit" method="post">
+                <button type="submit" className={buttonClass({ variant: "secondary", size: "sm" })}>
+                  Exit
+                </button>
+              </form>
+            </div>
+          )}
           {children}
         </main>
       </div>
