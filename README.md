@@ -5,7 +5,7 @@ The public recruitment site and the member portal of AIESEC in Lebanon, at [memb
 - **Public site**: home page, application form and privacy notice. Visitors apply to join a local committee (LAU or AUB).
 - **Member portal** (`/app`): members sign in with their AIESEC account. Their roles come from EXPA, so access follows the positions they hold in AIESEC in Lebanon.
 
-The portal is being built into a full HR tool in stages. This README describes the first stage, **Foundation**.
+The portal is being built into a full HR tool in stages. This README describes the first stage, **Foundation**, and **Partner offers**.
 
 ## What it does
 
@@ -18,9 +18,11 @@ The portal is being built into a full HR tool in stages. This README describes t
 | Home | Members | Role history, term by term (terms run July to June). |
 | People | LC and national leaders | Directory of the committees they lead, with search and filters. Profiles open only to the people allowed to see them (below). |
 | Your data | Members | Download everything held about you as JSON, or ask for deletion. |
+| Benefits | Current members | Discounts from partners: what you get, the code to copy, how to use it and until when. An offer can be for every committee or one LC. Ended offers disappear the day after their last day (Beirut time). Alumni don't see offers. |
+| Offer editor | MC members | Anyone with a position in the MC office adds, edits and deletes offers. Each change is in the audit log with who made it. Links must start with https://. |
 | Public site editor | Platform admin | Edit every section of the home page, page text, universities and member quotes (shown only with recorded written consent). |
 | Privacy requests | Data protection officer | Requests from members, with the one-month reply date. Completing a deletion request deletes the data. |
-| Audit log | Platform admin, DPO | Sign-ins and changes, newest first. |
+| Audit log | Platform admin, DPO | Sign-ins and changes, including partner offers, newest first. |
 | Nightly job | System | Syncs people and positions from GIS, signs out people who left, deletes expired data and clears old records. |
 
 ### Who sees what
@@ -113,6 +115,7 @@ lib/data/         every database read and write, each checked against the policy
 lib/gis/          GIS client
 lib/jobs/         nightly sync, retention and clean-up
 lib/content/      public site sections, page text and their validation
+lib/benefits/     offer categories and validation
 prisma/           schema and migrations
 tests/, e2e/      unit and database tests, end-to-end tests
 ```
@@ -129,4 +132,8 @@ Pages never import Prisma directly; a test in `tests/architecture.test.ts` enfor
 6. Performance, learning and talent
 7. Analytics and impact reporting
 8. Compliance and cases
-9. Partner benefits: offers entered by the MC and shown to members
+9. Partner benefits, next: offers from the partner portal, partner logos
+
+### Category photos
+
+Each offer card shows a photo for its category from `public/images/benefits/` (`food.png`, `learning.png`, `travel.png`, `health.png`, `shopping.png`, `services.png`). Until a photo is added, the card shows the category's icon on a coloured tile. Use 16:9 photos at least 1600 pixels wide, with no text, logos or recognisable faces.
