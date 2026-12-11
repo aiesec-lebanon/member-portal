@@ -16,7 +16,6 @@
 }
 .bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 20px; }
 .pick { display: flex; gap: 8px; }
-.pills { flex-wrap: wrap; margin-bottom: 20px; }
 .stepper { display: inline-flex; align-items: center; gap: 4px; padding: 4px; border-radius: var(--radius-full); background: var(--fill); margin-left: auto; }
 .stepper strong { padding: 0 12px; font: 600 15px/1 var(--font-sans); font-variant-numeric: tabular-nums; }
 .stepper a, .stepper span { width: 36px; height: 36px; display: grid; place-items: center; border-radius: 50%; color: var(--text-muted); }

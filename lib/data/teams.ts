@@ -19,6 +19,9 @@ export type Teams = {
   presidents: TeamMember[];
   teams: Team[];
   count: number;
+  // Leads this committee: past terms and record links. A leader of one LC is a member everywhere else.
+  leads: boolean;
+  // Leads somewhere, so the list view is open.
   leader: boolean;
 };
 
@@ -55,7 +58,8 @@ const byOffice = (a: Office, b: Office) => (a.kind === b.kind ? a.name.localeCom
 // Who held a role in one committee in one term, grouped by function. Members see names only, this term, in their own committees.
 export async function listTeams(actor: Actor, request: { officeId?: number; term?: string }, now = new Date()): Promise<Teams> {
   const leader = isDirectoryLeader(actor);
-  const scope = leader ? directoryScope(actor) : memberOffices(actor);
+  const led = directoryScope(actor);
+  const scope = led === "all" ? "all" : [...new Set([...led, ...memberOffices(actor)])];
   if (scope !== "all" && scope.length === 0) throw new Forbidden();
 
   const offices = (await db().office.findMany({ where: scope === "all" ? {} : { id: { in: scope } }, select: { id: true, name: true, kind: true } })).sort(byOffice);
@@ -70,7 +74,8 @@ export async function listTeams(actor: Actor, request: { officeId?: number; term
   ]);
 
   const currentTerm = termOf(now);
-  const terms = leader ? [...new Set(positions.flatMap((p) => termsSpanned(p, now)))].sort().reverse() : [currentTerm];
+  const leads = led === "all" || led.includes(office.id);
+  const terms = leads ? [...new Set(positions.flatMap((p) => termsSpanned(p, now)))].sort().reverse() : [currentTerm];
   const term = request.term && terms.includes(request.term) ? request.term : currentTerm;
   const [from, to] = termRange(term);
   const withKind = (p: (typeof positions)[number]): AccessPosition => ({ ...p, officeKind: office.kind });
@@ -118,6 +123,7 @@ export async function listTeams(actor: Actor, request: { officeId?: number; term
     presidents: [...presidents.values()].sort((a, b) => a.fullName.localeCompare(b.fullName)),
     teams: sorted,
     count: new Set(held.map((p) => p.personId)).size,
+    leads,
     leader,
   };
 }

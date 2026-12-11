@@ -56,7 +56,7 @@ const names = (team: { people: { fullName: string }[] } | undefined) => team?.pe
 describe("listTeams", () => {
   it("groups this term's people by function, president apart and leads first", async () => {
     const d = await listTeams(lcvpMkt, {}, now);
-    expect(d).toMatchObject({ office: { id: LAU }, term: "26.27", currentTerm: "26.27", count: 6, leader: true });
+    expect(d).toMatchObject({ office: { id: LAU }, term: "26.27", currentTerm: "26.27", count: 6, leads: true, leader: true });
     expect(d.presidents.map((p) => p.fullName)).toEqual(["Rami President"]);
     expect(d.teams.map((team) => team.fn)).toEqual(["Finance", "Marketing", "Other roles"]);
     expect(names(d.teams[1])).toEqual(["Lea Leader", "Hadi Lowercase", "Test Member"]);
@@ -77,8 +77,16 @@ describe("listTeams", () => {
     expect(open.sort()).toEqual(["Hadi Lowercase", "Lea Leader", "Test Member"]);
   });
 
+  it("shows a leader the Member Committee as members see it", async () => {
+    const d = await listTeams(lcvpMkt, { officeId: MC, term: "24.25" }, now);
+    expect(d).toMatchObject({ office: { id: MC }, term: "26.27", terms: ["26.27"], leads: false, leader: true });
+    expect(names(d.teams[0])).toEqual(["Maya Mcvp"]);
+    expect(d.teams[0].people[0].canOpen).toBe(false);
+  });
+
   it("keeps a leader to their committees, and lets a national people lead pick any", async () => {
     expect((await listTeams(lcvpMkt, { officeId: AUB }, now)).office.id).toBe(LAU);
+    expect((await listTeams(lcvpMkt, {}, now)).offices.map((o) => o.id)).toEqual([MC, LAU]);
     const d = await listTeams(mcvp, { officeId: AUB }, now);
     expect(d.offices.map((o) => o.id)).toEqual([MC, AUB, LAU]);
     expect(names(d.teams[0])).toEqual(["Ziad Aub"]);
@@ -88,7 +96,7 @@ describe("listTeams", () => {
 
   it("gives members this term's names in their LC and the Member Committee, opening only themselves", async () => {
     const d = await listTeams(member, { term: "24.25", officeId: AUB }, now);
-    expect(d).toMatchObject({ office: { id: LAU }, term: "26.27", terms: ["26.27"], leader: false });
+    expect(d).toMatchObject({ office: { id: LAU }, term: "26.27", terms: ["26.27"], leads: false, leader: false });
     expect(d.offices.map((o) => o.id)).toEqual([MC, LAU]);
     const everyone = [...d.presidents, ...d.teams.flatMap((team) => team.people)];
     expect(everyone.filter((p) => p.canOpen).map((p) => [p.fullName, p.self])).toEqual([["Test Member", true]]);

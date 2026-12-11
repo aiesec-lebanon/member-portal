@@ -16,6 +16,8 @@ function Name({ m }: { m: TeamMember }) {
 }
 
 const You = ({ m }: { m: TeamMember }) => m.self && <span className={cn("tag tag-blue", styles.you)}>You</span>;
+// More committees than this get a dropdown.
+const PILLS = 4;
 const people = (n: number) => (n === 1 ? "1 person" : `${n} people`);
 
 export async function TeamsView({ actor, params }: { actor: Actor; params: Params }) {
@@ -32,9 +34,9 @@ export async function TeamsView({ actor, params }: { actor: Actor; params: Param
         {t.leader && <ViewSwitch current="teams" />}
       </div>
 
-      {t.leader ? (
+      {(t.offices.length > 1 || t.leads) && (
         <div className={styles.bar}>
-          {t.offices.length > 1 && (
+          {t.offices.length > PILLS ? (
             <form className={styles.pick} action="/app/people">
               <select className={`select ${styles.filter}`} name="office" aria-label="Committee" defaultValue={t.office.id}>
                 {t.offices.map((o) => (
@@ -47,39 +49,41 @@ export async function TeamsView({ actor, params }: { actor: Actor; params: Param
                 Show
               </button>
             </form>
+          ) : (
+            t.offices.length > 1 && (
+              <nav className="pill-nav" aria-label="Committee">
+                {[...t.offices].sort((a, b) => Number(a.kind === "MC") - Number(b.kind === "MC")).map((o) => (
+                  <Link key={o.id} href={`/app/people?office=${o.id}`} aria-current={o.id === t.office.id ? "page" : undefined}>
+                    {officeLabel(o)}
+                  </Link>
+                ))}
+              </nav>
+            )
           )}
-          <div className={styles.stepper} role="group" aria-label="Term">
-            {older ? (
-              <Link href={at(older)} aria-label={`Term ${older}`}>
-                <ChevronLeft className="ic" aria-hidden />
-              </Link>
-            ) : (
-              <span aria-hidden="true">
-                <ChevronLeft className="ic" />
-              </span>
-            )}
-            <strong>Term {t.term}</strong>
-            {newer ? (
-              <Link href={at(newer)} aria-label={`Term ${newer}`}>
-                <ChevronRight className="ic" aria-hidden />
-              </Link>
-            ) : (
-              <span aria-hidden="true">
-                <ChevronRight className="ic" />
-              </span>
-            )}
-          </div>
+          {t.leads && (
+            <div className={styles.stepper} role="group" aria-label="Term">
+              {older ? (
+                <Link href={at(older)} aria-label={`Term ${older}`}>
+                  <ChevronLeft className="ic" aria-hidden />
+                </Link>
+              ) : (
+                <span aria-hidden="true">
+                  <ChevronLeft className="ic" />
+                </span>
+              )}
+              <strong>Term {t.term}</strong>
+              {newer ? (
+                <Link href={at(newer)} aria-label={`Term ${newer}`}>
+                  <ChevronRight className="ic" aria-hidden />
+                </Link>
+              ) : (
+                <span aria-hidden="true">
+                  <ChevronRight className="ic" />
+                </span>
+              )}
+            </div>
+          )}
         </div>
-      ) : (
-        t.offices.length > 1 && (
-          <nav className={cn("pill-nav", styles.pills)} aria-label="Committee">
-            {[...t.offices].sort((a, b) => Number(a.kind === "MC") - Number(b.kind === "MC")).map((o) => (
-              <Link key={o.id} href={`/app/people?office=${o.id}`} aria-current={o.id === t.office.id ? "page" : undefined}>
-                {officeLabel(o)}
-              </Link>
-            ))}
-          </nav>
-        )
       )}
 
       <section aria-labelledby="committee">
