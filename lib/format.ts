@@ -41,6 +41,15 @@ export function beirutDay(date: Date): Date {
   return new Date(`${new Intl.DateTimeFormat("en-CA", { timeZone: TIME_ZONE }).format(date)}T00:00:00Z`);
 }
 
+export function dayMonth(date: Date): string {
+  return new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", timeZone: TIME_ZONE }).format(date);
+}
+
+// Date-only columns are stored as midnight UTC.
+export function dayMonthUtc(date: Date): string {
+  return new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", timeZone: "UTC" }).format(date);
+}
+
 export function shortDate(date: Date): string {
   return new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: TIME_ZONE }).format(date);
 }

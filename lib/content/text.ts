@@ -1,6 +1,16 @@
 import { CONTACT_EMAIL } from "@/lib/site";
 
-export type TextDef = { group: string; label: string; hint?: string; max: number; long?: boolean; email?: boolean; optional?: boolean; value: string };
+export type TextDef = {
+  group: string;
+  label: string;
+  hint?: string;
+  max: number;
+  long?: boolean;
+  email?: boolean;
+  formLink?: boolean;
+  optional?: boolean;
+  value: string;
+};
 
 // Single pieces of page text. The value here is the default until an admin changes it.
 export const PAGE_TEXT = {
@@ -47,10 +57,19 @@ export const PAGE_TEXT = {
   "home.faqTitle": { group: "Home page", label: "Questions: heading", max: 60, value: "Before you apply" },
   "home.ctaTitle": { group: "Home page", label: "Closing call to apply: heading", max: 60, value: "Applications are open" },
   "home.ctaLead": { group: "Home page", label: "Closing call to apply: text", max: 160, value: "It takes about five minutes." },
+  "apply.formLink": {
+    group: "Apply page",
+    label: "Application form link",
+    hint: "The link from Share in AIESEC Forms, like https://forms.aieseclb.org/f/apply. Until it is set, the apply page shows the old form.",
+    optional: true,
+    formLink: true,
+    max: 120,
+    value: "",
+  },
   "apply.round": {
     group: "Apply page",
     label: "Application round notice",
-    hint: "Shown on the home and apply pages. For example: Spring round is open. Apply by 31 March. Leave empty to hide it.",
+    hint: "Shown on the home and apply pages. Leave empty to show the open round and its closing date.",
     optional: true,
     max: 120,
     value: "",

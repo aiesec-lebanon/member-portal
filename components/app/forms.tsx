@@ -109,7 +109,7 @@ export function TextField({
   max?: number;
   long?: boolean;
   required?: boolean;
-  type?: "text" | "email" | "date" | "tel";
+  type?: "text" | "email" | "date" | "tel" | "url" | "datetime-local";
   autoComplete?: string;
   inputMode?: "numeric" | "email" | "tel";
   placeholder?: string;

@@ -7,10 +7,11 @@ import { buttonClass } from "@/components/ui/Button";
 import { ThemeToggle } from "@/components/ui/ThemeToggle";
 import { requireActor } from "@/lib/auth/server";
 import { getMyProfile } from "@/lib/data/profile";
+import { toScoreCount } from "@/lib/data/recruitment/interviews";
 import { initials, officeLabel, termOf } from "@/lib/format";
 
 import { signOutAction } from "./actions";
-import { navFor } from "./nav";
+import { navFor, recruits } from "./nav";
 
 export const metadata: Metadata = { title: { default: "Member portal", template: "%s | Member portal" } };
 
@@ -36,7 +37,8 @@ export default async function AppLayout({ children }: LayoutProps<"/app">) {
   const role = actor.standing === "alumni" ? "Alumni" : (lead?.title ?? "Member");
   const scope = lead ? officeLabel(lead.office) : "AIESEC in Lebanon";
   const term = lead?.current && lead.startsOn ? `Term ${termOf(lead.startsOn)}` : null;
-  const nav = navFor(actor);
+  const toScore = recruits(actor) ? await toScoreCount(actor) : 0;
+  const nav = navFor(actor, { toScore });
   const avatar = initials(me.fullName);
 
   return (
@@ -84,7 +86,7 @@ export default async function AppLayout({ children }: LayoutProps<"/app">) {
           </div>
           <div className="nav-group">
             {nav.main.map((item) => (
-              <NavLink key={item.href} href={item.href} icon={item.icon}>
+              <NavLink key={item.href} href={item.href} icon={item.icon} count={item.count}>
                 {item.label}
               </NavLink>
             ))}

@@ -1,17 +1,23 @@
-import { Gift, Globe, House, Inbox, ScrollText, ShieldCheck, UserRound, Users } from "lucide-react";
+import { ClipboardList, Eye, Gift, Globe, House, Inbox, KeyRound, ScrollText, ShieldCheck, UserRound, Users } from "lucide-react";
 import type { ReactNode } from "react";
 
 import { type Actor, can, hasBenefits, hasDirectory } from "@/lib/access/policy";
+import { hasAny } from "@/lib/access/rights";
 
-export type NavItem = { href: string; label: string; icon: ReactNode };
+export type NavItem = { href: string; label: string; icon: ReactNode; count?: number };
+
+export const recruits = (actor: Actor) => Boolean(actor.rights && (hasAny(actor.rights.see) || hasAny(actor.rights.interview)));
 
 // Only pages that exist and that this person may open.
-export function navFor(actor: Actor): { main: NavItem[]; account: NavItem[]; admin: NavItem[] } {
+export function navFor(actor: Actor, { toScore = 0, viewAs = false } = {}): { main: NavItem[]; account: NavItem[]; admin: NavItem[] } {
   const main: NavItem[] = [{ href: "/app", label: "Home", icon: <House className="ic" aria-hidden /> }];
   if (hasDirectory(actor)) main.push({ href: "/app/people", label: "People", icon: <Users className="ic" aria-hidden /> });
   if (hasBenefits(actor)) main.push({ href: "/app/benefits", label: "Benefits", icon: <Gift className="ic" aria-hidden /> });
+  if (recruits(actor)) main.push({ href: "/app/recruitment", label: "Recruitment", icon: <ClipboardList className="ic" aria-hidden />, count: toScore });
   const admin: NavItem[] = [];
   if (can(actor, { action: "content.edit" })) admin.push({ href: "/app/admin/content", label: "Public site", icon: <Globe className="ic" aria-hidden /> });
+  if (can(actor, { action: "access.edit" })) admin.push({ href: "/app/admin/access", label: "Access", icon: <KeyRound className="ic" aria-hidden /> });
+  if (viewAs && can(actor, { action: "access.edit" })) admin.push({ href: "/app/admin/view-as", label: "View as", icon: <Eye className="ic" aria-hidden /> });
   if (can(actor, { action: "privacy.manage" })) admin.push({ href: "/app/admin/privacy", label: "Privacy requests", icon: <Inbox className="ic" aria-hidden /> });
   if (can(actor, { action: "audit.read" })) admin.push({ href: "/app/admin/audit", label: "Audit log", icon: <ScrollText className="ic" aria-hidden /> });
   const account = [

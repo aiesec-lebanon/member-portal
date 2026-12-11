@@ -1,6 +1,7 @@
 import { z } from "zod";
 
 import { EMPTY, optional, requiredText, tooLong } from "@/lib/forms";
+import { formSlug } from "@/lib/site";
 
 import { CONSENT_VERSIONS } from "./consent";
 import { PHOTOS, type PhotoKey } from "./photos";
@@ -66,9 +67,10 @@ export const quoteSchema: z.ZodType<QuoteInput> = z
 export const pageTextSchema: z.ZodType<PageText> = z.object(
   Object.fromEntries(
     PAGE_TEXT_KEYS.map((key) => {
-      const def: { max: number; optional?: boolean; email?: boolean } = PAGE_TEXT[key];
+      const def: { max: number; optional?: boolean; email?: boolean; formLink?: boolean } = PAGE_TEXT[key];
       const base = z.string().trim().max(def.max, tooLong(def.max));
       if (def.email) return [key, base.pipe(z.email("Use a full email address."))];
+      if (def.formLink) return [key, base.refine((v) => v === "" || formSlug(v) !== null, "Use the form's link from AIESEC Forms, like https://forms.aieseclb.org/f/apply.")];
       return [key, def.optional ? base : base.min(1, EMPTY)];
     }),
   ) as Record<keyof PageText, z.ZodType<string>>,
