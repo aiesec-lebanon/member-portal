@@ -3,7 +3,10 @@
 import Link from "next/link";
 import { useEffect, useState, useSyncExternalStore } from "react";
 
+import { buttonClass } from "@/components/ui/Button";
 import { CONSENT_COOKIE, CONSENT_MAX_AGE_SECONDS, COOKIE_POLICY_VERSION } from "@/lib/cookie-policy";
+
+import styles from "./cookie-consent.module.css";
 
 const OPEN_EVENT = "ail:open-cookie-panel";
 const CHANGE_EVENT = "ail:cookie-consent-change";
@@ -32,11 +35,8 @@ function save(allow: boolean) {
   window.dispatchEvent(new Event(CHANGE_EVENT));
 }
 
-const BUTTON =
-  "h-11 rounded-xl border-2 border-primary bg-white px-5 text-sm font-semibold text-primary transition-colors hover:bg-primary hover:text-white cursor-pointer";
-
 const CATEGORIES = [
-  ["Strictly necessary", "Needed for the site to work. Here, only remembering your cookie choice.", "Always on"],
+  ["Strictly necessary", "Needed for the site to work: remembering your cookie choice, and keeping members signed in.", "Always on"],
   ["Performance", "Tell us how visitors use a site, so we can improve it.", "Not used on this site"],
   ["Marketing", "Help decide which offers may be relevant to you and tailor ads on other sites.", "Not used on this site"],
 ];
@@ -61,45 +61,45 @@ export default function CookieConsent() {
   };
 
   return (
-    <section aria-labelledby="cookie-title" className="fixed inset-x-0 bottom-0 z-[100] p-3 md:p-6">
-      <div className="mx-auto max-h-[85vh] max-w-4xl overflow-y-auto rounded-2xl border border-slate-200 bg-white p-6 text-slate-700 shadow-premium">
-        <h2 id="cookie-title" className="text-lg font-bold text-text">
-          {panel ? "Cookie preferences" : "Cookies"}
-        </h2>
+    <section aria-labelledby="cookie-title" className={styles.banner}>
+      <div className={`card ${styles.box}`}>
+        <h2 id="cookie-title">{panel ? "Cookie preferences" : "Cookies"}</h2>
         {panel ? (
           <>
-            <p className="mt-2 text-sm">
-              Some cookies are needed to make the site work and cannot be turned off. For anything else we
-              would need your consent. You can change your choice at any time with the <strong>Cookies</strong> link
-              at the bottom of the page.
+            <p>
+              Some cookies are needed to make the site work and cannot be turned off. For anything else we would need
+              your consent. You can change your choice at any time with Cookie settings, at the foot of the home page or
+              in the privacy notice.
             </p>
-            <table className="mt-3 w-full text-left text-sm">
+            <table className={styles.table}>
               <tbody>
                 {CATEGORIES.map(([name, what, status]) => (
-                  <tr key={name} className="border-b border-slate-100 align-top">
-                    <th scope="row" className="py-2 pr-3 font-semibold text-text">{name}</th>
-                    <td className="py-2 pr-3">{what}</td>
-                    <td className="py-2">{status}</td>
+                  <tr key={name}>
+                    <th scope="row">{name}</th>
+                    <td>{what}</td>
+                    <td>{status}</td>
                   </tr>
                 ))}
               </tbody>
             </table>
           </>
         ) : (
-          <p className="mt-2 text-sm">
-            AIESEC in Lebanon uses only one <strong>strictly necessary</strong> cookie on the membership portal,
-            to remember your cookie choice. We do not use analytics or marketing cookies here. You can change
-            your mind at any time with the <strong>Cookies</strong> link at the bottom of the page.{" "}
-            <Link href="/privacy" className="font-semibold text-primary underline">
-              Privacy Notice
-            </Link>
+          <p>
+            AIESEC in Lebanon uses only <strong>strictly necessary</strong> cookies on the membership portal: one
+            remembers your cookie choice, and members who sign in get two more that keep the sign-in safe and keep them
+            signed in. We do not use analytics or marketing cookies. You can change your mind at any time with Cookie
+            settings, at the foot of the home page or in the privacy notice. <Link href="/privacy">Privacy notice</Link>
           </p>
         )}
-        <div className="mt-4 flex flex-wrap gap-3">
-          <button type="button" className={BUTTON} onClick={() => choose(true)}>Allow all</button>
-          <button type="button" className={BUTTON} onClick={() => choose(false)}>Reject all</button>
+        <div className={styles.actions}>
+          <button type="button" className={buttonClass({ variant: "secondary" })} onClick={() => choose(true)}>
+            Allow all
+          </button>
+          <button type="button" className={buttonClass({ variant: "secondary" })} onClick={() => choose(false)}>
+            Reject all
+          </button>
           {!panel && (
-            <button type="button" className={BUTTON} onClick={() => setPanel(true)}>
+            <button type="button" className={buttonClass({ variant: "ghost" })} onClick={() => setPanel(true)}>
               Learn more / choose preferences
             </button>
           )}
@@ -112,7 +112,7 @@ export default function CookieConsent() {
 export function CookieSettingsButton({ className }: { className?: string }) {
   return (
     <button type="button" className={className} onClick={() => window.dispatchEvent(new Event(OPEN_EVENT))}>
-      Cookies
+      Cookie settings
     </button>
   );
 }
