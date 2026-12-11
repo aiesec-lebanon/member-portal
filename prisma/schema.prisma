@@ -92,6 +92,48 @@ enum LeaveReason {
   OTHER
 }
 
+enum MeetingKind {
+  GENERAL_ASSEMBLY
+  TEAM
+  LEADERSHIP
+  TRAINING
+  EVENT
+  OTHER
+}
+
+enum Audience {
+  ALL
+  TEAM
+  LEADERS
+}
+
+enum AttendanceMark {
+  PRESENT
+  LATE
+  EXCUSED
+  ABSENT
+}
+
+enum HourCategory {
+  PROJECT
+  EVENT
+  TRAINING
+  ADMIN
+  OTHER
+}
+
+enum HourStatus {
+  PENDING
+  CONFIRMED
+  DECLINED
+}
+
+enum AwayReason {
+  EXAMS
+  TRAVEL
+  PERSONAL
+}
+
 enum OfferCategory {
   FOOD
   LEARNING
@@ -120,6 +162,12 @@ model Person {
   journeys        Journey[]        @relation("JourneyPerson")
   buddyOf         Journey[]        @relation("JourneyBuddy")
   tasksDone       JourneyTask[]
+  meetingsMade    Meeting[]
+  invites         MeetingInvite[]  @relation("Invitee")
+  marksGiven      MeetingInvite[]  @relation("MarkedBy")
+  hourLogs        HourLog[]        @relation("HourPerson")
+  hoursDecided    HourLog[]        @relation("HourDecider")
+  awayPeriods     AwayPeriod[]
 
   @@map("people")
 }
@@ -141,6 +189,8 @@ model Office {
   applications Application[]
   journeySetup JourneyTaskSetup[]
   journeys     Journey[]
+  meetings     Meeting[]
+  hourLogs     HourLog[]
   updatedAt    DateTime               @updatedAt @map("updated_at")
 
   @@index([parentId])
@@ -576,4 +626,85 @@ model Handover {
   updatedAt  DateTime @updatedAt @map("updated_at")
 
   @@map("handovers")
+}
+
+/// A committee meeting. Who is expected is copied into invites when it is planned.
+model Meeting {
+  id          String          @id @default(uuid()) @db.Uuid
+  officeId    Int             @map("office_id")
+  office      Office          @relation(fields: [officeId], references: [id])
+  audience    Audience
+  /// The function team, when the audience is one team.
+  team        String?
+  kind        MeetingKind
+  title       String
+  startsAt    DateTime        @map("starts_at")
+  endsAt      DateTime        @map("ends_at")
+  place       String?
+  link        String?
+  agenda      String?
+  createdById Int?            @map("created_by_id")
+  createdBy   Person?         @relation(fields: [createdById], references: [id], onDelete: SetNull)
+  cancelledAt DateTime?       @map("cancelled_at")
+  createdAt   DateTime        @default(now()) @map("created_at")
+  updatedAt   DateTime        @updatedAt @map("updated_at")
+  invites     MeetingInvite[]
+
+  @@index([officeId, startsAt])
+  @@map("meetings")
+}
+
+model MeetingInvite {
+  meetingId  String          @map("meeting_id") @db.Uuid
+  meeting    Meeting         @relation(fields: [meetingId], references: [id], onDelete: Cascade)
+  personId   Int             @map("person_id")
+  person     Person          @relation("Invitee", fields: [personId], references: [id], onDelete: Cascade)
+  mark       AttendanceMark?
+  markedById Int?            @map("marked_by_id")
+  markedBy   Person?         @relation("MarkedBy", fields: [markedById], references: [id], onDelete: SetNull)
+  markedAt   DateTime?       @map("marked_at")
+
+  @@id([meetingId, personId])
+  @@index([personId])
+  @@map("meeting_invites")
+}
+
+/// Volunteer hours a member logs for work outside meetings. Meeting hours come from attendance.
+model HourLog {
+  id          String       @id @default(uuid()) @db.Uuid
+  personId    Int          @map("person_id")
+  person      Person       @relation("HourPerson", fields: [personId], references: [id], onDelete: Cascade)
+  officeId    Int          @map("office_id")
+  office      Office       @relation(fields: [officeId], references: [id])
+  /// The member's function when they logged it, so the right leader confirms it.
+  function    String?
+  workedOn    DateTime     @map("worked_on") @db.Date
+  minutes     Int          @db.SmallInt
+  what        String
+  category    HourCategory
+  status      HourStatus   @default(PENDING)
+  decidedById Int?         @map("decided_by_id")
+  decidedBy   Person?      @relation("HourDecider", fields: [decidedById], references: [id], onDelete: SetNull)
+  decidedAt   DateTime?    @map("decided_at")
+  note        String?
+  createdAt   DateTime     @default(now()) @map("created_at")
+
+  @@index([personId, workedOn])
+  @@index([officeId, status])
+  @@map("hour_logs")
+}
+
+/// When a member can't take part, so leaders plan around it.
+model AwayPeriod {
+  id        String     @id @default(uuid()) @db.Uuid
+  personId  Int        @map("person_id")
+  person    Person     @relation(fields: [personId], references: [id], onDelete: Cascade)
+  startsOn  DateTime   @map("starts_on") @db.Date
+  endsOn    DateTime   @map("ends_on") @db.Date
+  reason    AwayReason
+  note      String?
+  createdAt DateTime   @default(now()) @map("created_at")
+
+  @@index([personId, endsOn])
+  @@map("away_periods")
 }

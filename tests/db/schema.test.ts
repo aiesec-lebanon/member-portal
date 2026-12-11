@@ -70,16 +70,16 @@ describe("database schema", () => {
     const rights = await t.prisma.accessRight.findMany({ orderBy: [{ role: "asc" }, { right: "asc" }] });
     const byRole = Object.groupBy(rights, (r) => r.role);
     expect(Object.fromEntries(Object.entries(byRole).map(([role, rows]) => [role, rows!.map((r) => r.right).join(" ")]))).toEqual({
-      lcp: "interview move onboard onboard_setup see setup",
-      lcvp_mxp: "interview move onboard onboard_setup see setup",
-      lcvp_other: "interview",
+      lcp: "attendance interview meet move onboard onboard_setup see setup",
+      lcvp_mxp: "attendance interview meet move onboard onboard_setup see setup",
+      lcvp_other: "interview meet",
       mcm_im: "admin",
-      mcp: "admin interview move onboard onboard_setup rounds see setup",
-      mcvp_mxp: "admin interview move onboard onboard_setup rounds see setup",
-      mcvp_other: "interview",
+      mcp: "admin attendance interview meet move onboard onboard_setup rounds see setup",
+      mcvp_mxp: "admin attendance interview meet move onboard onboard_setup rounds see setup",
+      mcvp_other: "interview meet",
       member_mxp: "interview onboard see",
-      tl_mxp: "interview move onboard see",
-      tl_other: "interview",
+      tl_mxp: "attendance interview meet move onboard see",
+      tl_other: "interview meet",
     });
   });
 
@@ -118,6 +118,26 @@ describe("database schema", () => {
     await t.prisma.person.delete({ where: { id: 502 } });
     expect(await t.prisma.exitSurvey.count()).toBe(0);
     await t.pg.exec(`DELETE FROM journey_task_setups WHERE office_id = 9002; DELETE FROM offices WHERE id = 9002`);
+  });
+
+  it("refuses meetings that end before they start, odd hour amounts and away days that end first", async () => {
+    await t.pg.exec(`INSERT INTO offices (id, name, kind, updated_at) VALUES (9003, 'AIESEC in Test', 'LC', now())`);
+    await t.prisma.person.create({ data: { id: 503, fullName: "Member" } });
+    const meeting = (startsAt: string, endsAt: string, link: string | null = null) =>
+      t.prisma.meeting.create({ data: { officeId: 9003, audience: "ALL", kind: "TEAM", title: "Weekly", startsAt: new Date(startsAt), endsAt: new Date(endsAt), link } });
+    await expect(meeting("2026-12-17T16:00:00Z", "2026-12-17T15:00:00Z")).rejects.toThrow();
+    await expect(meeting("2026-12-17T16:00:00Z", "2026-12-17T17:00:00Z", "http://meet.example.org")).rejects.toThrow();
+    await expect(t.prisma.meeting.create({ data: { officeId: 9003, audience: "TEAM", kind: "TEAM", title: "Weekly", startsAt: new Date("2026-12-17T16:00:00Z"), endsAt: new Date("2026-12-17T17:00:00Z") } })).rejects.toThrow();
+    const hours = (minutes: number) => t.prisma.hourLog.create({ data: { personId: 503, officeId: 9003, workedOn: new Date("2026-12-10"), minutes, what: "Calls", category: "PROJECT" } });
+    await expect(hours(45)).rejects.toThrow();
+    await expect(hours(780)).rejects.toThrow();
+    await expect(t.prisma.hourLog.create({ data: { personId: 503, officeId: 9003, workedOn: new Date("2026-12-10"), minutes: 60, what: "Calls", category: "PROJECT", status: "CONFIRMED" } })).rejects.toThrow();
+    const away = t.prisma.awayPeriod.create({ data: { personId: 503, startsOn: new Date("2026-12-20"), endsOn: new Date("2026-12-19"), reason: "EXAMS" } });
+    await expect(away).rejects.toThrow();
+    await hours(90);
+    await t.prisma.person.delete({ where: { id: 503 } });
+    expect(await t.prisma.hourLog.count()).toBe(0);
+    await t.pg.exec(`DELETE FROM offices WHERE id = 9003`);
   });
 
   it("removes sessions and positions with the person", async () => {

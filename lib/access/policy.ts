@@ -14,7 +14,9 @@ export type Check =
   | { action: "content.edit" | "access.edit" | "audit.read" | "privacy.manage" | "benefits.manage" | "recruit.rounds" }
   // A null office is an application no committee matched: national roles only.
   | { action: "recruit.see" | "recruit.move" | "recruit.interview" | "recruit.setup"; officeId: number | null }
-  | { action: "onboard.manage" | "onboard.setup"; officeId: number };
+  | { action: "onboard.manage" | "onboard.setup" | "meet.run" | "meet.attendance"; officeId: number }
+  // Logged hours go to the leaders of the member's function, the LCP, and people leads.
+  | { action: "hours.confirm"; officeId: number; function: string | null };
 
 export class Forbidden extends Error {
   constructor() {
@@ -105,6 +107,18 @@ export function can(actor: Actor, check: Check): boolean {
       return inScope(rightsOf(actor).onboard, check.officeId);
     case "onboard.setup":
       return inScope(rightsOf(actor).onboardSetup, check.officeId);
+    case "meet.run":
+      return inScope(rightsOf(actor).meet, check.officeId);
+    case "meet.attendance":
+      return inScope(rightsOf(actor).attendance, check.officeId);
+    case "hours.confirm":
+      return (
+        inScope(rightsOf(actor).attendance, check.officeId) ||
+        (actor.standing === "current" &&
+          actor.grants.some(
+            (g) => g.officeId === check.officeId && (g.tier === "LCP" || (["TEAM_LEADER", "LCVP", "MCVP"].includes(g.tier) && norm(g.function) === norm(check.function))),
+          ))
+      );
   }
 }
 
