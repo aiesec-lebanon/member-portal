@@ -14,7 +14,7 @@
 .prose h2:first-child { margin-top: 0; }
 .prose p, .prose li { font-size: 16.5px; line-height: 1.65; }
 .prose p + p, .prose ul + p, .prose table + p { margin-top: 12px; }
-.prose ul { padding-left: 20px; display: grid; gap: 10px; margin: 12px 0 0; }
+.prose ul { padding-left: 20px; list-style: disc; display: grid; gap: 10px; margin: 12px 0 0; }
 .basis { margin-top: 16px; display: grid; gap: 12px; }
 .basis article { display: grid; grid-template-columns: 1fr auto; gap: 4px 16px; padding: 16px 18px; border: 1px solid var(--border); border-radius: var(--radius-md); background: var(--surface); }
 .basis h3 { font: 700 15.5px/1.4 var(--font-sans); }
