@@ -5,6 +5,7 @@ import { redirect } from "next/navigation";
 import { cache } from "react";
 
 import type { Actor } from "@/lib/access/policy";
+import { resolveRights } from "@/lib/access/rights";
 import { resolveAccess } from "@/lib/access/roles";
 import { exchangeCode, type OAuthConfig } from "@/lib/auth/oauth";
 import { ADMIN_IDLE_MS, findSession, revokeSession, SESSION_COOKIE } from "@/lib/auth/session";
@@ -52,13 +53,14 @@ export type SignedIn = Actor & { idleMs: number };
 export const getActor = cache(async (): Promise<SignedIn | null> => {
   const session = await findSession(db(), (await cookies()).get(SESSION_COOKIE)?.value);
   if (!session) return null;
-  const [positions, rules] = await Promise.all([
+  const [positions, rules, matrix] = await Promise.all([
     storedPositions(db(), session.personId),
     db().roleRule.findMany({ where: { active: true } }),
+    db().accessRight.findMany(),
   ]);
   const { standing, grants } = resolveAccess(positions, rules, new Date());
   if (standing === "none") return null;
-  return { personId: session.personId, standing, grants, idleMs: session.idleMs };
+  return { personId: session.personId, standing, grants, rights: resolveRights(grants, matrix), idleMs: session.idleMs };
 });
 
 // Admin areas also need activity in the last 30 minutes.

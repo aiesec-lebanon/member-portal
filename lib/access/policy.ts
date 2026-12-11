@@ -1,7 +1,9 @@
 import { MC_OFFICE_ID } from "@/lib/access/offices";
+import { inScope, NO_RIGHTS, type Rights } from "@/lib/access/rights";
 import type { Access, Grant } from "@/lib/access/roles";
 
-export type Actor = { personId: number; standing: Exclude<Access["standing"], "none">; grants: Grant[] };
+// Rights come from the Access page; without them only the tiers count.
+export type Actor = { personId: number; standing: Exclude<Access["standing"], "none">; grants: Grant[]; rights?: Rights };
 
 // Every position the person has held, so leaders keep seeing their office's history.
 export type PersonScope = { personId: number; positions: { officeId: number; function: string | null }[] };
@@ -9,7 +11,9 @@ export type PersonScope = { personId: number; positions: { officeId: number; fun
 export type Check =
   // person.private covers the emergency contact and last sign-in.
   | { action: "person.read" | "person.private"; person: PersonScope }
-  | { action: "content.edit" | "rules.edit" | "audit.read" | "privacy.manage" | "benefits.manage" };
+  | { action: "content.edit" | "access.edit" | "audit.read" | "privacy.manage" | "benefits.manage" | "recruit.rounds" }
+  // A null office is an application no committee matched: national roles only.
+  | { action: "recruit.see" | "recruit.move" | "recruit.interview" | "recruit.setup"; officeId: number | null };
 
 export class Forbidden extends Error {
   constructor() {
@@ -23,6 +27,7 @@ const PEOPLE_FUNCTIONS = new Set(["talent management", "member experience", "pre
 
 const norm = (value: string | null) => (value ?? "").trim().toLowerCase();
 const isPeopleFunction = (fn: string | null) => PEOPLE_FUNCTIONS.has(norm(fn));
+const rightsOf = (actor: Actor) => (actor.standing === "current" ? (actor.rights ?? NO_RIGHTS) : NO_RIGHTS);
 const has = (actor: Actor, ...tiers: Grant["tier"][]) => actor.grants.some((g) => tiers.includes(g.tier));
 
 // Offices whose directory (names and roles) the actor may list; "all" for the MC.
@@ -78,13 +83,23 @@ export function can(actor: Actor, check: Check): boolean {
     case "person.private":
       return canSeePrivate(actor, check.person);
     case "content.edit":
-    case "rules.edit":
-      return has(actor, "PLATFORM_ADMIN");
+    case "access.edit":
+      return has(actor, "PLATFORM_ADMIN") || rightsOf(actor).admin;
     case "audit.read":
     case "privacy.manage":
       return has(actor, "PLATFORM_ADMIN", "DPO");
     case "benefits.manage":
       return actor.standing === "current" && actor.grants.some((g) => g.officeId === MC_OFFICE_ID);
+    case "recruit.rounds":
+      return rightsOf(actor).rounds;
+    case "recruit.see":
+      return inScope(rightsOf(actor).see, check.officeId);
+    case "recruit.move":
+      return inScope(rightsOf(actor).move, check.officeId);
+    case "recruit.interview":
+      return inScope(rightsOf(actor).interview, check.officeId);
+    case "recruit.setup":
+      return check.officeId !== null && inScope(rightsOf(actor).setup, check.officeId);
   }
 }
 
