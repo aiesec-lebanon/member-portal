@@ -42,3 +42,4 @@ next-env.d.ts
 
 # 10x-team planning notes (local only)
 /.10x/
+/cook/
