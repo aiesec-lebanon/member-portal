@@ -87,6 +87,27 @@ for (const view of VIEWS) {
       await expectAccessible(page, href!);
     });
 
+    test("a newcomer's and a leaver's pages", async ({ page, request }) => {
+      for (const who of ["newcomer", "outgoing"] as const) {
+        await page.context().clearCookies();
+        await signInAs(page, request, who);
+        await expectAccessible(page, "/app");
+        const checklist = await page.getByRole("link", { name: "Open checklist" }).getAttribute("href");
+        for (const path of [checklist!, "/app/handover"]) await expectAccessible(page, path);
+      }
+    });
+
+    test("onboarding pages", async ({ page, request }) => {
+      // A newcomer's checklist opens when they first sign in.
+      await signInAs(page, request, "newcomer");
+      await page.context().clearCookies();
+      await signInAs(page, request, "mxp");
+      for (const path of ["/app/onboarding", "/app/onboarding?kind=leaving", "/app/onboarding?show=finished", "/app/onboarding/setup"]) await expectAccessible(page, path);
+      await page.goto("/app/onboarding");
+      const person = await page.getByRole("link", { name: /Nadia Haddad/ }).getAttribute("href");
+      await expectAccessible(page, person!);
+    });
+
     test("national recruitment pages", async ({ page, request }) => {
       await signInAs(page, request, "mcvp");
       for (const path of ["/app/recruitment", "/app/recruitment?lc=none", "/app/recruitment/cvs"]) await expectAccessible(page, path);

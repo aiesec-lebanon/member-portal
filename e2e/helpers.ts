@@ -5,7 +5,7 @@ import { type APIRequestContext, expect, type Page, test } from "@playwright/tes
 const STUB = "http://127.0.0.1:4010";
 export const CRON_SECRET = "e2e-cron-secret-at-least-32-characters-long";
 
-export async function signInAs(page: Page, request: APIRequestContext, who: "member" | "leader" | "admin" | "leaver" | "mxp" | "mcvp") {
+export async function signInAs(page: Page, request: APIRequestContext, who: "member" | "leader" | "admin" | "leaver" | "mxp" | "mcvp" | "newcomer" | "outgoing") {
   // Sign-ins are rate limited per address, so each test signs in from its own.
   await page.context().setExtraHTTPHeaders({ "x-real-ip": `e2e-${test.info().testId}` });
   await request.get(`${STUB}/__scenario?name=${who}`);

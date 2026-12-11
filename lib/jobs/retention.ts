@@ -18,9 +18,11 @@ export async function revokeLeavers(prisma: PrismaClient, now = new Date()): Pro
   return leavers.length ? revokePersonSessions(prisma, leavers, now) : 0;
 }
 
-// Name, EXPA id and role history stay as the legacy record.
-export async function erasePersonalData(tx: Pick<PrismaClient, "session" | "person" | "personDetails">, ids: number[], now: Date) {
+// Name, EXPA id, role history and handovers stay as the legacy record.
+export async function erasePersonalData(tx: Pick<PrismaClient, "session" | "person" | "personDetails" | "journey">, ids: number[], now: Date) {
   await tx.session.deleteMany({ where: { personId: { in: ids } } });
+  await tx.journey.deleteMany({ where: { personId: { in: ids } } });
+  await tx.journey.updateMany({ where: { buddyId: { in: ids } }, data: { buddyId: null } });
   await tx.personDetails.deleteMany({ where: { personId: { in: ids } } });
   await tx.person.updateMany({ where: { id: { in: ids } }, data: { lastActiveAt: null, optOutOfStatistics: false, purgedAt: now } });
 }

@@ -46,6 +46,12 @@ export default async function YourDataPage(props: PageProps<"/app/privacy">) {
             </dd>
             <dt>Emergency contact</dt>
             <dd>If you add one.</dd>
+            <dt>Checklists</dt>
+            <dd>Your first weeks and your last, with your exit survey answers.</dd>
+            <dt>Handovers</dt>
+            <dd>
+              What you wrote for the next person in each role. <Link href="/app/handover">Edit</Link>
+            </dd>
             <dt>Sign-ins</dt>
             <dd>When you signed in.</dd>
             <dt>Security log</dt>
@@ -68,7 +74,10 @@ export default async function YourDataPage(props: PageProps<"/app/privacy">) {
           <h2 id="erase-title" className="t-h3">
             Delete my data
           </h2>
-          <p>We delete your details and sign-ins and sign you out. Your name and past roles stay in AIESEC in Lebanon&apos;s history.</p>
+          <p>
+            We delete your details, sign-ins, checklists and exit survey answers and sign you out. Your name, past roles and handovers stay in AIESEC in Lebanon&apos;s
+            history.
+          </p>
           {erasure ? (
             <div className={cn("alert alert-info", styles.confirm)} role="status">
               <Clock className="ic" aria-hidden />

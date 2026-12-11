@@ -54,6 +54,16 @@ const BASES = [
     text: "Your phone number, personal email, university, field of study and graduation year, so your committee can reach and support you. We copy them from EXPA at each sign-in, except any you changed in the portal. Changes in the portal never go back to EXPA.",
   },
   {
+    title: "Joining and leaving",
+    basis: "Your membership, Art. 6(1)(b)",
+    text: "When your first role starts, or your last one ends, we open a checklist of tasks for you and your committee's member experience team, who may also name a buddy for you. What you write in a handover is shown to the people who take the same role after you.",
+  },
+  {
+    title: "Your exit survey",
+    basis: "Legitimate interest, Art. 6(1)(f)",
+    text: "Only if you answer it: why you're leaving, whether you'd recommend AIESEC and anything else you add. Your committee's president and member experience team see your answers with your name, so they can improve the experience for others.",
+  },
+  {
     title: "Your emergency contact",
     basis: "Legitimate interest, Art. 6(1)(f)",
     text: "Only if you add one: their name, how they relate to you and their phone number, so we can reach them if something happens to you at an AIESEC activity. Please tell them you shared their details.",

@@ -20,7 +20,8 @@ await new PGLiteSocketServer({ db: pg, port: PORTS.db, maxConnections: 20 }).sta
 const NAMES: Record<number, string> = { 1002: "AIESEC in AUB" };
 const office = (id: number) =>
   id === 182 ? { id, name: "AIESEC in Lebanon", tag: "MC", parent: null } : { id, name: NAMES[id] ?? `Office ${id}`, tag: "LC", parent: { id: id === 9999 ? 500 : 182 } };
-type StubPerson = { id: number; name: string; officeId: number; title: string; role: string; fn: string };
+type StubPerson = { id: number; name: string; officeId: number; title: string; role: string; fn: string; startsOn?: string; endsOn?: string };
+const daysFromToday = (days: number) => new Date(Date.now() + days * 86_400_000).toISOString().slice(0, 10);
 const people: Record<string, StubPerson> = {
   member: { id: 42, name: "Test Member", officeId: 1001, title: "Team Member", role: "TM", fn: "Marketing" },
   leader: { id: 43, name: "Lea Leader", officeId: 1001, title: "LCVP Marketing", role: "LCVP", fn: "Marketing" },
@@ -29,6 +30,8 @@ const people: Record<string, StubPerson> = {
   outsider: { id: 77, name: "Out Sider", officeId: 9999, title: "Team Member", role: "TM", fn: "Marketing" },
   mxp: { id: 47, name: "Rami Khoury", officeId: 1002, title: "LCVP Member Experience", role: "LCVP", fn: "Member Experience" },
   mcvp: { id: 48, name: "Hala Itani", officeId: 182, title: "MCVP Member Experience", role: "MCVP", fn: "Member Experience" },
+  newcomer: { id: 49, name: "Nadia Haddad", officeId: 1002, title: "Team Member", role: "TM", fn: "Marketing", startsOn: daysFromToday(-10) },
+  outgoing: { id: 50, name: "Omar Saleh", officeId: 1002, title: "Team Leader", role: "TL", fn: "Marketing", startsOn: "2025-08-01", endsOn: daysFromToday(-3) },
 };
 const finance: StubPerson = { id: 44, name: "Sara Finance", officeId: 1001, title: "Team Member", role: "TM", fn: "Finance" };
 
@@ -36,8 +39,8 @@ const gisPosition = (p: StubPerson) => ({
   id: p.id * 10,
   title: p.title,
   status: "active",
-  start_date: "2026-08-01",
-  end_date: "2027-07-31",
+  start_date: p.startsOn ?? "2026-08-01",
+  end_date: p.endsOn ?? "2027-07-31",
   office: office(p.officeId),
   role: { name: p.role },
   function: { name: p.fn },

@@ -1,4 +1,4 @@
-import { ClipboardList, Eye, Gift, Globe, House, Inbox, KeyRound, ScrollText, ShieldCheck, UserRound, Users } from "lucide-react";
+import { ClipboardList, Eye, Gift, Globe, House, Inbox, KeyRound, NotebookPen, ScrollText, ShieldCheck, Sprout, UserRound, Users } from "lucide-react";
 import type { ReactNode } from "react";
 
 import { type Actor, can, hasBenefits, hasDirectory } from "@/lib/access/policy";
@@ -14,6 +14,8 @@ export function navFor(actor: Actor, { toScore = 0, viewAs = false } = {}): { ma
   if (hasDirectory(actor)) main.push({ href: "/app/people", label: "People", icon: <Users className="ic" aria-hidden /> });
   if (hasBenefits(actor)) main.push({ href: "/app/benefits", label: "Benefits", icon: <Gift className="ic" aria-hidden /> });
   if (recruits(actor)) main.push({ href: "/app/recruitment", label: "Recruitment", icon: <ClipboardList className="ic" aria-hidden />, count: toScore });
+  if (actor.rights && hasAny(actor.rights.onboard)) main.push({ href: "/app/onboarding", label: "Onboarding", icon: <Sprout className="ic" aria-hidden /> });
+  main.push({ href: "/app/handover", label: "Handover", icon: <NotebookPen className="ic" aria-hidden /> });
   const admin: NavItem[] = [];
   if (can(actor, { action: "content.edit" })) admin.push({ href: "/app/admin/content", label: "Public site", icon: <Globe className="ic" aria-hidden /> });
   if (can(actor, { action: "access.edit" })) admin.push({ href: "/app/admin/access", label: "Access", icon: <KeyRound className="ic" aria-hidden /> });

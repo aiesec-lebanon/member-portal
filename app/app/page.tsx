@@ -5,10 +5,13 @@ import { RoleHistory } from "@/components/app/RoleHistory";
 import { ButtonLink, buttonClass } from "@/components/ui/Button";
 import { requireActor } from "@/lib/auth/server";
 import { detailsPrompt } from "@/lib/data/details";
+import { hasHandover } from "@/lib/data/handovers";
+import { myJourneys } from "@/lib/data/onboarding";
 import { getMyProfile } from "@/lib/data/profile";
 import { firstName, greeting } from "@/lib/format";
 import { cn } from "@/lib/utils";
 
+import { JourneyCards } from "./JourneyCards";
 import { putOffDetailsAction } from "./profile/details/actions";
 import styles from "./member-home.module.css";
 
@@ -16,8 +19,10 @@ export const metadata: Metadata = { title: "Home" };
 
 export default async function HomePage() {
   const actor = await requireActor();
-  const [me, prompt] = await Promise.all([getMyProfile(actor), detailsPrompt(actor)]);
+  const [me, prompt, journeys, handoverWritten] = await Promise.all([getMyProfile(actor), detailsPrompt(actor), myJourneys(actor), hasHandover(actor)]);
   const now = new Date();
+  // A newcomer's checklist already asks them to check their details.
+  const nudge = prompt && !journeys.own.some((j) => j.kind === "ONBOARDING");
 
   return (
     <>
@@ -29,7 +34,7 @@ export default async function HomePage() {
         </div>
       </div>
 
-      {prompt && (
+      {nudge && (
         <section className={cn("card max-w-3xl", styles.nudge)} aria-labelledby="nudge">
           <ClipboardList className="ic" aria-hidden />
           <div>
@@ -46,6 +51,8 @@ export default async function HomePage() {
           </form>
         </section>
       )}
+
+      <JourneyCards journeys={journeys} handoverWritten={handoverWritten} />
 
       <section className="card max-w-3xl" aria-labelledby="roles">
         <div className="card-head">

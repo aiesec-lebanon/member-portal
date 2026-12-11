@@ -9,7 +9,7 @@ import { erasePersonalData } from "@/lib/jobs/retention";
 // Everything held about the signed-in person, for their own download.
 export async function exportMyData(actor: Actor) {
   const id = actor.personId;
-  const [person, details, positions, sessions, requests, activity] = await Promise.all([
+  const [person, details, positions, sessions, requests, activity, journeys, handovers] = await Promise.all([
     db().person.findUnique({
       where: { id },
       select: { id: true, fullName: true, optOutOfStatistics: true, lastActiveAt: true, createdAt: true, updatedAt: true },
@@ -48,9 +48,20 @@ export async function exportMyData(actor: Actor) {
       select: { action: true, at: true },
       orderBy: { at: "desc" },
     }),
+    db().journey.findMany({
+      where: { personId: id },
+      select: {
+        kind: true,
+        startsOn: true,
+        closedAt: true,
+        tasks: { select: { title: true, dueOn: true, doneAt: true }, orderBy: { sortOrder: "asc" } },
+        survey: { select: { reason: true, recommend: true, comment: true, savedAt: true } },
+      },
+    }),
+    db().handover.findMany({ where: { position: { personId: id } }, select: { positionId: true, body: true, updatedAt: true } }),
   ]);
   await recordAudit(db(), { actorPersonId: id, action: "privacy.export" });
-  return { generatedAt: new Date().toISOString(), person, details, positions, sessions, privacyRequests: requests, activity };
+  return { generatedAt: new Date().toISOString(), person, details, positions, sessions, privacyRequests: requests, activity, checklists: journeys, handovers };
 }
 
 // One open request per kind; asking again returns the open one.
