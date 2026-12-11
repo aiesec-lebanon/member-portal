@@ -46,7 +46,19 @@ for (const view of VIEWS) {
 
     test("member pages", async ({ page, request }) => {
       await signInAs(page, request, "leader");
-      for (const path of ["/app", "/app/people", "/app/people/42", "/app/privacy", "/app/privacy?confirm=erase", "/app/benefits"]) await expectAccessible(page, path);
+      for (const path of ["/app", "/app/people", "/app/people?view=list", "/app/people/42", "/app/profile", "/app/profile/details", "/app/privacy", "/app/privacy?confirm=erase", "/app/benefits"])
+        await expectAccessible(page, path);
+    });
+
+    test("details form with errors, and the members' People page", async ({ page, request }) => {
+      await signInAs(page, request, "member");
+      await page.goto("/app/profile/details");
+      await page.getByLabel("University", { exact: true }).selectOption("other");
+      await page.getByRole("button", { name: "Save details" }).click();
+      await expect(page.getByRole("main").getByRole("alert")).toBeVisible();
+      const { violations } = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa"]).analyze();
+      expect(violations.map((v) => v.id)).toEqual([]);
+      for (const path of ["/app/people", "/app/profile"]) await expectAccessible(page, path);
     });
 
     test("admin pages", async ({ page, request }) => {
