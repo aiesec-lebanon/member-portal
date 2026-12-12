@@ -20,7 +20,7 @@
 .wall li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 6px 12px; padding: 16px 24px; border-top: 1px solid var(--border); }
 .wall li:first-child { border-top: 0; }
 .wall blockquote { grid-column: 1; margin: 0; overflow-wrap: anywhere; white-space: pre-wrap; }
-.wall li > div { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; font-size: 14px; color: var(--text-muted); }
+.wall li > div { grid-column: 1; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; font-size: 14px; color: var(--text-muted); }
 .wall li > div strong { color: var(--text); font-weight: 600; }
 .wall form { grid-row: 1 / span 2; grid-column: 2; align-self: start; }
 
@@ -34,7 +34,8 @@
 .drift > li > div:first-child { display: grid; gap: 4px; }
 .drift a { color: var(--text); font-weight: 600; }
 .reasons { display: flex; flex-wrap: wrap; gap: 6px; }
-.logForm { grid-column: 1 / -1; display: grid; gap: 8px; }
+.drift details[open] { grid-column: 1 / -1; text-align: end; }
+.logForm { display: grid; gap: 8px; margin-top: 10px; text-align: start; }
 .logForm > div:last-child { display: flex; gap: 8px; }
 .notes { display: grid; padding: 0; margin: 0; list-style: none; }
 .notes li { display: grid; gap: 2px; padding: 12px 24px; border-top: 1px solid var(--border); font-size: 15px; }
