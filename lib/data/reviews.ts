@@ -56,9 +56,11 @@ export async function reviewList(actor: Actor, officeId: number, now = new Date(
   };
 }
 
+const roleIn = async (personId: number, officeId: number, now: Date) => topGrant((await currentRoles(personId, now)).filter((g) => g.officeId === officeId));
+
 async function reviewerRole(actor: Actor, personId: number, officeId: number, now: Date) {
   if (personId === actor.personId) return null;
-  const role = topGrant((await currentRoles(personId, now)).filter((g) => g.officeId === officeId));
+  const role = await roleIn(personId, officeId, now);
   return role && can(actor, { action: "review.write", person: role }) ? role : null;
 }
 
@@ -85,8 +87,10 @@ export async function getReview(viewer: Actor, id: string, now = new Date()) {
   });
   if (!r) return null;
   const self = r.personId === viewer.personId;
-  const reviewer = !self && (await reviewerRole(viewer, r.personId, r.officeId, now)) !== null;
-  if (!self && !reviewer && !reviewsCommittee(viewer, r.officeId)) throw new Forbidden();
+  const role = self ? null : await roleIn(r.personId, r.officeId, now);
+  const reviewer = role !== null && can(viewer, { action: "review.write", person: role });
+  // Reviews of people who have left the committee stay readable to whoever reviews it now.
+  if (!self && !reviewer && (role !== null || !reviewsCommittee(viewer, r.officeId))) throw new Forbidden();
   const goals = await db().goal.findMany({ where: { personId: r.personId, term: r.term }, orderBy: { createdAt: "asc" } });
   const open = r.discussedAt === null;
   const selfPart = r.parts.find((p) => p.side === "SELF") ?? null;

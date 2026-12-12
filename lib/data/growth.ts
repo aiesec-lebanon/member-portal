@@ -32,7 +32,8 @@ export async function growthAccess(viewer: Actor, personId: number, now = new Da
     fullName: person?.fullName ?? null,
     self,
     reviewIn,
-    read: self || reviewIn.length > 0 || offices.some((o) => reviewsCommittee(viewer, o.officeId)),
+    // Whoever reviews a committee keeps seeing the growth of people who have left it.
+    read: self || reviewIn.length > 0 || offices.some((o) => !roles.some((r) => r.officeId === o.officeId) && reviewsCommittee(viewer, o.officeId)),
     write: (self && viewer.standing === "current") || reviewIn.length > 0,
     talent: self || roles.some((r) => can(viewer, { action: "talent.see", officeId: r.officeId })),
   };

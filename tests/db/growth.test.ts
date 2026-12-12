@@ -103,6 +103,14 @@ describe("who reviews whom", () => {
     expect(await growthAccess(aubMxp, 5, now)).toMatchObject({ read: false, write: false, talent: false });
     expect(await growthAccess(lcp, 8, now)).toMatchObject({ read: true, write: false });
   });
+
+  it("keeps a current leader's growth from those who rank below them", async () => {
+    expect(await growthAccess(lauMxp, 2, now)).toMatchObject({ read: false, write: false });
+    const review = await t.prisma.review.create({ data: { personId: 2, officeId: LAU, term: "26.27", kind: "MID" } });
+    await expect(getReview(lauMxp, review.id, now)).rejects.toThrow(Forbidden);
+    expect(await getReview(lcp, review.id, now)).toMatchObject({ self: true });
+    await t.prisma.review.delete({ where: { id: review.id } });
+  });
 });
 
 describe("goals", () => {
