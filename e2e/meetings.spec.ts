@@ -97,6 +97,7 @@ test("a leader plans a weekly series, renames it from one meeting on and cancels
   await page.getByLabel("Starts", { exact: true }).fill("18:00");
   await page.getByLabel("Ends", { exact: true }).fill("19:00");
   await page.getByLabel("Place", { exact: true }).fill("AUB, West Hall 203");
+  await expect(page.getByRole("link", { name: /Create a Google Meet link/ })).toHaveAttribute("href", "https://meet.new");
   await page.getByLabel("Repeat", { exact: true }).selectOption({ label: "Weekly" });
   await page.getByLabel("Meetings", { exact: true }).fill("3");
   await page.getByRole("button", { name: "Plan meeting" }).click();
@@ -122,6 +123,8 @@ test("a leader plans a weekly series, renames it from one meeting on and cancels
 });
 
 test("a member adds their meetings and away days to their calendar with a private link", async ({ page, request }) => {
+  // The first fetch compiles the feed route.
+  test.slow();
   await signInAs(page, request, "newcomer");
   await page.goto("/app/meetings");
   await page.getByRole("link", { name: "Calendar link" }).click();

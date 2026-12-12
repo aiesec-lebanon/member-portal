@@ -1,8 +1,10 @@
 "use client";
 
+import { Video } from "lucide-react";
 import { useState } from "react";
 
 import { ActionForm, ChoiceField, SaveButton, SelectField, TextField } from "@/components/app/forms";
+import { buttonClass } from "@/components/ui/Button";
 import type { FormState } from "@/lib/forms";
 import { AUDIENCES, KINDS, REPEATS } from "@/lib/meetings/defaults";
 import { MAX_SERIES } from "@/lib/meetings/series";
@@ -79,7 +81,15 @@ export function MeetingForm({ action, values, teams, fixedAudience, repeatable, 
       )}
       <div className={s.row2}>
         <TextField name="place" label="Place" hint="Where people meet, if in person." max={200} value={values.place} />
-        <TextField name="link" label="Online link" hint="Only the people expected and the committee's leaders see it." type="url" max={500} value={values.link} />
+        <div className={s.linkField}>
+          <TextField name="link" label="Online link" hint="Only the people expected and the committee's leaders see it." type="url" max={500} value={values.link} />
+          {/* meet.new makes a fresh room in the leader's own Google account; they paste its link above. */}
+          <a href="https://meet.new" target="_blank" rel="noopener noreferrer" className={buttonClass({ variant: "ghost", size: "sm" })}>
+            <Video className="ic" aria-hidden />
+            Create a Google Meet link
+            <span className="sr-only"> (opens in a new tab)</span>
+          </a>
+        </div>
       </div>
       {fixedAudience ? (
         <>
