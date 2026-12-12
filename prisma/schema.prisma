@@ -220,6 +220,7 @@ model Office {
   checkIns      CheckIn[]
   pulses        Pulse[]
   reviews       Review[]
+  targets       ReportTarget[]
   updatedAt     DateTime               @updatedAt @map("updated_at")
 
   @@index([parentId])
@@ -980,4 +981,17 @@ model NextTermPlan {
 
   @@unique([personId, term])
   @@map("next_term_plans")
+}
+
+/// A committee's target for one report figure in a term.
+model ReportTarget {
+  officeId  Int      @map("office_id")
+  office    Office   @relation(fields: [officeId], references: [id], onDelete: Cascade)
+  term      String
+  metric    String
+  value     Float
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@id([officeId, term, metric])
+  @@map("report_targets")
 }
