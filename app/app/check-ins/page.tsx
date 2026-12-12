@@ -8,7 +8,6 @@ import { buttonClass } from "@/components/ui/Button";
 import { requireActor } from "@/lib/auth/server";
 import { checkInOffices, driftList } from "@/lib/data/checkins";
 import { listPulses } from "@/lib/data/pulse";
-import { PULSE_MIN } from "@/lib/engagement/pulse";
 import { PULSE_QUESTION, PULSE_SCALE } from "@/lib/engagement/values";
 import { functionName, shortDate } from "@/lib/format";
 
@@ -88,6 +87,8 @@ async function Members({ officeId }: { officeId: number }) {
   );
 }
 
+const SCORE_TAG = ["tag-danger", "tag-warning", "tag-neutral", "tag-success", "tag-success"];
+
 async function Pulses({ officeId }: { officeId: number }) {
   const actor = await requireActor();
   const pulses = await listPulses(actor, officeId);
@@ -101,7 +102,7 @@ async function Pulses({ officeId }: { officeId: number }) {
           </div>
           <ActionForm action={openPulseAction.bind(null, officeId)} className={s.body}>
             <p className="t-muted">
-              Everyone in the committee sees &ldquo;{PULSE_QUESTION}&rdquo; on Home, with room for a comment. Answers carry no name. Results show from {PULSE_MIN} answers.
+              Everyone in the committee sees &ldquo;{PULSE_QUESTION}&rdquo; on Home, with room for a comment. You see each answer and who hasn&apos;t answered.
             </p>
             <SelectField
               name="days"
@@ -137,7 +138,8 @@ async function Pulses({ officeId }: { officeId: number }) {
             {p.results ? (
               <>
                 <p>
-                  <strong>{p.results.average.toLocaleString("en-GB")}</strong> out of 5 from {p.count} answers{p.open && " so far"}.
+                  <strong>{p.results.average.toLocaleString("en-GB")}</strong> out of 5 from {p.count} {p.count === 1 ? "answer" : "answers"}
+                  {p.open && " so far"}.
                 </p>
                 <ul className={s.results} aria-label="Answers by score">
                   {PULSE_SCALE.map((label, i) => (
@@ -150,21 +152,29 @@ async function Pulses({ officeId }: { officeId: number }) {
                     </li>
                   ))}
                 </ul>
-                {p.comments.length > 0 && (
-                  <>
-                    <h3 className="t-sm">Comments, in random order</h3>
-                    <ul className={s.comments}>
-                      {p.comments.map((c, i) => (
-                        <li key={i}>{c}</li>
-                      ))}
-                    </ul>
-                  </>
-                )}
+                <h3 className="t-sm">Who answered</h3>
+                <ul className={s.answers}>
+                  {p.answers.map((a, i) => (
+                    <li key={i}>
+                      <strong>{a.name ?? "No name"}</strong>
+                      <span className={`tag ${SCORE_TAG[a.score - 1]}`}>{PULSE_SCALE[a.score - 1]}</span>
+                      {a.comment && <p>{a.comment}</p>}
+                    </li>
+                  ))}
+                </ul>
               </>
             ) : (
-              <p className="t-muted">
-                {p.count} {p.count === 1 ? "answer" : "answers"}. Results show from {PULSE_MIN}, so nobody&apos;s answer stands out.
-              </p>
+              <p className="t-muted">No answers{p.open && " yet"}.</p>
+            )}
+            {p.notAnswered.length > 0 && (
+              <>
+                <h3 className="t-sm">{p.open ? "Not answered yet" : "Didn't answer"}</h3>
+                <ul className={s.names}>
+                  {p.notAnswered.map((name) => (
+                    <li key={name}>{name}</li>
+                  ))}
+                </ul>
+              </>
             )}
           </div>
         </section>

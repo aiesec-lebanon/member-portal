@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import { badgesFor, type BadgeFacts, termsServed } from "@/lib/engagement/badges";
 import { driftReasons } from "@/lib/engagement/drift";
 import { newLetterCode, readCode, showCode } from "@/lib/engagement/letters";
-import { shuffled, summarise } from "@/lib/engagement/pulse";
+import { summarise } from "@/lib/engagement/pulse";
 
 const none: BadgeFacts = { welcomed: false, meetings: 0, hours: 0, recognised: 0, buddied: false, interviews: 0, handover: false, terms: 1 };
 const keys = (f: Partial<BadgeFacts>) => badgesFor({ ...none, ...f }).map((b) => b.label);
@@ -88,12 +88,5 @@ describe("pulse results", () => {
   it("count each score and round the average", () => {
     expect(summarise([5, 4, 4, 3, 1])).toEqual({ count: 5, average: 3.4, spread: [1, 0, 1, 2, 1] });
     expect(summarise([])).toEqual({ count: 0, average: 0, spread: [0, 0, 0, 0, 0] });
-  });
-
-  it("shuffle without losing anything", () => {
-    const items = ["a", "b", "c", "d"];
-    expect(shuffled(items, () => 0)).toEqual(["b", "c", "d", "a"]);
-    expect([...shuffled(items)].sort()).toEqual(items);
-    expect(items).toEqual(["a", "b", "c", "d"]);
   });
 });

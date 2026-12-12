@@ -25,7 +25,8 @@ test("a people lead posts an announcement and opens a pulse", async ({ page, req
   await page.getByRole("link", { name: "Pulse" }).click();
   await page.getByLabel("Open for", { exact: true }).selectOption({ label: "A week" });
   await page.getByRole("button", { name: "Open pulse" }).click();
-  await expect(page.getByText("0 answers. Results show from 5")).toBeVisible();
+  await expect(page.getByText("No answers yet.")).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Not answered yet" })).toBeVisible();
 });
 
 test("a member reads it, answers the pulse, recognises someone and prints a letter", async ({ page, request }) => {
@@ -76,7 +77,10 @@ test("the lead sees the recognition and logs a check-in on the member's page", a
   await expect(page.getByRole("region", { name: "Recognition" })).toBeVisible();
 
   await page.goto("/app/check-ins?tab=pulse");
-  await expect(page.getByText("1 answer. Results show from 5")).toBeVisible();
+  await expect(page.getByText("4 out of 5 from 1 answer so far.")).toBeVisible();
+  const answers = page.getByRole("list").filter({ hasText: "More socials please" });
+  await expect(answers.getByRole("listitem")).toHaveText(["Nadia HaddadGoodMore socials please"]);
+  await expect(page.getByRole("heading", { name: "Not answered yet" })).toBeVisible();
 });
 
 test("members can't see check-ins or post announcements", async ({ page, request }) => {

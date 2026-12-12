@@ -185,6 +185,7 @@ model Person {
   checkInsDone         CheckIn[]        @relation("CheckInBy")
   pulsesOpened         Pulse[]
   pulsesAnswered       PulseResponder[]
+  pulseAnswers         PulseAnswer[]
   goals                Goal[]           @relation("GoalPerson")
   goalsSet             Goal[]           @relation("GoalBy")
   reviews              Review[]         @relation("ReviewPerson")
@@ -829,7 +830,7 @@ model CheckIn {
   @@map("check_ins")
 }
 
-/// A two-question anonymous survey for one committee.
+/// A two-question survey for one committee.
 model Pulse {
   id          String           @id @default(uuid()) @db.Uuid
   officeId    Int              @map("office_id")
@@ -845,19 +846,23 @@ model Pulse {
   @@map("pulses")
 }
 
-/// No person and no time, so an answer can't be traced to who gave it.
+/// One answer per person and pulse, with who gave it.
 model PulseAnswer {
-  id      String  @id @default(uuid()) @db.Uuid
-  pulseId String  @map("pulse_id") @db.Uuid
-  pulse   Pulse   @relation(fields: [pulseId], references: [id], onDelete: Cascade)
-  score   Int     @db.SmallInt
-  comment String?
+  id       String  @id @default(uuid()) @db.Uuid
+  pulseId  String  @map("pulse_id") @db.Uuid
+  pulse    Pulse   @relation(fields: [pulseId], references: [id], onDelete: Cascade)
+  personId Int?    @map("person_id")
+  person   Person? @relation(fields: [personId], references: [id], onDelete: Cascade)
+  score    Int     @db.SmallInt
+  comment  String?
 
+  @@unique([pulseId, personId])
   @@index([pulseId])
+  @@index([personId])
   @@map("pulse_answers")
 }
 
-/// Only stops a second answer.
+/// Who answered: stops a second answer and shows who hasn't.
 model PulseResponder {
   pulseId  String @map("pulse_id") @db.Uuid
   pulse    Pulse  @relation(fields: [pulseId], references: [id], onDelete: Cascade)

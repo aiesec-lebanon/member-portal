@@ -146,7 +146,6 @@ export function meetingFigures(meetings: MeetingRow[], loggedHours: number, memb
   };
 }
 
-// Pulse answers carry no name, so they can't leave out anyone who opted out.
 export function engagementFigures(values: AiesecValue[], checkIns: number, pulseScores: number[]) {
   return {
     recognition: values.length,

@@ -104,7 +104,7 @@ async function figuresFor(officeIds: number[] | null, term: string, w: Window, b
     db().hourLog.aggregate({ _sum: { minutes: true }, where: { ...office, status: "CONFIRMED", workedOn: days(w), person: counted } }),
     db().recognition.findMany({ where: { ...office, createdAt: moments(w), giver: counted, receiver: counted }, select: { value: true } }),
     db().checkIn.count({ where: { ...office, createdAt: moments(w), person: counted } }),
-    db().pulseAnswer.findMany({ where: { pulse: { ...office, opensAt: moments(w) } }, select: { score: true } }),
+    db().pulseAnswer.findMany({ where: { pulse: { ...office, opensAt: moments(w) }, OR: [{ personId: null }, { person: counted }] }, select: { score: true } }),
     db().goal.findMany({ where: { term, personId: { in: ids } }, select: { personId: true, status: true } }),
     db().review.findMany({ where: { ...office, term, personId: { in: ids } }, select: { personId: true, discussedAt: true } }),
     db().learning.findMany({ where: { personId: { in: ids }, on: days(w) }, select: { kind: true } }),

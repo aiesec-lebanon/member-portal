@@ -234,21 +234,26 @@ describe("pulse checks", () => {
     expect(await pulsesToAnswer(aubMxp, now)).toEqual([]);
   });
 
-  it("take one answer per member, stored without who or when", async () => {
+  it("take one answer per member, with their name", async () => {
     await expect(answerPulse(aubMxp, pulseId, { score: 5 }, now)).rejects.toBeInstanceOf(Forbidden);
     await answerPulse(marketer, pulseId, { score: 2, comment: "Too many meetings" }, now);
     await answerPulse(marketer, pulseId, { score: 5 }, now);
-    expect(await t.prisma.pulseAnswer.count({ where: { pulseId } })).toBe(1);
+    expect(await t.prisma.pulseAnswer.findMany({ where: { pulseId }, select: { personId: true, score: true } })).toEqual([{ personId: 5, score: 2 }]);
     expect(await pulsesToAnswer(marketer, now)).toEqual([]);
-    const columns = await t.pg.query<{ column_name: string }>(`SELECT column_name FROM information_schema.columns WHERE table_name = 'pulse_answers'`);
-    expect(columns.rows.map((c) => c.column_name).sort()).toEqual(["comment", "id", "pulse_id", "score"]);
   });
 
-  it("show results only from five answers", async () => {
-    expect((await listPulses(lauMxp, LAU, now))[0]).toMatchObject({ open: true, count: 1, results: null, comments: [] });
+  it("show each answer by name, lowest first, and who hasn't answered", async () => {
+    expect(await listPulses(lauMxp, LAU, now).then(([p]) => p)).toMatchObject({
+      open: true,
+      count: 1,
+      results: { count: 1, average: 2 },
+      answers: [{ name: "Mira Aoun", score: 2, comment: "Too many meetings" }],
+      notAnswered: ["Nour Khalil", "Omar Fakhoury", "Rami Khoury", "Tala Saab"],
+    });
     for (const who of [lcp, lauMxp, marketingTl, financer]) await answerPulse(who, pulseId, { score: 4 }, now);
     const [p] = await listPulses(lauMxp, LAU, now);
-    expect(p).toMatchObject({ count: 5, results: { count: 5, average: 3.6, spread: [0, 1, 0, 4, 0] }, comments: ["Too many meetings"] });
+    expect(p).toMatchObject({ count: 5, results: { count: 5, average: 3.6, spread: [0, 1, 0, 4, 0] }, notAnswered: [] });
+    expect(p.answers.map((a) => a.name)).toEqual(["Mira Aoun", "Nour Khalil", "Omar Fakhoury", "Rami Khoury", "Tala Saab"]);
     const later = new Date(now.getTime() + 3_600_000);
     await closePulse(lauMxp, pulseId, later);
     expect((await listPulses(lauMxp, LAU, later))[0].open).toBe(false);
@@ -258,11 +263,11 @@ describe("pulse checks", () => {
 });
 
 describe("your data", () => {
-  it("includes recognition, letters, check-ins and pulses answered, and a deletion request removes them", async () => {
+  it("includes recognition, letters, check-ins and pulse answers, and a deletion request removes them", async () => {
     const data = await exportMyData(marketer);
     expect(data.letters).toHaveLength(1);
     expect(data.checkIns.map((c) => c.note)).toEqual(["Exams until the 20th; back after."]);
-    expect(data.pulsesAnswered).toHaveLength(1);
+    expect(data.pulsesAnswered).toEqual([expect.objectContaining({ answer: "Could be better", comment: "Too many meetings" })]);
     expect(data.recognition).toEqual([]);
     expect((await exportMyData(financer)).recognition).toHaveLength(1);
     await t.prisma.$transaction((tx) => erasePersonalData(tx, [5, 6], now));
@@ -273,6 +278,6 @@ describe("your data", () => {
       t.prisma.pulseResponder.count({ where: { personId: { in: [5, 6] } } }),
     ])
       expect(await count).toBe(0);
-    expect(await t.prisma.pulseAnswer.count()).toBe(5);
+    expect(await t.prisma.pulseAnswer.count()).toBe(3);
   });
 });

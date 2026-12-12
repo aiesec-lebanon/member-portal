@@ -3,6 +3,7 @@ import "server-only";
 import { type Actor, authorize } from "@/lib/access/policy";
 import { recordAudit } from "@/lib/data/audit";
 import { db } from "@/lib/db";
+import { PULSE_SCALE } from "@/lib/engagement/values";
 import type { PrivacyRequestKind } from "@/lib/generated/prisma/enums";
 import { erasePersonalData } from "@/lib/jobs/retention";
 
@@ -77,8 +78,10 @@ export async function exportMyData(actor: Actor) {
     }),
     db().letter.findMany({ where: { personId: id }, select: { code: true, issuedAt: true, snapshot: true }, orderBy: { issuedAt: "desc" } }),
     db().checkIn.findMany({ where: { personId: id }, select: { note: true, createdAt: true, by: { select: { fullName: true } } }, orderBy: { createdAt: "desc" } }),
-    // Answers carry no name, so only which pulses they answered can be theirs.
-    db().pulseResponder.findMany({ where: { personId: id }, select: { pulse: { select: { opensAt: true, closesAt: true, office: { select: { name: true } } } } } }),
+    db().pulseResponder.findMany({
+      where: { personId: id },
+      select: { pulse: { select: { opensAt: true, closesAt: true, office: { select: { name: true } }, answers: { where: { personId: id }, select: { score: true, comment: true } } } } },
+    }),
     db().goal.findMany({
       where: { personId: id },
       select: { term: true, title: true, measure: true, dueOn: true, status: true, note: true, createdAt: true, by: { select: { fullName: true } } },
@@ -122,7 +125,7 @@ export async function exportMyData(actor: Actor) {
     recognition,
     letters,
     checkIns,
-    pulsesAnswered: pulses.map((p) => p.pulse),
+    pulsesAnswered: pulses.map(({ pulse: { answers, ...p } }) => ({ ...p, answer: answers[0] ? PULSE_SCALE[answers[0].score - 1] : null, comment: answers[0]?.comment ?? null })),
     goals,
     reviews,
     learning,
