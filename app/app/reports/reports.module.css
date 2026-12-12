@@ -64,6 +64,7 @@
 .lcs thead th { border-top: 0; font-size: 13px; font-weight: 600; color: var(--text-muted); }
 .lcs th:first-child, .lcs td:first-child { text-align: left; padding-left: 0; }
 .lcs tbody th { font-weight: 600; }
+.lcs tbody th a { color: var(--primary-text); }
 .lcs tfoot th, .lcs tfoot td { border-top: 2px solid var(--border-strong); font-weight: 600; }
 /* Positioned, so hidden labels in cells scroll with the table instead of widening the page. */
 .lcsScroll { position: relative; overflow-x: auto; padding: 8px 24px 20px; }

@@ -1,5 +1,6 @@
 import { Download, Info } from "lucide-react";
 import type { Metadata } from "next";
+import Link from "next/link";
 import { notFound } from "next/navigation";
 
 import { SelectNav } from "@/components/app/SelectNav";
@@ -71,7 +72,9 @@ export default async function LcsPage(props: PageProps<"/app/reports/lcs">) {
                 <tbody>
                   {table.rows.map((r) => (
                     <tr key={r.id}>
-                      <th scope="row">{r.label}</th>
+                      <th scope="row">
+                        <Link href={`/app/reports?lc=${r.id}&term=${term}`}>{r.label}</Link>
+                      </th>
                       {COLUMNS.map((c) => (
                         <td key={c.key}>{cell(c.unit, r[c.key])}</td>
                       ))}
