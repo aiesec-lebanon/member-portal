@@ -45,7 +45,7 @@ export default async function TalentPage(props: PageProps<"/app/talent">) {
               <p className={s.empty}>Nobody has asked to lead yet. Members say what they&apos;d like on Your growth, under Next term.</p>
             ) : (
               <div className={s.scroll}>
-                <table className={s.board}>
+                <table className={`${s.board} ${s.wide}`}>
                   <thead>
                     <tr>
                       <th scope="col">Person</th>

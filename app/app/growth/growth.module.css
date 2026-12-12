@@ -1,6 +1,6 @@
 .tabs { margin-bottom: 16px; }
 .layout { display: grid; grid-template-columns: minmax(0, 1fr) 360px; gap: 20px; align-items: start; max-width: 1180px; }
-.stack { display: grid; gap: 16px; min-width: 0; max-width: 760px; }
+.stack { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; min-width: 0; max-width: 760px; }
 .empty { padding: 4px 24px 24px; color: var(--text-muted); }
 .body { display: grid; gap: 14px; padding: 14px 24px 24px; }
 .row2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
@@ -12,7 +12,8 @@
 .list p { white-space: pre-wrap; overflow-wrap: anywhere; }
 .itemHead { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
 .meta { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; font-size: 13.5px; color: var(--text-muted); }
-.meta a { color: var(--primary-text); font-weight: 600; }
+.meta a { display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; color: var(--primary-text); font-weight: 600; }
+.meta a .ic { width: 14px; height: 14px; }
 .edit[open] { padding-top: 6px; }
 .edit > summary { width: fit-content; }
 .editForm { display: grid; gap: 14px; margin-top: 12px; }
@@ -31,11 +32,13 @@
 .board td { padding: 10px 12px 10px 0; border-top: 1px solid var(--border); vertical-align: top; }
 .board td:first-child a { color: var(--text); font-weight: 600; }
 .scroll { overflow-x: auto; padding: 8px 24px 20px; }
-.why { margin-top: 2px; color: var(--text-muted); font-size: 13.5px; white-space: pre-wrap; overflow-wrap: anywhere; }
+.why { margin-top: 2px; color: var(--text-muted); font-size: 13.5px; white-space: pre-wrap; overflow-wrap: break-word; }
 
 @media (max-width: 1023px) {
   .layout { grid-template-columns: minmax(0, 1fr); }
 }
 @media (max-width: 560px) {
   .row2 { grid-template-columns: minmax(0, 1fr); }
+  .wide { min-width: 600px; }
+  .wide td:first-child { width: 200px; }
 }
