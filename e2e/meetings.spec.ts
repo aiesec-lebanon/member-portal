@@ -4,7 +4,8 @@ import { signInAs, syncFromGis } from "./helpers";
 
 test.describe.configure({ mode: "serial" });
 
-const today = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Beirut" }).format(new Date());
+const inDays = (days: number) => new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Beirut" }).format(new Date(Date.now() + days * 86_400_000));
+const today = inDays(0);
 
 test.beforeAll(async ({ request }) => {
   await syncFromGis(request);
@@ -86,4 +87,36 @@ test("people outside the committee can't open its meetings", async ({ page, requ
   const response = await page.goto(href!);
   expect(response?.status()).toBe(404);
   expect((await page.request.get(`${href}/ics`)).status()).toBe(404);
+});
+
+test("a leader plans a weekly series, renames it from one meeting on and cancels the later ones", async ({ page, request }) => {
+  await signInAs(page, request, "mxp");
+  await page.goto("/app/meetings/new");
+  await page.getByLabel("Title", { exact: true }).fill("MXP touchpoint");
+  await page.getByLabel("Date", { exact: true }).fill(inDays(1));
+  await page.getByLabel("Starts", { exact: true }).fill("18:00");
+  await page.getByLabel("Ends", { exact: true }).fill("19:00");
+  await page.getByLabel("Place", { exact: true }).fill("AUB, West Hall 203");
+  await page.getByLabel("Repeat", { exact: true }).selectOption({ label: "Weekly" });
+  await page.getByLabel("Meetings", { exact: true }).fill("3");
+  await page.getByRole("button", { name: "Plan meeting" }).click();
+  await expect(page.getByText("Meeting 1 of 3")).toBeVisible();
+
+  await page.getByRole("link", { name: "Edit", exact: true }).click();
+  await page.getByLabel("Title", { exact: true }).fill("Weekly touchpoint");
+  await page.getByRole("radio", { name: "This and later ones" }).check();
+  await page.getByRole("button", { name: "Save changes" }).click();
+  await expect(page.getByRole("heading", { level: 1, name: "Weekly touchpoint" })).toBeVisible();
+
+  await page.goto("/app/meetings");
+  const upcoming = page.getByRole("region", { name: "Upcoming meetings" });
+  await expect(upcoming.getByRole("link", { name: "Weekly touchpoint" })).toHaveCount(3);
+  await upcoming.getByRole("link", { name: "Weekly touchpoint" }).nth(1).click();
+  await expect(page.getByText("Meeting 2 of 3")).toBeVisible();
+  await page.getByRole("link", { name: "Cancel meeting" }).click();
+  await page.getByRole("button", { name: "Cancel this and later ones" }).click();
+  await expect(page.getByText("This meeting was cancelled.")).toBeVisible();
+
+  await page.goto("/app/meetings");
+  await expect(upcoming.getByText("Cancelled", { exact: true })).toHaveCount(2);
 });

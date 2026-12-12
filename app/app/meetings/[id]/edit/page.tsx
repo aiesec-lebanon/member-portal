@@ -32,7 +32,14 @@ export default async function EditMeetingPage(props: PageProps<"/app/meetings/[i
           <h1 className="t-title">Edit meeting</h1>
         </div>
       </div>
-      <MeetingForm action={updateMeetingAction.bind(null, meeting.id)} values={formValues(meeting)} teams={[]} fixedAudience={expected} submit="Save changes" />
+      <MeetingForm
+        action={updateMeetingAction.bind(null, meeting.id)}
+        values={formValues(meeting)}
+        teams={[]}
+        fixedAudience={expected}
+        laterInSeries={Boolean(meeting.series && meeting.series.number < meeting.series.of)}
+        submit="Save changes"
+      />
     </>
   );
 }

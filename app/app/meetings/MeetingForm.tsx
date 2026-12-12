@@ -2,9 +2,10 @@
 
 import { useState } from "react";
 
-import { ActionForm, SaveButton, SelectField, TextField } from "@/components/app/forms";
+import { ActionForm, ChoiceField, SaveButton, SelectField, TextField } from "@/components/app/forms";
 import type { FormState } from "@/lib/forms";
-import { AUDIENCES, KINDS } from "@/lib/meetings/defaults";
+import { AUDIENCES, KINDS, REPEATS } from "@/lib/meetings/defaults";
+import { MAX_SERIES } from "@/lib/meetings/series";
 
 import s from "./meetings.module.css";
 
@@ -27,11 +28,16 @@ type Props = {
   teams: string[];
   // Who is expected is set when a meeting is planned; afterwards it is edited person by person.
   fixedAudience?: string;
+  // New meetings can repeat; an edit to one with later meetings in its series asks how far it goes.
+  repeatable?: boolean;
+  laterInSeries?: boolean;
   submit: string;
 };
 
-export function MeetingForm({ action, values, teams, fixedAudience, submit }: Props) {
+export function MeetingForm({ action, values, teams, fixedAudience, repeatable, laterInSeries, submit }: Props) {
   const [audience, setAudience] = useState(values.audience);
+  const [repeat, setRepeat] = useState("NONE");
+  const [ends, setEnds] = useState("AFTER");
   return (
     <ActionForm action={action} className={`card card-pad ${s.form}`}>
       <TextField name="title" label="Title" max={120} required value={values.title} />
@@ -41,6 +47,36 @@ export function MeetingForm({ action, values, teams, fixedAudience, submit }: Pr
         <TextField name="from" label="Starts" hint="Beirut time" type="time" required value={values.from} />
         <TextField name="to" label="Ends" type="time" required value={values.to} />
       </div>
+      {repeatable && (
+        <div className={s.row}>
+          <div className="field">
+            <label htmlFor="repeat">Repeat</label>
+            <select id="repeat" name="repeat" className="select" value={repeat} onChange={(e) => setRepeat(e.target.value)}>
+              {Object.entries(REPEATS).map(([value, label]) => (
+                <option key={value} value={value}>
+                  {label}
+                </option>
+              ))}
+            </select>
+          </div>
+          {repeat !== "NONE" && (
+            <>
+              <div className="field">
+                <label htmlFor="ends">Stops</label>
+                <select id="ends" name="ends" className="select" value={ends} onChange={(e) => setEnds(e.target.value)}>
+                  <option value="AFTER">After a number of meetings</option>
+                  <option value="ON">On a day</option>
+                </select>
+              </div>
+              {ends === "AFTER" ? (
+                <TextField name="times" label="Meetings" hint={`Up to ${MAX_SERIES}, this one included.`} type="number" min="2" step="1" inputMode="numeric" value="4" />
+              ) : (
+                <TextField name="until" label="Last day" type="date" value="" />
+              )}
+            </>
+          )}
+        </div>
+      )}
       <div className={s.row2}>
         <TextField name="place" label="Place" hint="Where people meet, if in person." max={200} value={values.place} />
         <TextField name="link" label="Online link" hint="Only the people expected and the committee's leaders see it." type="url" max={500} value={values.link} />
@@ -71,6 +107,19 @@ export function MeetingForm({ action, values, teams, fixedAudience, submit }: Pr
         </div>
       )}
       <TextField name="agenda" label="Agenda" hint="Optional." long max={5000} value={values.agenda} />
+      {laterInSeries && (
+        <ChoiceField
+          name="scope"
+          label="Change"
+          className="chips"
+          value="ONE"
+          options={[
+            { value: "ONE", label: "This meeting" },
+            { value: "LATER", label: "This and later ones" },
+          ]}
+          hint="Later ones move by the same number of days and take these times."
+        />
+      )}
       <div>
         <SaveButton>{submit}</SaveButton>
       </div>

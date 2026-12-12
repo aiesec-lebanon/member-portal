@@ -15,6 +15,7 @@ import { awaySchema, declineSchema, hoursSchema, meetingSchema } from "@/lib/mee
 const uuid = z.uuid();
 const id = z.number().int().positive();
 const mark = z.enum(["PRESENT", "LATE", "EXCUSED", "ABSENT"]);
+const scope = z.enum(["ONE", "LATER"]);
 
 export async function createMeetingAction(officeId: number, _: FormState, formData: FormData): Promise<FormState> {
   const parsed = parseForm(meetingSchema, formData);
@@ -30,8 +31,8 @@ export async function updateMeetingAction(meetingId: string, _: FormState, formD
   redirect(`/app/meetings/${meetingId}`);
 }
 
-export async function cancelMeetingAction(meetingId: string): Promise<void> {
-  await cancelMeeting(await requireActor(), uuid.parse(meetingId));
+export async function cancelMeetingAction(meetingId: string, which: "ONE" | "LATER"): Promise<void> {
+  await cancelMeeting(await requireActor(), uuid.parse(meetingId), scope.parse(which));
   redirect(`/app/meetings/${meetingId}`);
 }
 

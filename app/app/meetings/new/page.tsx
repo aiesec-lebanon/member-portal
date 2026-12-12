@@ -39,7 +39,7 @@ export default async function NewMeetingPage(props: PageProps<"/app/meetings/new
           <p className="t-muted">{office.label}. Everyone expected sees it in Meetings and can add it to their calendar.</p>
         </div>
       </div>
-      <MeetingForm action={createMeetingAction.bind(null, office.id)} values={values} teams={await committeeTeams(actor, office.id)} submit="Plan meeting" />
+      <MeetingForm action={createMeetingAction.bind(null, office.id)} values={values} teams={await committeeTeams(actor, office.id)} repeatable submit="Plan meeting" />
     </>
   );
 }

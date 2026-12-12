@@ -34,6 +34,7 @@ export default async function MeetingPage(props: PageProps<"/app/meetings/[id]">
   const expected = m.audience === "TEAM" ? `${m.team} team` : AUDIENCES[m.audience];
   const marked = m.invites.filter((i) => i.mark).length;
   const came = m.invites.filter((i) => i.mark === "PRESENT" || i.mark === "LATE").length;
+  const laterInSeries = Boolean(m.series && m.series.number < m.series.of);
 
   return (
     <>
@@ -89,11 +90,18 @@ export default async function MeetingPage(props: PageProps<"/app/meetings/[id]">
               <strong>Cancel {m.title}?</strong> Everyone expected sees it as cancelled. You can&apos;t undo this.
             </p>
             <div className={s.tools}>
-              <form action={cancelMeetingAction.bind(null, m.id)}>
+              <form action={cancelMeetingAction.bind(null, m.id, "ONE")}>
                 <button type="submit" className={buttonClass({ variant: "ink" })}>
-                  Cancel meeting
+                  {laterInSeries ? "Cancel this one" : "Cancel meeting"}
                 </button>
               </form>
+              {laterInSeries && (
+                <form action={cancelMeetingAction.bind(null, m.id, "LATER")}>
+                  <button type="submit" className={buttonClass({ variant: "secondary" })}>
+                    Cancel this and later ones
+                  </button>
+                </form>
+              )}
               <Link href={`/app/meetings/${m.id}`} className={buttonClass({ variant: "ghost" })}>
                 Keep it
               </Link>
@@ -129,6 +137,14 @@ export default async function MeetingPage(props: PageProps<"/app/meetings/[id]">
                       {m.link.replace(/^https:\/\//, "")}
                       <span className="sr-only"> (opens in a new tab)</span>
                     </a>
+                  </dd>
+                </>
+              )}
+              {m.series && (
+                <>
+                  <dt>Series</dt>
+                  <dd>
+                    Meeting {m.series.number} of {m.series.of}
                   </dd>
                 </>
               )}
@@ -188,8 +204,8 @@ export default async function MeetingPage(props: PageProps<"/app/meetings/[id]">
                           type="submit"
                           formAction={removeInviteAction.bind(null, m.id, i.personId)}
                           className={buttonClass({ variant: "ghost", size: "sm", icon: true })}
-                          aria-label={`Not expected: ${i.fullName}`}
-                          title="Not expected"
+                          aria-label={`Not expected: ${i.fullName}${laterInSeries ? ", here and at later meetings" : ""}`}
+                          title={laterInSeries ? "Not expected here or at later meetings" : "Not expected"}
                         >
                           <X className="ic" aria-hidden />
                         </button>
@@ -229,7 +245,12 @@ export default async function MeetingPage(props: PageProps<"/app/meetings/[id]">
             )}
             {m.canEdit && m.addable.length > 0 && (
               <form action={addInviteAction.bind(null, m.id)} className={s.addForm}>
-                <SelectField name="personId" label="Add someone" value="" options={[{ value: "", label: "Pick a member" }, ...m.addable.map((p) => ({ value: String(p.id), label: p.fullName }))]} />
+                <SelectField
+                  name="personId"
+                  label={laterInSeries ? "Add to this and later meetings" : "Add someone"}
+                  value=""
+                  options={[{ value: "", label: "Pick a member" }, ...m.addable.map((p) => ({ value: String(p.id), label: p.fullName }))]}
+                />
                 <button type="submit" className={buttonClass({ variant: "secondary" })}>
                   Add
                 </button>
