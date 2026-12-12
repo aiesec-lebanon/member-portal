@@ -27,6 +27,12 @@ import { attended, meetingHours } from "@/lib/meetings/rules";
 
 const counted = { optOutOfStatistics: false };
 
+const yearBefore = (date: Date) => {
+  const d = new Date(date);
+  d.setUTCFullYear(d.getUTCFullYear() - 1);
+  return d;
+};
+
 // Committees whose reports the actor sees: LCs by name, then the MC.
 export async function reportOffices(actor: Actor) {
   const offices = await db().office.findMany({ select: { id: true, name: true, kind: true } });
@@ -146,12 +152,14 @@ async function targetsOf(officeId: number, term: string): Promise<Targets> {
 }
 
 // One committee's term, with last term and the targets beside each headline figure.
+// While the term runs, last term counts up to the same date.
 export async function committeeReport(actor: Actor, officeId: number, term: string, now = new Date()) {
   authorize(actor, { action: "report.see", officeId });
   const w = termWindow(term, now);
   const office = await db().office.findUnique({ where: { id: officeId }, select: { id: true, name: true, kind: true } });
   if (!w || !office) return null;
-  const before = termWindow(previousTerm(term), now)!;
+  const ongoing = w.until.getTime() === now.getTime();
+  const before = termWindow(previousTerm(term), ongoing ? yearBefore(now) : now)!;
   const base = await allSpells();
   const [figures, last, targets] = await Promise.all([figuresFor([officeId], term, w, base), figuresFor([officeId], previousTerm(term), before, base), targetsOf(officeId, term)]);
   const [current, previous] = [headlineOf(figures), headlineOf(last)];
@@ -159,7 +167,7 @@ export async function committeeReport(actor: Actor, officeId: number, term: stri
     office: { id: office.id, kind: office.kind, label: officeLabel(office) },
     term,
     previousTerm: previousTerm(term),
-    ongoing: w.until.getTime() === now.getTime(),
+    ongoing,
     figures,
     last,
     headline: METRICS.map((m) => ({ ...m, value: current[m.key], before: previous[m.key], target: targets[m.key], met: met(current[m.key], targets[m.key]) })),

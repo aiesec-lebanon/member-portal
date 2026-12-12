@@ -37,6 +37,7 @@ beforeAll(async () => {
     { id: 7, name: "Rana Saleh", office: LAU, role: "TM", fn: "Marketing", from: "2026-07-01", to: "2027-06-30", optOut: true },
     { id: 8, name: "Karim Nassar", office: AUB, role: "TM", fn: "Marketing", from: "2026-07-01", to: "2027-06-30" },
     { id: 9, name: "Lina Farah", office: LAU, role: "TM", fn: "Finance", from: "2025-07-01", to: "2026-10-31" },
+    { id: 10, name: "Joud Hamdan", office: LAU, role: "TM", fn: "Finance", from: "2026-02-01", to: "2026-06-30" },
   ];
   for (const p of people) {
     await t.prisma.person.create({ data: { id: p.id, fullName: p.name, optOutOfStatistics: p.optOut ?? false } });
@@ -108,17 +109,17 @@ describe("who sees reports", () => {
 });
 
 describe("a committee's report", () => {
-  it("counts the term so far, without anyone who opted out of statistics", async () => {
+  it("counts the term so far against last term by the same date, without anyone who opted out of statistics", async () => {
     const report = (await committeeReport(lcp, LAU, "26.27", now))!;
     expect(report).toMatchObject({ term: "26.27", previousTerm: "25.26", ongoing: true, canSetTargets: true });
     const f = report.figures;
-    expect(f.people).toEqual({ members: 5, leaders: 2, joined: 1, left: 1, stayed: { count: 4, of: 5, percent: 80 } });
+    expect(f.people).toEqual({ members: 5, leaders: 2, joined: 1, left: 1, stayed: { count: 4, of: 6, percent: 67 } });
     expect(f.optedOut).toBe(1);
     expect(f.recruitment).toEqual({ applications: 2, joined: 1, notSelected: 0, withdrew: 0, open: 1, daysToDecision: 7 });
     expect(f.meetings).toEqual({ held: 2, attendance: { count: 5, of: 6, percent: 83 }, hours: 11, fromMeetings: 8, logged: 3, perMember: 2.2, trainings: 1, trainingsAttended: 2 });
     expect(f.engagement).toMatchObject({ recognition: 1, checkIns: 0, pulse: null });
     expect(f.growth).toMatchObject({ withGoals: { count: 2, of: 5 }, goalsDone: { count: 1, of: 2 }, reviewed: { count: 1, percent: 20 }, learning: 1, nextTerm: { count: 1, of: 5 } });
-    expect(report.last.people.members).toBe(5);
+    expect(report.last.people).toMatchObject({ members: 5, joined: 3 });
     expect(report.headline.find((h) => h.key === "members")).toMatchObject({ value: 5, before: 5, target: 6, met: false });
     expect((await committeeReport(lcvp, LAU, "26.27", now))!.canSetTargets).toBe(false);
   });
@@ -127,8 +128,8 @@ describe("a committee's report", () => {
     expect(await committeeTrend(lcp, LAU, "26.27", now)).toEqual([
       { term: "23.24", members: 0, stayed: null, attendance: null, perMember: null },
       { term: "24.25", members: 2, stayed: null, attendance: null, perMember: 0 },
-      { term: "25.26", members: 5, stayed: 100, attendance: null, perMember: 0 },
-      { term: "26.27", members: 5, stayed: 80, attendance: 83, perMember: 2.2 },
+      { term: "25.26", members: 6, stayed: 100, attendance: null, perMember: 0 },
+      { term: "26.27", members: 5, stayed: 67, attendance: 83, perMember: 2.2 },
     ]);
   });
 });
