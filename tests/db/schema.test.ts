@@ -70,12 +70,12 @@ describe("database schema", () => {
     const rights = await t.prisma.accessRight.findMany({ orderBy: [{ role: "asc" }, { right: "asc" }] });
     const byRole = Object.groupBy(rights, (r) => r.role);
     expect(Object.fromEntries(Object.entries(byRole).map(([role, rows]) => [role, rows!.map((r) => r.right).join(" ")]))).toEqual({
-      lcp: "announce attendance checkin interview meet move onboard onboard_setup reports review see setup talent targets",
-      lcvp_mxp: "announce attendance checkin interview meet move onboard onboard_setup reports review see setup talent",
+      lcp: "announce attendance cases checkin interview meet move onboard onboard_setup policies reports review see setup talent targets",
+      lcvp_mxp: "announce attendance cases checkin interview meet move onboard onboard_setup policies reports review see setup talent",
       lcvp_other: "announce interview meet reports",
       mcm_im: "admin",
-      mcp: "admin announce attendance checkin interview meet move onboard onboard_setup reports review rounds see setup talent targets",
-      mcvp_mxp: "admin announce attendance checkin interview meet move onboard onboard_setup reports review rounds see setup talent targets",
+      mcp: "admin announce attendance cases checkin interview meet move onboard onboard_setup policies reports review rounds see setup talent targets",
+      mcvp_mxp: "admin announce attendance cases checkin interview meet move onboard onboard_setup policies reports review rounds see setup talent targets",
       mcvp_other: "announce interview meet reports",
       member_mxp: "interview onboard see",
       tl_mxp: "announce attendance checkin interview meet move onboard see",

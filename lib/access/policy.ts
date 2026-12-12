@@ -22,7 +22,11 @@ export type Check =
   | { action: "review.write"; person: Grant }
   | { action: "talent.see"; officeId: number }
   // A null office is the national view: every committee.
-  | { action: "report.see" | "report.targets"; officeId: number | null };
+  | { action: "report.see" | "report.targets"; officeId: number | null }
+  | { action: "policy.manage" }
+  | { action: "policy.track"; officeId: number }
+  // Nobody linked to a case opens it; concerns about personal data also reach the DPO.
+  | { action: "case.handle"; officeId: number; personalData: boolean; linked: number[] };
 
 export class Forbidden extends Error {
   constructor() {
@@ -132,6 +136,15 @@ export function can(actor: Actor, check: Check): boolean {
       return inScope(rightsOf(actor).reports, check.officeId);
     case "report.targets":
       return inScope(rightsOf(actor).targets, check.officeId);
+    case "policy.manage":
+      return has(actor, "PLATFORM_ADMIN") || rightsOf(actor).admin;
+    case "policy.track":
+      return inScope(rightsOf(actor).policies, check.officeId);
+    case "case.handle":
+      return (
+        !check.linked.includes(actor.personId) &&
+        (inScope(rightsOf(actor).cases, check.officeId) || (check.personalData && actor.standing === "current" && has(actor, "DPO")))
+      );
     case "hours.confirm":
       return (
         inScope(rightsOf(actor).attendance, check.officeId) ||

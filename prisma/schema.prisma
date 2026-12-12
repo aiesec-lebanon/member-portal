@@ -192,6 +192,12 @@ model Person {
   reviewParts          ReviewPart[]
   learning             Learning[]
   nextTermPlans        NextTermPlan[]
+  policiesEdited       Policy[]
+  policiesAccepted     PolicyAcceptance[]
+  casesRaised          Case[]           @relation("CaseReporter")
+  casesHandled         Case[]           @relation("CaseHandler")
+  casesInvolved        CasePerson[]
+  caseEvents           CaseEvent[]
 
   @@map("people")
 }
@@ -221,6 +227,7 @@ model Office {
   pulses        Pulse[]
   reviews       Review[]
   targets       ReportTarget[]
+  cases         Case[]
   updatedAt     DateTime               @updatedAt @map("updated_at")
 
   @@index([parentId])
@@ -994,4 +1001,123 @@ model ReportTarget {
 
   @@id([officeId, term, metric])
   @@map("report_targets")
+}
+
+/// A policy current members accept, such as the code of conduct. Audience is ALL or LEADERS.
+model Policy {
+  id          String             @id @default(uuid()) @db.Uuid
+  title       String
+  body        String
+  link        String?
+  audience    Audience           @default(ALL)
+  version     Int                @default(1)
+  retiredAt   DateTime?          @map("retired_at")
+  updatedById Int?               @map("updated_by_id")
+  updatedBy   Person?            @relation(fields: [updatedById], references: [id], onDelete: SetNull)
+  createdAt   DateTime           @default(now()) @map("created_at")
+  updatedAt   DateTime           @updatedAt @map("updated_at")
+  acceptances PolicyAcceptance[]
+
+  @@map("policies")
+}
+
+/// Kept for every version, as evidence of what each person accepted.
+model PolicyAcceptance {
+  policyId   String   @map("policy_id") @db.Uuid
+  policy     Policy   @relation(fields: [policyId], references: [id], onDelete: Cascade)
+  personId   Int      @map("person_id")
+  person     Person   @relation(fields: [personId], references: [id], onDelete: Cascade)
+  version    Int
+  acceptedAt DateTime @default(now()) @map("accepted_at")
+
+  @@id([policyId, personId, version])
+  @@index([personId])
+  @@map("policy_acceptances")
+}
+
+enum CaseKind {
+  CONDUCT
+  HARASSMENT
+  SAFETY
+  MONEY
+  PERSONAL_DATA
+  OTHER
+}
+
+enum CaseStatus {
+  OPEN
+  ACTIVE
+  CLOSED
+}
+
+enum CaseOutcome {
+  NO_ACTION
+  SUPPORT
+  WARNING
+  REMOVED
+  REFERRED
+  OTHER
+}
+
+enum CaseEventKind {
+  NOTE
+  TAKEN
+  MOVED
+  CLOSED
+  REOPENED
+}
+
+/// A concern someone raised. No timestamps beyond the day, so anonymous ones can't be matched to a session.
+model Case {
+  id         String       @id @default(uuid()) @db.Uuid
+  officeId   Int          @map("office_id")
+  office     Office       @relation(fields: [officeId], references: [id])
+  kind       CaseKind
+  what       String
+  happenedOn DateTime?    @map("happened_on") @db.Date
+  involved   String?
+  reporterId Int?         @map("reporter_id")
+  reporter   Person?      @relation("CaseReporter", fields: [reporterId], references: [id], onDelete: SetNull)
+  anonymous  Boolean      @default(false)
+  raisedOn   DateTime     @map("raised_on") @db.Date
+  status     CaseStatus   @default(OPEN)
+  handlerId  Int?         @map("handler_id")
+  handler    Person?      @relation("CaseHandler", fields: [handlerId], references: [id], onDelete: SetNull)
+  outcome    CaseOutcome?
+  summary    String?
+  closedAt   DateTime?    @map("closed_at")
+  people     CasePerson[]
+  events     CaseEvent[]
+
+  @@index([officeId, status])
+  @@index([reporterId])
+  @@map("cases")
+}
+
+/// People a handler linked to a case. They can never open it.
+model CasePerson {
+  caseId   String @map("case_id") @db.Uuid
+  case     Case   @relation(fields: [caseId], references: [id], onDelete: Cascade)
+  personId Int    @map("person_id")
+  person   Person @relation(fields: [personId], references: [id], onDelete: Cascade)
+
+  @@id([caseId, personId])
+  @@index([personId])
+  @@map("case_people")
+}
+
+/// Notes and status changes, never edited.
+model CaseEvent {
+  id      String        @id @default(uuid()) @db.Uuid
+  caseId  String        @map("case_id") @db.Uuid
+  case    Case          @relation(fields: [caseId], references: [id], onDelete: Cascade)
+  kind    CaseEventKind
+  body    String?
+  outcome CaseOutcome?
+  byId    Int?          @map("by_id")
+  by      Person?       @relation(fields: [byId], references: [id], onDelete: SetNull)
+  at      DateTime      @default(now())
+
+  @@index([caseId, at])
+  @@map("case_events")
 }
