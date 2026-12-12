@@ -1,5 +1,7 @@
 import { z } from "zod";
 
+import { formatValue } from "./format";
+
 export const METRICS = [
   { key: "members", label: "Members", unit: "count" },
   { key: "joined", label: "Joined", unit: "count" },
@@ -13,10 +15,7 @@ export type Targets = Partial<Record<Metric, number>>;
 
 export const isMetric = (value: string): value is Metric => METRICS.some((m) => m.key === value);
 
-export function formatFigure(metric: Metric, value: number): string {
-  const unit = METRICS.find((m) => m.key === metric)!.unit;
-  return unit === "percent" ? `${value}%` : unit === "hours" ? `${value} h` : String(value);
-}
+export const formatFigure = (metric: Metric, value: number) => formatValue(METRICS.find((m) => m.key === metric)!.unit, value);
 
 // Met once the figure reaches the target; nothing to say without both.
 export const met = (actual: number | null, target: number | undefined) => (actual === null || target === undefined ? null : actual >= target);

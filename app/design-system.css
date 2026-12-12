@@ -46,6 +46,8 @@
     --danger: #cf2e3a;
     --danger-text: #b4232f;
     --danger-soft: #fdeaec;
+    --chart: #0a64d6;
+    --chart-quiet: #7d8fa8;
 
     --gv: #f85a40;
     --gta: #0cb9c1;
@@ -99,6 +101,8 @@
     --danger: #f0616b;
     --danger-text: #ff8a92;
     --danger-soft: #36161b;
+    --chart: #3a87f0;
+    --chart-quiet: #5c6f8a;
     --shadow-card: 0 0 0 1px rgb(255 255 255 / 0.02);
     --shadow-md: 0 12px 32px rgb(0 0 0 / 0.45);
     --shadow-lg: 0 24px 64px rgb(0 0 0 / 0.6);
@@ -247,6 +251,8 @@ a.card:hover { transform: translateY(-3px); box-shadow: var(--shadow-md); }
 .alert-info .ic { color: var(--primary-text); }
 .alert-warning { background: var(--warning-soft); border-color: transparent; }
 .alert-warning .ic { color: var(--warning-text); }
+.alert-success { background: var(--success-soft); border-color: transparent; }
+.alert-success .ic { color: var(--success-text); }
 .main > .alert { margin-bottom: 20px; }
 
 /* Tables (named data-table: Tailwind owns .data-table) */
