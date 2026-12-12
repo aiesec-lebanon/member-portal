@@ -198,6 +198,7 @@ model Person {
   casesHandled         Case[]           @relation("CaseHandler")
   casesInvolved        CasePerson[]
   caseEvents           CaseEvent[]
+  calendarFeed         CalendarFeed?
 
   @@map("people")
 }
@@ -680,6 +681,8 @@ model Meeting {
   place       String?
   link        String?
   agenda      String?
+  /// Meetings planned together with Repeat share one.
+  seriesId    String?         @map("series_id") @db.Uuid
   createdById Int?            @map("created_by_id")
   createdBy   Person?         @relation(fields: [createdById], references: [id], onDelete: SetNull)
   cancelledAt DateTime?       @map("cancelled_at")
@@ -688,7 +691,18 @@ model Meeting {
   invites     MeetingInvite[]
 
   @@index([officeId, startsAt])
+  @@index([seriesId])
   @@map("meetings")
+}
+
+/// A member's private calendar link. The URL carries the key and an HMAC of it.
+model CalendarFeed {
+  personId  Int      @id @map("person_id")
+  person    Person   @relation(fields: [personId], references: [id], onDelete: Cascade)
+  key       String   @unique
+  createdAt DateTime @default(now()) @map("created_at")
+
+  @@map("calendar_feeds")
 }
 
 model MeetingInvite {
