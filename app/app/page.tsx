@@ -5,10 +5,12 @@ import { RoleHistory } from "@/components/app/RoleHistory";
 import { ButtonLink, buttonClass } from "@/components/ui/Button";
 import { requireActor } from "@/lib/auth/server";
 import { myAnnouncements } from "@/lib/data/announcements";
+import { newConcerns } from "@/lib/data/cases";
 import { detailsPrompt } from "@/lib/data/details";
 import { hasHandover } from "@/lib/data/handovers";
 import { hoursToConfirm } from "@/lib/data/hours";
 import { nextMeeting } from "@/lib/data/meetings";
+import { policiesToAccept } from "@/lib/data/policies";
 import { myJourneys } from "@/lib/data/onboarding";
 import { getMyProfile } from "@/lib/data/profile";
 import { pulsesToAnswer } from "@/lib/data/pulse";
@@ -17,6 +19,7 @@ import { reviewCards } from "@/lib/data/reviews";
 import { firstName, greeting } from "@/lib/format";
 import { cn } from "@/lib/utils";
 
+import { NewConcernsCard, PoliciesCard } from "./ComplianceCards";
 import { AnnouncementsCard, PulseCards, RecognisedCard } from "./EngagementCards";
 import { ReviewCards } from "./GrowthCards";
 import { JourneyCards } from "./JourneyCards";
@@ -28,7 +31,7 @@ export const metadata: Metadata = { title: "Home" };
 
 export default async function HomePage() {
   const actor = await requireActor();
-  const [me, prompt, journeys, handoverWritten, meeting, toConfirm, pulses, announcements, recognised, reviews] = await Promise.all([
+  const [me, prompt, journeys, handoverWritten, meeting, toConfirm, pulses, announcements, recognised, reviews, policies, concerns] = await Promise.all([
     getMyProfile(actor),
     detailsPrompt(actor),
     myJourneys(actor),
@@ -39,6 +42,8 @@ export default async function HomePage() {
     myAnnouncements(actor),
     recentlyRecognised(actor),
     reviewCards(actor),
+    policiesToAccept(actor),
+    newConcerns(actor),
   ]);
   const now = new Date();
   // A newcomer's checklist already asks them to check their details.
@@ -73,6 +78,8 @@ export default async function HomePage() {
       )}
 
       <JourneyCards journeys={journeys} handoverWritten={handoverWritten} />
+      <PoliciesCard items={policies} />
+      <NewConcernsCard count={concerns} />
       <PulseCards pulses={pulses} />
       <ReviewCards cards={reviews} />
       <NextMeeting meeting={meeting} toConfirm={toConfirm.length} />

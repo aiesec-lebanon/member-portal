@@ -6,6 +6,8 @@ import {
   Clock,
   Compass,
   Eye,
+  FileCheck,
+  FolderLock,
   Gift,
   Globe,
   HandHeart,
@@ -14,6 +16,7 @@ import {
   Inbox,
   KeyRound,
   Megaphone,
+  MessageSquareWarning,
   NotebookPen,
   ScrollText,
   ShieldCheck,
@@ -26,6 +29,7 @@ import type { ReactNode } from "react";
 
 import { type Actor, can, hasBenefits, hasDirectory } from "@/lib/access/policy";
 import { hasAny } from "@/lib/access/rights";
+import { handlesCases } from "@/lib/compliance/rules";
 import { rank } from "@/lib/growth/rules";
 
 export type NavItem = { href: string; label: string; icon: ReactNode; count?: number; exact?: boolean; also?: string };
@@ -60,6 +64,7 @@ export function navFor(actor: Actor, { toScore = 0, viewAs = false } = {}): { ma
     main.push({ href: "/app/reviews", label: "Reviews", also: "/app/growth/", icon: <ClipboardCheck className="ic" aria-hidden /> });
   if (actor.rights && hasAny(actor.rights.talent)) main.push({ href: "/app/talent", label: "Next term", icon: <Compass className="ic" aria-hidden /> });
   if (actor.rights && hasAny(actor.rights.reports)) main.push({ href: "/app/reports", label: "Reports", icon: <ChartColumn className="ic" aria-hidden /> });
+  if (handlesCases(actor)) main.push({ href: "/app/cases", label: "Cases", icon: <FolderLock className="ic" aria-hidden /> });
   main.push({ href: "/app/handover", label: "Handover", icon: <NotebookPen className="ic" aria-hidden /> });
   const admin: NavItem[] = [];
   if (can(actor, { action: "content.edit" })) admin.push({ href: "/app/admin/content", label: "Public site", icon: <Globe className="ic" aria-hidden /> });
@@ -67,10 +72,14 @@ export function navFor(actor: Actor, { toScore = 0, viewAs = false } = {}): { ma
   if (viewAs && can(actor, { action: "access.edit" })) admin.push({ href: "/app/admin/view-as", label: "View as", icon: <Eye className="ic" aria-hidden /> });
   if (can(actor, { action: "privacy.manage" })) admin.push({ href: "/app/admin/privacy", label: "Privacy requests", icon: <Inbox className="ic" aria-hidden /> });
   if (can(actor, { action: "audit.read" })) admin.push({ href: "/app/admin/audit", label: "Audit log", icon: <ScrollText className="ic" aria-hidden /> });
-  const account = [
+  const account: NavItem[] = [
     { href: "/app/profile", label: "Your profile", icon: <UserRound className="ic" aria-hidden /> },
     { href: "/app/growth", label: "Your growth", exact: true, icon: <Target className="ic" aria-hidden /> },
-    { href: "/app/privacy", label: "Your data", icon: <ShieldCheck className="ic" aria-hidden /> },
   ];
+  if (actor.standing === "current") account.push({ href: "/app/policies", label: "Policies", icon: <FileCheck className="ic" aria-hidden /> });
+  account.push(
+    { href: "/app/concerns", label: "Raise a concern", icon: <MessageSquareWarning className="ic" aria-hidden /> },
+    { href: "/app/privacy", label: "Your data", icon: <ShieldCheck className="ic" aria-hidden /> },
+  );
   return { main, account, admin };
 }

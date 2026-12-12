@@ -1,3 +1,5 @@
+import type { Actor } from "@/lib/access/policy";
+import { hasAny } from "@/lib/access/rights";
 import type { Grant } from "@/lib/access/roles";
 import type { PolicyAudience } from "@/lib/compliance/values";
 import { rank } from "@/lib/growth/rules";
@@ -14,3 +16,7 @@ export const hasAccepted = (policy: { version: number }, versions: number[]) => 
 export function concernOffices(officeIds: number[], mcId: number): number[] {
   return [...new Set(officeIds.filter((id) => id !== mcId)), mcId];
 }
+
+// The DPO also reads concerns about personal data.
+export const handlesCases = (actor: Actor) =>
+  actor.standing === "current" && (hasAny(actor.rights?.cases ?? []) || actor.grants.some((g) => g.tier === "DPO"));

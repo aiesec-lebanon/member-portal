@@ -3,7 +3,7 @@ import "server-only";
 import { MC_OFFICE_ID } from "@/lib/access/offices";
 import { type Actor, Forbidden, can } from "@/lib/access/policy";
 import type { ConcernInput } from "@/lib/compliance/inputs";
-import { concernOffices } from "@/lib/compliance/rules";
+import { concernOffices, handlesCases } from "@/lib/compliance/rules";
 import { CONCERNS_PER_DAY, type CaseOutcome } from "@/lib/compliance/values";
 import { recordAudit } from "@/lib/data/audit";
 import { currentMembers } from "@/lib/data/members";
@@ -30,9 +30,6 @@ function scopeWhere(actor: Actor): Prisma.CaseWhereInput {
   if (dpo) or.push({ kind: "PERSONAL_DATA" });
   return or.length ? { ...unlinked, OR: or } : { id: { in: [] } };
 }
-
-export const handlesCases = (actor: Actor) =>
-  actor.standing === "current" && (actor.rights?.cases === "all" || (actor.rights?.cases?.length ?? 0) > 0 || actor.grants.some((g) => g.tier === "DPO"));
 
 // The LCs this person has been in, then the MC on its own.
 export async function concernDestinations(actor: Actor) {

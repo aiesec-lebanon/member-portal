@@ -8,14 +8,17 @@ import { ButtonLink } from "@/components/ui/Button";
 import { Forbidden, isDirectoryLeader } from "@/lib/access/policy";
 import { requireActor } from "@/lib/auth/server";
 import { badgesOf } from "@/lib/data/badges";
+import { personCases } from "@/lib/data/cases";
 import { personCheckIns } from "@/lib/data/checkins";
 import { growthSummary } from "@/lib/data/growth-summary";
+import { personPolicies } from "@/lib/data/policies";
 import { getPersonProfile } from "@/lib/data/profile";
 import { personRecognition, recognisable } from "@/lib/data/recognition";
 import { firstName } from "@/lib/format";
 
 import { Wall } from "../../recognition/Wall";
 import { CheckIns } from "./CheckIns";
+import { Cases, Policies } from "./Compliance";
 import { Growth } from "./Growth";
 
 export const metadata: Metadata = { title: "Profile" };
@@ -32,12 +35,14 @@ export default async function PersonPage(props: PageProps<"/app/people/[id]">) {
     throw error;
   });
   if (!person) notFound();
-  const [badges, recognition, groups, checkIns, growth] = await Promise.all([
+  const [badges, recognition, groups, checkIns, growth, policies, cases] = await Promise.all([
     badgesOf(personId),
     personRecognition(actor, personId),
     recognisable(actor),
     personCheckIns(actor, personId),
     growthSummary(actor, personId),
+    personPolicies(actor, personId),
+    personCases(actor, personId),
   ]);
   const canRecognise = groups.some((g) => g.people.some((p) => p.id === personId));
   const name = firstName(person.fullName);
@@ -67,6 +72,8 @@ export default async function PersonPage(props: PageProps<"/app/people/[id]">) {
       )}
       <Growth personId={personId} firstName={name} data={growth} />
       {checkIns && <CheckIns personId={personId} firstName={name} data={checkIns} />}
+      {policies && <Policies data={policies} />}
+      {cases && <Cases data={cases} />}
     </PersonView>
   );
 }
