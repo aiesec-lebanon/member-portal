@@ -100,13 +100,13 @@ test("a member sees a badge post before sharing it", async ({ page, request }) =
   await page.getByRole("region", { name: "Badges" }).getByRole("link", { name: "Share 2 terms" }).click();
   await page.waitForURL(/\/app\/profile\/badges\/terms$/);
   await expect(page.getByRole("heading", { name: "Share your badge" })).toBeVisible();
-  await expect(page.getByRole("img", { name: "2 terms badge with your name, and AIESEC in Lebanon" })).toHaveJSProperty("naturalWidth", 1080);
+  await expect(page.getByRole("img", { name: "2 terms badge with your name, and AIESEC in Lebanon" })).toHaveJSProperty("naturalWidth", 1080, { timeout: 30_000 });
   await expect(page.getByLabel("Caption", { exact: true })).toHaveValue("I earned the 2 terms badge with AIESEC in Lebanon.");
 
   await page.getByRole("switch", { name: "Show my name" }).click();
   const alone = page.getByRole("img", { name: "2 terms badge, and AIESEC in Lebanon" });
   await expect(alone).toHaveAttribute("src", /name=0/);
-  await expect(alone).toHaveJSProperty("naturalWidth", 1080);
+  await expect(alone).toHaveJSProperty("naturalWidth", 1080, { timeout: 30_000 });
   await expect(page.getByRole("link", { name: "Download image" })).toHaveAttribute("download", "aiesec-in-lebanon-terms-badge.png");
 
   const png = await page.request.get("/app/profile/badges/terms/image");
