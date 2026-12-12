@@ -71,7 +71,7 @@ const BASES = [
   {
     title: "Recognition and check-ins",
     basis: "Legitimate interest, Art. 6(1)(f)",
-    text: "Recognition members give each other, with an AIESEC value and a message, shown to the committee of the person recognised. If you miss meetings or don't sign in for a while, your member experience team may check in with you and keep a short note. Answers to pulse checks are saved without your name.",
+    text: "Recognition members give each other, with an AIESEC value and a message, shown to the committee of the person recognised. If you miss meetings or don't sign in for a while, your member experience team may check in with you and keep a short note.",
   },
   {
     title: "Goals, reviews and learning",

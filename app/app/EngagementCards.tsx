@@ -20,7 +20,7 @@ export function PulseCards({ pulses }: { pulses: Awaited<ReturnType<typeof pulse
       </div>
       <ActionForm action={answerPulseAction.bind(null, p.id)} className={s.body}>
         <ChoiceField name="score" label={PULSE_QUESTION} options={SCALE} className="chips" />
-        <TextField name="comment" label="Anything we should know?" hint={`Optional. Saved without your name. Open until ${dayMonth(p.closesAt)}.`} long max={500} value="" />
+        <TextField name="comment" label="Anything we should know?" hint={`Optional. Open until ${dayMonth(p.closesAt)}.`} long max={500} value="" />
         <div>
           <SaveButton>Send</SaveButton>
         </div>
