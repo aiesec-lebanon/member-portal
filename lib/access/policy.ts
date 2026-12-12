@@ -1,6 +1,7 @@
 import { MC_OFFICE_ID } from "@/lib/access/offices";
 import { inScope, NO_RIGHTS, type Rights } from "@/lib/access/rights";
 import type { Access, Grant } from "@/lib/access/roles";
+import { leads, notAbove } from "@/lib/growth/rules";
 
 // Rights come from the Access page; without them only the tiers count.
 export type Actor = { personId: number; standing: Exclude<Access["standing"], "none">; grants: Grant[]; rights?: Rights };
@@ -16,7 +17,10 @@ export type Check =
   | { action: "recruit.see" | "recruit.move" | "recruit.interview" | "recruit.setup"; officeId: number | null }
   | { action: "onboard.manage" | "onboard.setup" | "meet.run" | "meet.attendance" | "announce.post" | "checkin.manage"; officeId: number }
   // Logged hours go to the leaders of the member's function, the LCP, and people leads.
-  | { action: "hours.confirm"; officeId: number; function: string | null };
+  | { action: "hours.confirm"; officeId: number; function: string | null }
+  // person is the reviewee's highest role in the committee.
+  | { action: "review.write"; person: Grant }
+  | { action: "talent.see"; officeId: number };
 
 export class Forbidden extends Error {
   constructor() {
@@ -115,6 +119,13 @@ export function can(actor: Actor, check: Check): boolean {
       return inScope(rightsOf(actor).announce, check.officeId);
     case "checkin.manage":
       return inScope(rightsOf(actor).checkin, check.officeId);
+    case "review.write":
+      return (
+        actor.standing === "current" &&
+        (leads(actor.grants, check.person) || (inScope(rightsOf(actor).review, check.person.officeId) && notAbove(actor.grants, check.person)))
+      );
+    case "talent.see":
+      return inScope(rightsOf(actor).talent, check.officeId);
     case "hours.confirm":
       return (
         inScope(rightsOf(actor).attendance, check.officeId) ||
