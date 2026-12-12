@@ -1,10 +1,12 @@
-import { CircleCheck, Lock, Pencil } from "lucide-react";
+import { CircleCheck, FileText, Lock, Pencil } from "lucide-react";
 import Link from "next/link";
 import type { ReactNode } from "react";
 
+import { Badges } from "@/components/app/Badges";
 import { RoleHistory } from "@/components/app/RoleHistory";
 import { ButtonLink } from "@/components/ui/Button";
 import type { PersonDetailsView, PersonPrivate, PersonProfile } from "@/lib/data/profile";
+import type { Badge } from "@/lib/engagement/badges";
 import { birthdayWithAge, functionName, initials, monthYear, officeLabel, shortDate, titleNamesTeam } from "@/lib/format";
 import { KINDS } from "@/lib/onboarding/defaults";
 import { displayPhone } from "@/lib/people/details";
@@ -125,12 +127,17 @@ export function PersonView({
   self = false,
   editable = false,
   saved = false,
+  badges = [],
+  children,
 }: {
   person: PersonProfile;
   crumbs?: ReactNode;
   self?: boolean;
   editable?: boolean;
   saved?: boolean;
+  badges?: Badge[];
+  // More cards under the role history, such as recognition.
+  children?: ReactNode;
 }) {
   const now = new Date();
   const lead = person.positions.find((p) => p.current);
@@ -161,20 +168,31 @@ export function PersonView({
             </div>
           </div>
         </div>
-        {editable && (
-          <ButtonLink href="/app/profile/details" variant="secondary">
-            <Pencil className="ic" aria-hidden /> Edit details
-          </ButtonLink>
+        {self && (
+          <div className={styles.headActions}>
+            {editable && (
+              <ButtonLink href="/app/profile/details" variant="secondary">
+                <Pencil className="ic" aria-hidden /> Edit details
+              </ButtonLink>
+            )}
+            <ButtonLink href="/app/letter" variant="secondary">
+              <FileText className="ic" aria-hidden /> Membership letter
+            </ButtonLink>
+          </div>
         )}
       </div>
 
       <div className={styles.grid}>
-        <section className="card" aria-labelledby="history">
-          <div className="card-head">
-            <h2 id="history">Role history</h2>
-          </div>
-          <RoleHistory positions={person.positions} />
-        </section>
+        <div className={styles.main}>
+          <section className="card" aria-labelledby="history">
+            <div className="card-head">
+              <h2 id="history">Role history</h2>
+            </div>
+            <RoleHistory positions={person.positions} />
+          </section>
+          <Badges badges={badges} />
+          {children}
+        </div>
         <div className={styles.side}>
           <Details details={person.details} now={now} />
           {person.private && <Private data={person.private} self={self} />}

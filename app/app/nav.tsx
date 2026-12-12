@@ -1,4 +1,23 @@
-import { CalendarDays, ClipboardList, Clock, Eye, Gift, Globe, House, Inbox, KeyRound, NotebookPen, ScrollText, ShieldCheck, Sprout, UserRound, Users } from "lucide-react";
+import {
+  CalendarDays,
+  ClipboardList,
+  Clock,
+  Eye,
+  Gift,
+  Globe,
+  HandHeart,
+  HeartHandshake,
+  House,
+  Inbox,
+  KeyRound,
+  Megaphone,
+  NotebookPen,
+  ScrollText,
+  ShieldCheck,
+  Sprout,
+  UserRound,
+  Users,
+} from "lucide-react";
 import type { ReactNode } from "react";
 
 import { type Actor, can, hasBenefits, hasDirectory } from "@/lib/access/policy";
@@ -28,7 +47,10 @@ export function navFor(actor: Actor, { toScore = 0, viewAs = false } = {}): { ma
   if (actor.standing === "current") {
     main.push({ href: "/app/meetings", label: "Meetings", icon: <CalendarDays className="ic" aria-hidden /> });
     main.push({ href: "/app/hours", label: "Hours", icon: <Clock className="ic" aria-hidden /> });
+    main.push({ href: "/app/recognition", label: "Recognition", icon: <HandHeart className="ic" aria-hidden /> });
   }
+  if (actor.rights && hasAny(actor.rights.announce)) main.push({ href: "/app/announcements", label: "Announcements", icon: <Megaphone className="ic" aria-hidden /> });
+  if (actor.rights && hasAny(actor.rights.checkin)) main.push({ href: "/app/check-ins", label: "Check-ins", icon: <HeartHandshake className="ic" aria-hidden /> });
   main.push({ href: "/app/handover", label: "Handover", icon: <NotebookPen className="ic" aria-hidden /> });
   const admin: NavItem[] = [];
   if (can(actor, { action: "content.edit" })) admin.push({ href: "/app/admin/content", label: "Public site", icon: <Globe className="ic" aria-hidden /> });

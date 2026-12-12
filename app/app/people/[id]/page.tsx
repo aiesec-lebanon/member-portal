@@ -1,12 +1,20 @@
-import { ChevronRight } from "lucide-react";
+import { ChevronRight, HandHeart } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 
 import { PersonView } from "@/components/app/PersonView";
+import { ButtonLink } from "@/components/ui/Button";
 import { Forbidden, isDirectoryLeader } from "@/lib/access/policy";
 import { requireActor } from "@/lib/auth/server";
+import { badgesOf } from "@/lib/data/badges";
+import { personCheckIns } from "@/lib/data/checkins";
 import { getPersonProfile } from "@/lib/data/profile";
+import { personRecognition, recognisable } from "@/lib/data/recognition";
+import { firstName } from "@/lib/format";
+
+import { Wall } from "../../recognition/Wall";
+import { CheckIns } from "./CheckIns";
 
 export const metadata: Metadata = { title: "Profile" };
 
@@ -22,6 +30,9 @@ export default async function PersonPage(props: PageProps<"/app/people/[id]">) {
     throw error;
   });
   if (!person) notFound();
+  const [badges, recognition, groups, checkIns] = await Promise.all([badgesOf(personId), personRecognition(actor, personId), recognisable(actor), personCheckIns(actor, personId)]);
+  const canRecognise = groups.some((g) => g.people.some((p) => p.id === personId));
+  const name = firstName(person.fullName);
 
   const crumbs = isDirectoryLeader(actor) && (
     <nav className="crumbs" aria-label="Breadcrumb">
@@ -30,5 +41,23 @@ export default async function PersonPage(props: PageProps<"/app/people/[id]">) {
       <span aria-current="page">{person.fullName}</span>
     </nav>
   );
-  return <PersonView person={person} crumbs={crumbs} />;
+  return (
+    <PersonView person={person} crumbs={crumbs} badges={badges}>
+      {(recognition.length > 0 || canRecognise) && (
+        <section className="card" aria-labelledby="recognition">
+          <div className="card-head">
+            <h2 id="recognition">Recognition</h2>
+            {canRecognise && (
+              <ButtonLink href={`/app/recognition?to=${personId}`} variant="ghost" size="sm">
+                <HandHeart className="ic" aria-hidden />
+                Recognise {name}
+              </ButtonLink>
+            )}
+          </div>
+          <Wall items={recognition} empty={`Nobody has recognised ${name} yet.`} />
+        </section>
+      )}
+      {checkIns && <CheckIns personId={personId} firstName={name} data={checkIns} />}
+    </PersonView>
+  );
 }

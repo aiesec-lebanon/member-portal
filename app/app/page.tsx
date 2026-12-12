@@ -4,15 +4,19 @@ import type { Metadata } from "next";
 import { RoleHistory } from "@/components/app/RoleHistory";
 import { ButtonLink, buttonClass } from "@/components/ui/Button";
 import { requireActor } from "@/lib/auth/server";
+import { myAnnouncements } from "@/lib/data/announcements";
 import { detailsPrompt } from "@/lib/data/details";
 import { hasHandover } from "@/lib/data/handovers";
 import { hoursToConfirm } from "@/lib/data/hours";
 import { nextMeeting } from "@/lib/data/meetings";
 import { myJourneys } from "@/lib/data/onboarding";
 import { getMyProfile } from "@/lib/data/profile";
+import { pulsesToAnswer } from "@/lib/data/pulse";
+import { recentlyRecognised } from "@/lib/data/recognition";
 import { firstName, greeting } from "@/lib/format";
 import { cn } from "@/lib/utils";
 
+import { AnnouncementsCard, PulseCards, RecognisedCard } from "./EngagementCards";
 import { JourneyCards } from "./JourneyCards";
 import { NextMeeting } from "./NextMeeting";
 import { putOffDetailsAction } from "./profile/details/actions";
@@ -22,13 +26,16 @@ export const metadata: Metadata = { title: "Home" };
 
 export default async function HomePage() {
   const actor = await requireActor();
-  const [me, prompt, journeys, handoverWritten, meeting, toConfirm] = await Promise.all([
+  const [me, prompt, journeys, handoverWritten, meeting, toConfirm, pulses, announcements, recognised] = await Promise.all([
     getMyProfile(actor),
     detailsPrompt(actor),
     myJourneys(actor),
     hasHandover(actor),
     nextMeeting(actor),
     hoursToConfirm(actor),
+    pulsesToAnswer(actor),
+    myAnnouncements(actor),
+    recentlyRecognised(actor),
   ]);
   const now = new Date();
   // A newcomer's checklist already asks them to check their details.
@@ -63,7 +70,10 @@ export default async function HomePage() {
       )}
 
       <JourneyCards journeys={journeys} handoverWritten={handoverWritten} />
+      <PulseCards pulses={pulses} />
       <NextMeeting meeting={meeting} toConfirm={toConfirm.length} />
+      <AnnouncementsCard items={announcements} />
+      <RecognisedCard items={recognised} />
 
       <section className="card max-w-3xl" aria-labelledby="roles">
         <div className="card-head">
