@@ -88,3 +88,25 @@ test("members can't see check-ins or post announcements", async ({ page, request
   await page.goto("/app/people/47");
   await expect(page.getByRole("region", { name: "Check-ins" })).toHaveCount(0);
 });
+
+test("a member sees a badge post before sharing it", async ({ page, request }) => {
+  test.slow();
+  await signInAs(page, request, "outgoing");
+  await page.goto("/app/profile");
+  await page.getByRole("region", { name: "Badges" }).getByRole("link", { name: "Share 2 terms" }).click();
+  await page.waitForURL(/\/app\/profile\/badges\/terms$/);
+  await expect(page.getByRole("heading", { name: "Share your badge" })).toBeVisible();
+  await expect(page.getByRole("img", { name: "2 terms badge with your name, and AIESEC in Lebanon" })).toHaveJSProperty("naturalWidth", 1080);
+  await expect(page.getByLabel("Caption", { exact: true })).toHaveValue("I earned the 2 terms badge with AIESEC in Lebanon.");
+
+  await page.getByRole("switch", { name: "Show my name" }).click();
+  const alone = page.getByRole("img", { name: "2 terms badge, and AIESEC in Lebanon" });
+  await expect(alone).toHaveAttribute("src", /name=0/);
+  await expect(alone).toHaveJSProperty("naturalWidth", 1080);
+  await expect(page.getByRole("link", { name: "Download image" })).toHaveAttribute("download", "aiesec-in-lebanon-terms-badge.png");
+
+  const png = await page.request.get("/app/profile/badges/terms/image");
+  expect(png.headers()["content-type"]).toBe("image/png");
+  expect((await page.request.get("/app/profile/badges/buddy/image")).status()).toBe(404);
+  expect((await page.goto("/app/profile/badges/buddy"))?.status()).toBe(404);
+});

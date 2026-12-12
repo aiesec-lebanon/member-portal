@@ -24,4 +24,8 @@
 .badges li > span :global(.ic) { width: 18px; height: 18px; }
 .badges strong { font-size: 15px; font-weight: 600; }
 .badges small { font-size: 13px; color: var(--text-muted); }
+.badges strong, .badges small { grid-column: 2; }
+.badges li:has(.badgeShare) { grid-template-columns: 36px minmax(0, 1fr) auto; }
+.badgeShare { grid-column: 3; grid-row: 1 / span 2; display: inline-flex; align-items: center; gap: 6px; padding: 6px 4px; font-size: 14px; font-weight: 600; }
+.badgeShare :global(.ic) { width: 16px; height: 16px; }
 .headActions { display: flex; gap: 8px; flex-wrap: wrap; }

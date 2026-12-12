@@ -95,6 +95,7 @@ for (const view of VIEWS) {
         const checklist = await page.getByRole("link", { name: "Open checklist" }).getAttribute("href");
         for (const path of [checklist!, "/app/handover"]) await expectAccessible(page, path);
       }
+      await expectAccessible(page, "/app/profile/badges/terms");
     });
 
     test("onboarding pages", async ({ page, request }) => {

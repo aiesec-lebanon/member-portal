@@ -190,7 +190,7 @@ export function PersonView({
             </div>
             <RoleHistory positions={person.positions} />
           </section>
-          <Badges badges={badges} />
+          <Badges badges={badges} share={self} />
           {children}
         </div>
         <div className={styles.side}>

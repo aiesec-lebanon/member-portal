@@ -1,4 +1,5 @@
-import { Award, CalendarCheck, Clock, HandHeart, Handshake, MessagesSquare, NotebookPen, Sprout } from "lucide-react";
+import { Award, CalendarCheck, Clock, HandHeart, Handshake, MessagesSquare, NotebookPen, Share2, Sprout } from "lucide-react";
+import Link from "next/link";
 
 import type { Badge } from "@/lib/engagement/badges";
 
@@ -15,7 +16,7 @@ const ICONS: Record<string, typeof Award> = {
   terms: Award,
 };
 
-export function Badges({ badges }: { badges: Badge[] }) {
+export function Badges({ badges, share = false }: { badges: Badge[]; share?: boolean }) {
   if (badges.length === 0) return null;
   return (
     <section className="card" aria-labelledby="badges">
@@ -32,6 +33,12 @@ export function Badges({ badges }: { badges: Badge[] }) {
               </span>
               <strong>{b.label}</strong>
               <small>{b.detail}</small>
+              {share && (
+                <Link href={`/app/profile/badges/${b.key}`} className={styles.badgeShare}>
+                  <Share2 className="ic" aria-hidden />
+                  Share<span className="sr-only"> {b.label}</span>
+                </Link>
+              )}
             </li>
           );
         })}
