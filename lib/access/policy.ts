@@ -20,7 +20,9 @@ export type Check =
   | { action: "hours.confirm"; officeId: number; function: string | null }
   // person is the reviewee's highest role in the committee.
   | { action: "review.write"; person: Grant }
-  | { action: "talent.see"; officeId: number };
+  | { action: "talent.see"; officeId: number }
+  // A null office is the national view: every committee.
+  | { action: "report.see" | "report.targets"; officeId: number | null };
 
 export class Forbidden extends Error {
   constructor() {
@@ -126,6 +128,10 @@ export function can(actor: Actor, check: Check): boolean {
       );
     case "talent.see":
       return inScope(rightsOf(actor).talent, check.officeId);
+    case "report.see":
+      return inScope(rightsOf(actor).reports, check.officeId);
+    case "report.targets":
+      return inScope(rightsOf(actor).targets, check.officeId);
     case "hours.confirm":
       return (
         inScope(rightsOf(actor).attendance, check.officeId) ||
