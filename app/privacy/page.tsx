@@ -84,6 +84,11 @@ const BASES = [
     text: "If you say what you'd like to do next term, the people who plan the next term see it with your role, terms served, hours and attendance.",
   },
   {
+    title: "Reports about committees",
+    basis: "Legitimate interest, Art. 6(1)(f)",
+    text: "Committee leaders and the national board see counts and shares for each committee and term, such as how many members joined, stayed or attended meetings. Reports show no names, averages of answers show only from 5 answers, and if you opted out of statistics in EXPA you aren't counted.",
+  },
+  {
     title: "Membership letters",
     basis: "Your request, Art. 6(1)(b)",
     text: "When you get a membership letter to print, we keep what it said and its reference. Anyone who enters the reference sees your name, your roles and the date it was issued.",
