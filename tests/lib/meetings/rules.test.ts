@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 
-import { meetingIcs } from "@/lib/meetings/ics";
+import { feedKey, feedToken, newFeedKey } from "@/lib/meetings/feed";
+import { feedIcs, meetingIcs } from "@/lib/meetings/ics";
 import { attendanceRate, canMarkAt, meetingHours, termBounds } from "@/lib/meetings/rules";
 
 const at = (iso: string) => new Date(iso);
@@ -54,7 +55,7 @@ describe("meetingIcs", () => {
     const ics = meetingIcs(meeting, at("2026-12-01T08:00:00.123Z"));
     expect(ics).toContain("DTSTART:20261210T160000Z\r\nDTEND:20261210T180000Z");
     expect(ics).toContain("SUMMARY:General assembly\\, December");
-    expect(ics).toContain("LOCATION:LAU Byblos\; room 204");
+    expect(ics).toContain("LOCATION:LAU Byblos\\; room 204");
     expect(ics).toContain("DESCRIPTION:1. Welcome\\n2. Projects");
     expect(ics).toContain("DTSTAMP:20261201T080000Z");
     expect(ics.endsWith("END:VCALENDAR\r\n")).toBe(true);
@@ -63,5 +64,27 @@ describe("meetingIcs", () => {
     const ics = meetingIcs({ ...meeting, agenda: "é".repeat(80), cancelled: true }, at("2026-12-01T08:00:00Z"));
     expect(ics.split("\r\n").every((line) => new TextEncoder().encode(line).length <= 75)).toBe(true);
     expect(ics).toContain("STATUS:CANCELLED");
+  });
+
+  it("writes a member's feed with meetings and away days as whole days", () => {
+    const ics = feedIcs([meeting], [{ id: "a1", title: "Away: exams", startsOn: at("2026-12-14T00:00:00Z"), endsOn: at("2026-12-16T00:00:00Z") }], at("2026-12-01T08:00:00Z"));
+    expect(ics).toContain("X-WR-CALNAME:AIESEC in Lebanon");
+    expect(ics).toContain("UID:5b1c@members.aieseclb.org");
+    expect(ics).toContain("DTSTART;VALUE=DATE:20261214\r\nDTEND;VALUE=DATE:20261217\r\nSUMMARY:Away: exams");
+    expect(feedIcs([], [], at("2026-12-01T08:00:00Z"))).not.toContain("BEGIN:VEVENT");
+  });
+});
+
+describe("calendar link", () => {
+  const secret = "a-secret-that-is-long-enough-for-tests";
+  it("reads back only keys this server signed", () => {
+    const key = newFeedKey();
+    expect(key).toMatch(/^[A-Za-z0-9_-]{22}$/);
+    const token = feedToken(key, secret);
+    expect(feedKey(token, secret)).toBe(key);
+    expect(feedKey(`${token}.ics`, secret)).toBe(key);
+    expect(feedKey(token, "another-secret-that-is-long-enough")).toBeNull();
+    expect(feedKey(`${newFeedKey()}.${token.split(".")[1]}`, secret)).toBeNull();
+    expect(feedKey(key, secret)).toBeNull();
   });
 });
