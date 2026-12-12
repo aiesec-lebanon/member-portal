@@ -31,7 +31,7 @@ const BASES = [
   {
     title: "Your application",
     basis: "Steps before joining, Art. 6(1)(b)",
-    text: "Full name, email, phone number and university, to process your application and contact you about it.",
+    text: "Your name, email, phone number, university and field of study, the area you'd like to join, your answers and your CV, to process your application and contact you about it. The members who interview you add notes and scores.",
   },
   {
     title: "Your date of birth",
@@ -121,7 +121,7 @@ const BASES = [
 ];
 
 const WHO_SEES = [
-  ["Your application", "The member experience team of the local committee (LC) you are assigned to, and of the national board."],
+  ["Your application", "The member experience team of the local committee (LC) you are assigned to, and of the national board, and the members who interview you."],
   [
     "Names, roles and teams",
     "Members: their own LC and the national board, this term. LC leaders: their LC, every term. National board members: every committee, every term.",
@@ -140,6 +140,14 @@ const WHO_SEES = [
     "You, and the leaders who review you: your team leader, the LC vice president for your function, your LC president and the LC vice president for member experience. Nationally, the president and the board member for member experience.",
   ],
   ["Your next-term plan", "Your LC president and the LC vice president for member experience. Nationally, the president and the board member for member experience."],
+  [
+    "Your attendance, hours and away days",
+    "Leaders who plan your meetings see when you're away. Your team leader, the LC vice president for your function and your LC president confirm your hours. Your LC president, the LC vice president for member experience and member experience team leaders see everyone's; nationally, the president and the board member for member experience.",
+  ],
+  [
+    "Concerns and cases",
+    "The people who handle cases for the committee it went to: by default the LC president and the LC vice president for member experience, or nationally the president and the board member for member experience. Concerns about personal data also reach the data protection officer. Never anyone linked to the case.",
+  ],
   ["Any of it, when needed", "The member who runs the portal, to keep it working and answer privacy requests."],
 ];
 
@@ -186,7 +194,10 @@ export default async function PrivacyPage() {
             <p>No analytics and no advertising. We do not sell your data.</p>
 
             <h2 id="who-sees">Who sees it, and where</h2>
-            <p>You always see everything we hold about you. Others see only what their role needs:</p>
+            <p>
+              Your data in the portal shows what we hold about you, and you can download it. For anything it doesn&apos;t show, such as a case,
+              ask the data protection officer. Others see only what their role needs:
+            </p>
             <table className={cn("data-table", styles.table)}>
               <thead>
                 <tr>
@@ -204,8 +215,9 @@ export default async function PrivacyPage() {
               </tbody>
             </table>
             <p>
-              Our processors are <strong>Google</strong> (Apps Script and Google Sheets, where applications are stored, in Google&apos;s
-              data centres), <strong>Supabase, Inc.</strong> (the portal&apos;s database) and <strong>Vercel Inc.</strong> (hosting, in the
+              Our processors are <strong>Google</strong> (Google Drive, where the CV you upload with an application is kept, and Google Sheets
+              while the older application form is in use, in Google&apos;s data centres), <strong>Supabase, Inc.</strong> (the portal&apos;s
+              database, where applications and member records are kept) and <strong>Vercel Inc.</strong> (hosting, in the
               United States). Where a country has no adequacy decision from the European Commission, transfers rely on the EU Standard
               Contractual Clauses in our providers&apos; data processing agreements. You can ask us for a copy.
             </p>

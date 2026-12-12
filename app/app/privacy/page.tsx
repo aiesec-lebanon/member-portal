@@ -117,9 +117,10 @@ export default async function YourDataPage(props: PageProps<"/app/privacy">) {
             Delete my data
           </h2>
           <p>
-            We delete your details, sign-ins, checklists, exit survey answers, attendance, hours, away days, recognition, letters, check-in notes, goals, reviews, learning and next-term plans, and sign you out.
-            Your name, past roles and handovers stay in AIESEC in Lebanon&apos;s history, and so do reviews you wrote about others, without your name. Pulse answers carry no
-            name, so they stay.
+            We delete your details, sign-ins, checklists, exit survey answers, attendance, hours, away days, recognition, letters, check-in notes, goals, reviews, learning,
+            next-term plans and policy acceptances, and sign you out. Your name, past roles and handovers stay in AIESEC in Lebanon&apos;s history. What you did for others,
+            such as reviews you wrote, meetings you planned or hours you confirmed, stays without your name, as do concerns you sent. Cases that involve you stay, for the
+            safety of others. Pulse answers carry no name, so they stay.
           </p>
           {erasure ? (
             <div className={cn("alert alert-info", styles.confirm)} role="status">
