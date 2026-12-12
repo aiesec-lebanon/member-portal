@@ -15,10 +15,10 @@ The portal is being built into a full HR tool in stages. This README describes t
 | Apply | Visitors | Shows the application form from AIESEC Forms once its link is set in the public site editor. Until then, the old form sends applications to the recruitment Google Sheet. The round notice shows the open round and its last day unless the editor sets one. |
 | Privacy notice | Everyone | What is collected, who sees it, cookies and rights. |
 | Sign-in | Members | AIESEC account (OAuth). Only people with a position in AIESEC in Lebanon (EXPA office 182 and its committees) get in. |
-| Home | Members | Role history, term by term (terms run July to June). Asks current members to check or add their details until they save them or choose "Not now". Newcomers see their first weeks, leavers what to do before they go, and buddies the newcomer they look after. The next meeting you're expected at, and for leaders the hours waiting for them. An open pulse check to answer, announcements for you, and recognition from the last 14 days. |
+| Home | Members | Role history, term by term (terms run July to June). Asks current members to check or add their details until they save them or choose "Not now". Newcomers see their first weeks, leavers what to do before they go, and buddies the newcomer they look after. The next meeting you're expected at, and for leaders the hours waiting for them. An open pulse check to answer, a review waiting for your part, announcements for you, and recognition from the last 14 days. Leaders see reviews they started that need their part. |
 | Your profile | Members | Your record as leaders see it, and a form for your details: phone, email, studies, birthday and an emergency contact. All optional. |
 | People | Members | Teams view: the president, then each function's VP, team leaders and members, for one committee and term. Members see names and roles in their LC and the MC this term. Leaders step back through past terms, pick any committee they lead and switch to a list with search and filters. |
-| Person record | Leaders | Role history with teams, details, and for people leads the emergency contact and last sign-in. Whoever runs onboarding in the committee also sees the person's checklists, and people leads their hours and attendance this term and check-in notes. Badges show for anyone who can open it, and recognition for their committee and leaders. |
+| Person record | Leaders | Role history with teams, details, and for people leads the emergency contact and last sign-in. Whoever runs onboarding in the committee also sees the person's checklists, and people leads their hours and attendance this term and check-in notes. Badges show for anyone who can open it, and recognition for their committee and leaders. A growth card shows learning to anyone who can open the page, and to reviewers this term's goals, the latest review and, with "See next-term plans", the next-term plan. |
 | Your data | Members | Download everything held about you as JSON, including your details, or ask for deletion. |
 | Benefits | Current members | Discounts from partners: what you get, the code to copy, how to use it and until when. An offer can be for every committee or one LC. Ended offers disappear the day after their last day (Beirut time). Alumni don't see offers. |
 | Offer editor | MC members | Anyone with a position in the MC office adds, edits and deletes offers. Each change is in the audit log with who made it. Links must start with https://. |
@@ -40,9 +40,12 @@ The portal is being built into a full HR tool in stages. This README describes t
 | Recognition | Current members | Thank someone in a committee you're in for something they did, with one of AIESEC's six values. MC members can recognise anyone. The recipient's committee sees it here and on their profile; the giver or recipient can delete it. |
 | Badges | Anyone who can open the profile | Earned from what the portal already holds: finished first weeks, meetings, hours, recognition, being a buddy, interviews, a handover, terms served. Nothing is stored. |
 | Membership letter | Members and alumni | A printable letter of your roles, committees, dates and hours. Each printed letter keeps a reference; anyone can check it at /verify, which shows the name, roles and date only, is rate limited and not indexed. |
+| Your growth | Members | Up to 5 goals a term with a status and note, your reviews, your learning record (conferences, courses and workshops you add, and trainings attended from Meetings), and what you'd like to do next term. |
+| Reviews | Leaders | The people you review in a committee, their goals this term, and a mid-term and end-of-term review each. A review has the member's part and the leader's: what went well, what to work on, AIESEC's four leadership qualities as Strength, Growing or Focus next, and the leader's next steps. Each side sees the other's part once saved; either marks it discussed, which freezes it. No scores. |
+| Next term | MXP leads, presidents | Who wants to lead next term with their role, terms, hours and attendance; each current leader and who wants their role; who is stepping back or not sure. |
 | Check-ins | People leads | Members who were absent from their last 2 meetings or haven't signed in for 30 days, a note for each check-in (they leave the list for 30 days), and pulse checks: one question from 1 to 5 and an optional comment, saved without a name. Results show from 5 answers, comments in random order. |
 | Handover | Members and alumni | One handover per role held. The next holders of the same role in the same committee read what the people before them wrote. |
-| Access | Admins | Which roles hold which recruitment, onboarding, meetings and engagement right. The MCM IM always keeps admin. |
+| Access | Admins | Which roles hold which recruitment, onboarding, meetings, engagement and growth right. The MCM IM always keeps admin. |
 | View as | Admins, test copies only | Shows the portal as another role would see it, read-only, for an hour. Off on the live site whatever the settings say. |
 | Audit log | Platform admin, DPO | Sign-ins and changes, including partner offers, newest first. |
 | Nightly job | System | Syncs people and positions from GIS, signs out people who left, opens and closes onboarding and offboarding checklists, and clears expired application-limit counters. |
@@ -60,7 +63,7 @@ Roles come from EXPA positions, through rules stored in the `role_rules` table.
 | Other MCVPs | Names and roles across AIESEC in Lebanon |
 | MCM IM | Platform admin and data protection officer: public site editor, privacy requests, audit log. No member records through this role. |
 
-Recruitment rights are set per role on the Access page (table `access_rights`). The defaults: the MCP and MCVP MXP hold every right across all LCs; the LCP and LCVP MXP see, move, interview and set up their LC; MXP team leaders see, move and interview; MXP team members see and interview; other VPs and team leaders interview. Rounds and admin are national rights, for MC roles only. Onboarding rights: the MCP and MCVP MXP see newcomers and leavers in every committee and set up its checklists; the LCP and LCVP MXP do both for their LC; MXP team leaders and members see newcomers and leavers and tick tasks. Meetings rights: the MCP, MCVPs, LCPs, LCVPs and team leaders run meetings; the MCP, MCVP MXP, LCP, LCVP MXP and MXP team leaders see everyone's attendance and hours. Engagement rights: the MCP, MCVPs, LCPs, LCVPs and team leaders post announcements; the MCP, MCVP MXP, LCP, LCVP MXP and MXP team leaders check in with members and run pulse checks. MC roles hold them in every committee.
+Recruitment rights are set per role on the Access page (table `access_rights`). The defaults: the MCP and MCVP MXP hold every right across all LCs; the LCP and LCVP MXP see, move, interview and set up their LC; MXP team leaders see, move and interview; MXP team members see and interview; other VPs and team leaders interview. Rounds and admin are national rights, for MC roles only. Onboarding rights: the MCP and MCVP MXP see newcomers and leavers in every committee and set up its checklists; the LCP and LCVP MXP do both for their LC; MXP team leaders and members see newcomers and leavers and tick tasks. Meetings rights: the MCP, MCVPs, LCPs, LCVPs and team leaders run meetings; the MCP, MCVP MXP, LCP, LCVP MXP and MXP team leaders see everyone's attendance and hours. Engagement rights: the MCP, MCVPs, LCPs, LCVPs and team leaders post announcements; the MCP, MCVP MXP, LCP, LCVP MXP and MXP team leaders check in with members and run pulse checks. Growth rights: the MCP, MCVP MXP, LCP and LCVP MXP review people in their committee who don't rank above them and see next-term plans. Team leaders, LCVPs and presidents always review the people they lead. MC roles hold them in every committee.
 
 Anyone who can open a full record sees the details. The emergency contact and last sign-in are only for the person, the LCP and LCVP MXP of their LC, the MCP and the MCVP MXP.
 
@@ -131,7 +134,7 @@ Public pages are rendered on request, with their content cached. If the database
 
 - The portal keeps only what it needs: name, EXPA ID, positions, the details members keep up to date, sign-ins and an audit log of IDs and action codes. Free text and names never go into the audit log, and logs pass through a redacting logger.
 - Data is kept until someone asks for it to be deleted. Nothing is deleted on a schedule; only the hashed network addresses behind the application limit expire after a day.
-- Members ask for deletion from Your data; the data protection officer completes it from Privacy requests, which deletes their details, sign-ins, checklists, exit survey answers, attendance, hours, away days, recognition given and received, letters, check-in notes and which pulse checks they answered. Their name, roles and handovers stay, as the committee's history; pulse answers carry no name, so they stay too. Applicants write to the contact email, and the MCP or MCVP MXP deletes the application from its page. Its CV stays in the form owner's Google Drive, so the link is listed on "CVs to delete" until someone deletes the file and marks it done.
+- Members ask for deletion from Your data; the data protection officer completes it from Privacy requests, which deletes their details, sign-ins, checklists, exit survey answers, attendance, hours, away days, recognition given and received, letters, check-in notes and which pulse checks they answered, goals, reviews about them, learning and next-term plans. Their name, roles and handovers stay, as the committee's history, and so do reviews they wrote about others, without their name; pulse answers carry no name, so they stay too. Applicants write to the contact email, and the MCP or MCVP MXP deletes the application from its page. Its CV stays in the form owner's Google Drive, so the link is listed on "CVs to delete" until someone deletes the file and marks it done.
 - Applications arrive only with a valid AIESEC Forms signature from the last 5 minutes, at most 256 KB each.
 - Row-level security is on for every table, so the Supabase API can't read them; only the server connects.
 - Member quotes appear on the site only with a recorded consent date and wording.
@@ -155,6 +158,7 @@ lib/people/       members' details: validation, phone numbers, values from EXPA
 lib/onboarding/   default checklists, when checklists open, setup validation
 lib/meetings/     attendance rules, calendar files, meeting, hours and away validation
 lib/engagement/   AIESEC values, badges, drift signs, letter codes, pulse results, form validation
+lib/growth/       who reviews whom, leadership qualities, next-term seats, form validation
 prisma/           schema and migrations
 tests/, e2e/      unit and database tests, end-to-end tests
 ```
@@ -163,10 +167,9 @@ Pages never import Prisma directly; a test in `tests/architecture.test.ts` enfor
 
 ## What comes next
 
-1. Performance, learning and talent
-2. Analytics and impact reporting
-3. Compliance and cases
-4. Partner benefits, next: offers from the partner portal, partner logos
+1. Analytics and impact reporting
+2. Compliance and cases
+3. Partner benefits, next: offers from the partner portal, partner logos
 
 ### Category photos
 

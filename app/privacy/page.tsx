@@ -74,6 +74,16 @@ const BASES = [
     text: "Recognition members give each other, with an AIESEC value and a message, shown to the committee of the person recognised. If you miss meetings or don't sign in for a while, your member experience team may check in with you and keep a short note. Answers to pulse checks are saved without your name.",
   },
   {
+    title: "Goals, reviews and learning",
+    basis: "Legitimate interest, Art. 6(1)(f)",
+    text: "Your goals for each term, the reviews you and your leader write at mid-term and at the end of the term, and conferences, courses and workshops you add. Reviews use words, not scores, and no decision about you is made automatically. You see everything your leader writes about you.",
+  },
+  {
+    title: "Next-term plans",
+    basis: "Legitimate interest, Art. 6(1)(f)",
+    text: "If you say what you'd like to do next term, the people who plan the next term see it with your role, terms served, hours and attendance.",
+  },
+  {
     title: "Membership letters",
     basis: "Your request, Art. 6(1)(b)",
     text: "When you get a membership letter to print, we keep what it said and its reference. Anyone who enters the reference sees your name, your roles and the date it was issued.",
@@ -110,6 +120,11 @@ const WHO_SEES = [
     "Your LC president, the LC vice president for member experience, the national president and the board member for member experience.",
   ],
   ["Check-in notes about you", "The people who check in with your committee's members: your LC president, the LC vice president for member experience and member experience team leaders, and nationally the president and the board member for member experience."],
+  [
+    "Your goals and reviews",
+    "You, and the leaders who review you: your team leader, the LC vice president for your function, your LC president and the LC vice president for member experience. Nationally, the president and the board member for member experience.",
+  ],
+  ["Your next-term plan", "Your LC president and the LC vice president for member experience. Nationally, the president and the board member for member experience."],
   ["Any of it, when needed", "The member who runs the portal, to keep it working and answer privacy requests."],
 ];
 
