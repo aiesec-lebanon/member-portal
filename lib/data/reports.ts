@@ -175,7 +175,7 @@ export async function committeeReport(actor: Actor, officeId: number, term: stri
   };
 }
 
-// Members, stayed, attendance and hours per member for the last four terms.
+// Members, stayed, attendance and hours per member for up to the last four terms, from the first with members.
 export async function committeeTrend(actor: Actor, officeId: number, term: string, now = new Date()) {
   authorize(actor, { action: "report.see", officeId });
   const windows = lastTerms(term, 4)
@@ -191,7 +191,7 @@ export async function committeeTrend(actor: Actor, officeId: number, term: strin
     }),
     db().hourLog.findMany({ where: { officeId, status: "CONFIRMED", workedOn: { gte: first.firstDay, lt: last.endDay }, person: counted }, select: { workedOn: true, minutes: true } }),
   ]);
-  return windows.map(({ term: t, w }) => {
+  const trend = windows.map(({ term: t, w }) => {
     const people = peopleFigures(base.spells, [officeId], w, termWindow(previousTerm(t), now));
     const held = meetings.filter((m) => within(m.startsAt, w));
     const marks = held.flatMap((m) => m.invites.map((i) => i.mark)).filter((m) => m !== null && m !== "EXCUSED");
@@ -204,6 +204,8 @@ export async function committeeTrend(actor: Actor, officeId: number, term: strin
       perMember: people.members === 0 ? null : Math.round((hours / people.members) * 10) / 10,
     };
   });
+  const from = trend.findIndex((t) => t.members > 0);
+  return from === -1 ? [] : trend.slice(from);
 }
 
 // One row per LC and a total, for people who see every committee.

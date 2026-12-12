@@ -20,7 +20,8 @@ function top(unit: Unit, values: (number | null)[]) {
   const max = Math.max(0, ...values.map((v) => v ?? 0));
   if (max <= 2) return 2;
   const step = 10 ** Math.floor(Math.log10(max));
-  return [1, 2, 4, 6, 8, 10].map((m) => m * step).find((n) => n >= max)!;
+  // Halfway is a gridline, so a count's top must halve to a whole number.
+  return [1, 1.5, 2, 3, 4, 5, 6, 8, 10].map((m) => m * step).find((n) => n >= max && (unit !== "count" || Number.isInteger(n / 2)))!;
 }
 
 const tick = (unit: Unit, n: number) => (unit === "percent" ? `${n}%` : n.toLocaleString("en-GB"));

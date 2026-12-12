@@ -2,7 +2,7 @@ import { CircleCheck } from "lucide-react";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 
-import { ActionForm, ErrorSummary, SaveButton, TextField } from "@/components/app/forms";
+import { ActionForm, SaveButton, TextField } from "@/components/app/forms";
 import { SelectNav } from "@/components/app/SelectNav";
 import { ButtonLink } from "@/components/ui/Button";
 import { METRICS } from "@/lib/analytics/targets";
@@ -55,7 +55,6 @@ export default async function TargetsPage(props: PageProps<"/app/reports/targets
               <p>Saved. They show on the report once {term} starts.</p>
             </div>
           )}
-          <ErrorSummary title="Targets not saved." labels={Object.fromEntries(METRICS.map((m) => [m.key, m.label]))} />
           <p className="t-muted">Leave a box empty for no target.</p>
           <div className={s.targetFields}>
             {METRICS.map((m) => (

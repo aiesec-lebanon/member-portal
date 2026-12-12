@@ -128,7 +128,6 @@ describe("a committee's report", () => {
 
   it("shows the last four terms", async () => {
     expect(await committeeTrend(lcp, LAU, "26.27", now)).toEqual([
-      { term: "23.24", members: 0, stayed: null, attendance: null, perMember: null },
       { term: "24.25", members: 2, stayed: null, attendance: null, perMember: 0 },
       { term: "25.26", members: 6, stayed: 100, attendance: null, perMember: 0 },
       { term: "26.27", members: 5, stayed: 67, attendance: 83, perMember: 2.2 },

@@ -1,6 +1,6 @@
 .tabs { margin-bottom: 16px; }
 .filters { display: flex; flex-wrap: wrap; gap: 8px; }
-.page { display: grid; gap: 20px; max-width: 1180px; }
+.page { display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px; max-width: 1180px; }
 .note { max-width: 760px; }
 
 .tiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
@@ -8,7 +8,7 @@
 .up { color: var(--success-text); }
 .down { color: var(--danger-text); }
 .foot .ic { width: 15px; height: 15px; }
-.targetLine { display: flex; align-items: center; gap: 6px; padding-top: 10px; border-top: 1px solid var(--border); font-size: 13.5px; color: var(--text-muted); }
+.targetLine { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; padding-top: 10px; border-top: 1px solid var(--border); font-size: 13.5px; color: var(--text-muted); }
 .targetLine strong { color: var(--text); font-weight: 600; }
 .targetLine .ic { width: 15px; height: 15px; }
 .status { display: inline-flex; align-items: center; gap: 4px; margin-left: auto; font-weight: 600; }
@@ -57,15 +57,16 @@
 .chartFoot > p { font-size: 13.5px; color: var(--text-muted); }
 .numbers > summary { width: fit-content; }
 .numbers[open] > summary { margin-bottom: 8px; }
-.numbers .scroll { overflow-x: auto; }
+.numbers .scroll { position: relative; overflow-x: auto; }
 
-.lcs { width: 100%; min-width: 760px; border-collapse: collapse; font-size: 14.5px; font-variant-numeric: tabular-nums; }
+.lcs { width: 100%; border-collapse: collapse; font-size: 14.5px; font-variant-numeric: tabular-nums; }
 .lcs th, .lcs td { padding: 10px 12px; border-top: 1px solid var(--border); text-align: right; white-space: nowrap; }
-.lcs thead th { border-top: 0; font-size: 13px; font-weight: 600; color: var(--text-muted); vertical-align: bottom; white-space: normal; }
+.lcs thead th { border-top: 0; font-size: 13px; font-weight: 600; color: var(--text-muted); }
 .lcs th:first-child, .lcs td:first-child { text-align: left; padding-left: 0; }
 .lcs tbody th { font-weight: 600; }
 .lcs tfoot th, .lcs tfoot td { border-top: 2px solid var(--border-strong); font-weight: 600; }
-.lcsScroll { overflow-x: auto; padding: 8px 24px 20px; }
+/* Positioned, so hidden labels in cells scroll with the table instead of widening the page. */
+.lcsScroll { position: relative; overflow-x: auto; padding: 8px 24px 20px; }
 
 .impact { display: grid; gap: 28px; max-width: 920px; padding: 32px; }
 .logo { width: auto; height: 26px; }
@@ -106,7 +107,9 @@
   .ranked .track { grid-column: 1 / -1; grid-row: 2; }
 }
 @media (max-width: 420px) {
-  .tiles { grid-template-columns: minmax(0, 1fr); }
+  .tiles { gap: 8px; }
+  .tiles :global(.stat-card) { padding: 16px; }
+  .tiles :global(.stat-card .value) { font-size: 26px; }
 }
 @media print {
   .impact { padding: 0; border: 0; box-shadow: none; max-width: none; }

@@ -120,7 +120,7 @@ function Change({ unit, value, before, previous }: { unit: Unit; value: number |
   if (value === null || before === null) return null;
   const diff = Math.round((value - before) * 10) / 10;
   if (diff === 0) return <span className="foot">Same as {previous}</span>;
-  const size = unit === "percent" ? `${Math.abs(diff)} points` : formatValue(unit, Math.abs(diff));
+  const size = unit === "percent" ? `${Math.abs(diff)} ${Math.abs(diff) === 1 ? "point" : "points"}` : formatValue(unit, Math.abs(diff));
   return (
     <span className={`foot ${diff > 0 ? s.up : s.down}`}>
       {diff > 0 ? <TrendingUp className="ic" aria-hidden /> : <TrendingDown className="ic" aria-hidden />}
