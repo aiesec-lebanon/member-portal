@@ -121,6 +121,13 @@ for (const view of VIEWS) {
       await expectAccessible(page, `${new URL(page.url()).pathname}/edit`);
     });
 
+    test("engagement pages", async ({ page, request }) => {
+      await signInAs(page, request, "mxp");
+      for (const path of ["/app/recognition", "/app/announcements", "/app/announcements/new", "/app/check-ins", "/app/check-ins?tab=pulse", "/app/letter", "/app/people/49"])
+        await expectAccessible(page, path);
+      for (const path of ["/verify", "/verify?code=ABCD-EFGH-JKL"]) await expectAccessible(page, path);
+    });
+
     test("national recruitment pages", async ({ page, request }) => {
       await signInAs(page, request, "mcvp");
       for (const path of ["/app/recruitment", "/app/recruitment?lc=none", "/app/recruitment/cvs"]) await expectAccessible(page, path);
