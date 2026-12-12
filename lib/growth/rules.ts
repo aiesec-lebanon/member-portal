@@ -1,5 +1,5 @@
 import type { Grant } from "@/lib/access/roles";
-import type { Tier } from "@/lib/generated/prisma/enums";
+import type { NextTermAim, Tier } from "@/lib/generated/prisma/enums";
 
 const norm = (value: string | null) => (value ?? "").trim().toLowerCase();
 
@@ -36,4 +36,27 @@ export function nextTerm(term: string): string {
   const start = (Number(term.slice(0, 2)) + 1) % 100;
   const yy = (n: number) => String(n % 100).padStart(2, "0");
   return `${yy(start)}.${yy(start + 1)}`;
+}
+
+// The term's first day and the next term's first day, as YYYY-MM-DD.
+export function termDays(term: string): { from: string; to: string } {
+  return { from: `20${term.slice(0, 2)}-07-01`, to: `20${term.slice(3)}-07-01` };
+}
+
+export function roleLabel(role: Grant): string {
+  const fn = role.function ?? "";
+  if (rank(role) === WHOLE_COMMITTEE) return role.tier === "MCVP" ? "MCP" : "LCP";
+  if (role.tier === "MCVP" || role.tier === "LCVP") return `${role.tier} ${fn}`.trim();
+  if (role.tier === "TEAM_LEADER") return fn ? `Team leader, ${fn}` : "Team leader";
+  return fn ? `Team member, ${fn}` : "Team member";
+}
+
+// Whether a next-term plan points at a leader's seat; no function named means any.
+export function wantsSeat(plan: { aim: NextTermAim; function: string | null }, seat: Grant, mc: boolean): boolean {
+  const sameFunction = !plan.function || norm(plan.function) === norm(seat.function);
+  if (mc) return plan.aim === "MC" && (rank(seat) === WHOLE_COMMITTEE || sameFunction);
+  if (rank(seat) === WHOLE_COMMITTEE) return plan.aim === "LCP";
+  if (seat.tier === "LCVP") return plan.aim === "LCVP" && sameFunction;
+  if (seat.tier === "TEAM_LEADER") return plan.aim === "LEAD_TEAM" && sameFunction;
+  return false;
 }

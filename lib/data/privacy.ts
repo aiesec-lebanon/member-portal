@@ -9,7 +9,7 @@ import { erasePersonalData } from "@/lib/jobs/retention";
 // Everything held about the signed-in person, for their own download.
 export async function exportMyData(actor: Actor) {
   const id = actor.personId;
-  const [person, details, positions, sessions, requests, activity, journeys, handovers, meetings, hours, away, recognition, letters, checkIns, pulses] = await Promise.all([
+  const [person, details, positions, sessions, requests, activity, journeys, handovers, meetings, hours, away, recognition, letters, checkIns, pulses, goals, reviews, learning, plans] = await Promise.all([
     db().person.findUnique({
       where: { id },
       select: { id: true, fullName: true, optOutOfStatistics: true, lastActiveAt: true, createdAt: true, updatedAt: true },
@@ -79,6 +79,27 @@ export async function exportMyData(actor: Actor) {
     db().checkIn.findMany({ where: { personId: id }, select: { note: true, createdAt: true, by: { select: { fullName: true } } }, orderBy: { createdAt: "desc" } }),
     // Answers carry no name, so only which pulses they answered can be theirs.
     db().pulseResponder.findMany({ where: { personId: id }, select: { pulse: { select: { opensAt: true, closesAt: true, office: { select: { name: true } } } } } }),
+    db().goal.findMany({
+      where: { personId: id },
+      select: { term: true, title: true, measure: true, dueOn: true, status: true, note: true, createdAt: true, by: { select: { fullName: true } } },
+      orderBy: [{ term: "desc" }, { createdAt: "asc" }],
+    }),
+    db().review.findMany({
+      where: { personId: id },
+      select: {
+        term: true,
+        kind: true,
+        startedAt: true,
+        discussedAt: true,
+        office: { select: { name: true } },
+        parts: {
+          select: { side: true, wentWell: true, workOn: true, nextSteps: true, selfAware: true, solutionOriented: true, empoweringOthers: true, worldCitizen: true, updatedAt: true, author: { select: { fullName: true } } },
+        },
+      },
+      orderBy: { startedAt: "desc" },
+    }),
+    db().learning.findMany({ where: { personId: id }, select: { kind: true, title: true, organiser: true, on: true, link: true, takeaway: true, createdAt: true }, orderBy: { on: "desc" } }),
+    db().nextTermPlan.findMany({ where: { personId: id }, select: { term: true, aim: true, function: true, why: true, updatedAt: true }, orderBy: { term: "desc" } }),
   ]);
   await recordAudit(db(), { actorPersonId: id, action: "privacy.export" });
   return {
@@ -98,6 +119,10 @@ export async function exportMyData(actor: Actor) {
     letters,
     checkIns,
     pulsesAnswered: pulses.map((p) => p.pulse),
+    goals,
+    reviews,
+    learning,
+    nextTermPlans: plans,
   };
 }
 

@@ -19,10 +19,11 @@ export async function revokeLeavers(prisma: PrismaClient, now = new Date()): Pro
 }
 
 // Name, EXPA id, role history and handovers stay as the legacy record; anonymous pulse answers stay too.
+// Reviews they wrote about others stay with that person's record, without their name.
 export async function erasePersonalData(
   tx: Pick<
     PrismaClient,
-    "session" | "person" | "personDetails" | "journey" | "meetingInvite" | "hourLog" | "awayPeriod" | "recognition" | "letter" | "checkIn" | "pulseResponder"
+    "session" | "person" | "personDetails" | "journey" | "meetingInvite" | "hourLog" | "awayPeriod" | "recognition" | "letter" | "checkIn" | "pulseResponder" | "goal" | "review" | "reviewPart" | "learning" | "nextTermPlan"
   >,
   ids: number[],
   now: Date,
@@ -35,6 +36,13 @@ export async function erasePersonalData(
   await tx.letter.deleteMany({ where: { personId: { in: ids } } });
   await tx.checkIn.deleteMany({ where: { personId: { in: ids } } });
   await tx.pulseResponder.deleteMany({ where: { personId: { in: ids } } });
+  await tx.goal.deleteMany({ where: { personId: { in: ids } } });
+  await tx.goal.updateMany({ where: { byId: { in: ids } }, data: { byId: null } });
+  await tx.review.deleteMany({ where: { personId: { in: ids } } });
+  await tx.review.updateMany({ where: { startedById: { in: ids } }, data: { startedById: null } });
+  await tx.reviewPart.updateMany({ where: { authorId: { in: ids } }, data: { authorId: null } });
+  await tx.learning.deleteMany({ where: { personId: { in: ids } } });
+  await tx.nextTermPlan.deleteMany({ where: { personId: { in: ids } } });
   await tx.journey.deleteMany({ where: { personId: { in: ids } } });
   await tx.journey.updateMany({ where: { buddyId: { in: ids } }, data: { buddyId: null } });
   await tx.personDetails.deleteMany({ where: { personId: { in: ids } } });
