@@ -36,13 +36,26 @@ export type AuditAction =
   | "recruitment.delete"
   | "onboarding.setup"
   | "view_as.start"
-  | "view_as.stop";
+  | "view_as.stop"
+  | "policy.save"
+  | "policy.retire"
+  | "policy.restore"
+  | "case.raise"
+  | "case.open"
+  | "case.note"
+  | "case.take"
+  | "case.move"
+  | "case.close"
+  | "case.reopen"
+  | "case.link"
+  | "case.unlink"
+  | "case.delete";
 
 // Ids and codes only: names and free text never go into the audit log.
 export type AuditEventInput = {
   actorPersonId: number | null;
   action: AuditAction;
-  targetType?: "person" | "privacy_request" | "content_item" | "testimonial" | "site_text" | "offer" | "application" | "round" | "office";
+  targetType?: "person" | "privacy_request" | "content_item" | "testimonial" | "site_text" | "offer" | "application" | "round" | "office" | "policy" | "case";
   targetId?: string | number;
   meta?: Record<string, string | number | boolean>;
   at?: Date;

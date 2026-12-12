@@ -47,6 +47,19 @@ const ACTIONS: Record<AuditAction, string> = {
   "access.update": "Changed access",
   "view_as.start": "Started viewing as another role",
   "view_as.stop": "Stopped viewing as another role",
+  "policy.save": "Saved a policy",
+  "policy.retire": "Retired a policy",
+  "policy.restore": "Brought back a policy",
+  "case.raise": "Raised a concern",
+  "case.open": "Opened a case",
+  "case.note": "Added a note to a case",
+  "case.take": "Took a case",
+  "case.move": "Moved a case to the MC",
+  "case.close": "Closed a case",
+  "case.reopen": "Reopened a case",
+  "case.link": "Linked someone to a case",
+  "case.unlink": "Unlinked someone from a case",
+  "case.delete": "Deleted a case",
 };
 const TARGETS: Record<string, string> = {
   person: "Person",
@@ -58,6 +71,8 @@ const TARGETS: Record<string, string> = {
   application: "Application",
   round: "Round",
   office: "Committee",
+  policy: "Policy",
+  case: "Case",
 };
 
 const parseDate = (value: string | string[] | undefined) => {

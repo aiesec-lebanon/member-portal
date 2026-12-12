@@ -9,7 +9,7 @@ import { erasePersonalData } from "@/lib/jobs/retention";
 // Everything held about the signed-in person, for their own download.
 export async function exportMyData(actor: Actor) {
   const id = actor.personId;
-  const [person, details, positions, sessions, requests, activity, journeys, handovers, meetings, hours, away, recognition, letters, checkIns, pulses, goals, reviews, learning, plans] = await Promise.all([
+  const [person, details, positions, sessions, requests, activity, journeys, handovers, meetings, hours, away, recognition, letters, checkIns, pulses, goals, reviews, learning, plans, policies, concerns] = await Promise.all([
     db().person.findUnique({
       where: { id },
       select: { id: true, fullName: true, optOutOfStatistics: true, lastActiveAt: true, createdAt: true, updatedAt: true },
@@ -100,6 +100,9 @@ export async function exportMyData(actor: Actor) {
     }),
     db().learning.findMany({ where: { personId: id }, select: { kind: true, title: true, organiser: true, on: true, link: true, takeaway: true, createdAt: true }, orderBy: { on: "desc" } }),
     db().nextTermPlan.findMany({ where: { personId: id }, select: { term: true, aim: true, function: true, why: true, updatedAt: true }, orderBy: { term: "desc" } }),
+    db().policyAcceptance.findMany({ where: { personId: id }, select: { version: true, acceptedAt: true, policy: { select: { title: true } } }, orderBy: { acceptedAt: "desc" } }),
+    // Concerns they sent by name, as sent. What a case says about someone comes through the data protection officer.
+    db().case.findMany({ where: { reporterId: id }, select: { kind: true, what: true, happenedOn: true, involved: true, raisedOn: true, status: true }, orderBy: { raisedOn: "desc" } }),
   ]);
   await recordAudit(db(), { actorPersonId: id, action: "privacy.export" });
   return {
@@ -123,6 +126,8 @@ export async function exportMyData(actor: Actor) {
     reviews,
     learning,
     nextTermPlans: plans,
+    policiesAccepted: policies,
+    concernsRaised: concerns,
   };
 }
 
