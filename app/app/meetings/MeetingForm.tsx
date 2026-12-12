@@ -64,7 +64,7 @@ export function MeetingForm({ action, values, teams, fixedAudience, repeatable, 
               <div className="field">
                 <label htmlFor="ends">Stops</label>
                 <select id="ends" name="ends" className="select" value={ends} onChange={(e) => setEnds(e.target.value)}>
-                  <option value="AFTER">After a number of meetings</option>
+                  <option value="AFTER">After</option>
                   <option value="ON">On a day</option>
                 </select>
               </div>
