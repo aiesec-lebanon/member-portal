@@ -1,0 +1,19 @@
+.page { min-height: 100vh; display: grid; grid-template-rows: auto 1fr; padding: 28px 48px; }
+.head { display: flex; justify-content: space-between; align-items: center; }
+.box { align-self: start; justify-self: center; width: min(560px, 100%); padding: 56px 0; display: grid; gap: 20px; }
+.intro { font-size: 17px; color: var(--text-muted); }
+.form { display: flex; align-items: flex-end; gap: 8px; }
+.form :global(.field) { flex: 1; }
+.form input { text-transform: uppercase; letter-spacing: 0.06em; }
+.result { display: grid; gap: 12px; padding: 22px 24px; }
+.result h2 { display: flex; align-items: center; gap: 8px; font: 700 17px/1.35 var(--font-sans); }
+.result h2 :global(.ic) { color: var(--success-text); }
+.result table { width: 100%; border-collapse: collapse; font-size: 14.5px; }
+.result th, .result td { padding: 8px 10px 8px 0; border-bottom: 1px solid var(--border); text-align: left; vertical-align: top; }
+.result th { font-size: 13px; color: var(--text-muted); font-weight: 600; }
+.result p { color: var(--text-muted); font-size: 14.5px; }
+@media (max-width: 640px) {
+  .page { padding: 16px 20px 24px; }
+  .box { padding: 32px 0; }
+  .form { flex-direction: column; align-items: stretch; }
+}
