@@ -18,6 +18,7 @@ import {
   Megaphone,
   MessageSquareWarning,
   NotebookPen,
+  RefreshCw,
   ScrollText,
   ShieldCheck,
   Sprout,
@@ -69,6 +70,7 @@ export function navFor(actor: Actor, { toScore = 0, viewAs = false } = {}): { ma
   const admin: NavItem[] = [];
   if (can(actor, { action: "content.edit" })) admin.push({ href: "/app/admin/content", label: "Public site", icon: <Globe className="ic" aria-hidden /> });
   if (can(actor, { action: "access.edit" })) admin.push({ href: "/app/admin/access", label: "Access", icon: <KeyRound className="ic" aria-hidden /> });
+  if (can(actor, { action: "platform.manage" })) admin.push({ href: "/app/admin/sync", label: "Member sync", icon: <RefreshCw className="ic" aria-hidden /> });
   if (viewAs && can(actor, { action: "access.edit" })) admin.push({ href: "/app/admin/view-as", label: "View as", icon: <Eye className="ic" aria-hidden /> });
   if (can(actor, { action: "privacy.manage" })) admin.push({ href: "/app/admin/privacy", label: "Privacy requests", icon: <Inbox className="ic" aria-hidden /> });
   if (can(actor, { action: "audit.read" })) admin.push({ href: "/app/admin/audit", label: "Audit log", icon: <ScrollText className="ic" aria-hidden /> });

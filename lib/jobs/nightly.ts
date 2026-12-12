@@ -6,8 +6,9 @@ import { GisError, type GisClient } from "@/lib/gis/client";
 import { log } from "@/lib/log";
 
 // If GIS fails, access is left as it was; clean-up still runs.
-export async function runNightly(prisma: PrismaClient, gis: Pick<GisClient, "childOffices" | "officePositions">, now = new Date()) {
-  const run = await prisma.syncRun.create({ data: { startedAt: now } });
+// requestedById: who pressed Sync now; the schedule leaves it out.
+export async function runNightly(prisma: PrismaClient, gis: Pick<GisClient, "childOffices" | "officePositions">, now = new Date(), requestedById?: number) {
+  const run = await prisma.syncRun.create({ data: { startedAt: now, requestedById } });
   const full = (await prisma.syncRun.count({ where: { status: "SUCCEEDED" } })) === 0;
 
   let synced: Awaited<ReturnType<typeof syncFromGis>> | null = null;

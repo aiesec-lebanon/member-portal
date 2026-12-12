@@ -236,11 +236,11 @@ export function PublishButtons() {
   );
 }
 
-export function SaveButton({ children, size = "md" }: { children: ReactNode; size?: "md" | "lg" }) {
+export function SaveButton({ children, busy, size = "md" }: { children: ReactNode; busy?: ReactNode; size?: "md" | "lg" }) {
   const { pending } = useFormStatus();
   return (
     <button className={buttonClass({ variant: "primary", size })} type="submit" disabled={pending}>
-      {children}
+      {pending && busy ? busy : children}
     </button>
   );
 }

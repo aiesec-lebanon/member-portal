@@ -1,0 +1,7 @@
+.stack { display: grid; gap: 20px; max-width: 1080px; }
+.stack > form { justify-self: start; }
+.tableCard { overflow: hidden; }
+.tableScroll { position: relative; overflow-x: auto; }
+.nowrap { white-space: nowrap; }
+.muted { color: var(--text-muted); }
+.empty { padding: 32px 24px; text-align: center; color: var(--text-muted); }

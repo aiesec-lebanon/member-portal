@@ -51,13 +51,15 @@ export type AuditAction =
   | "case.unlink"
   | "case.delete"
   | "calendar.link"
-  | "calendar.unlink";
+  | "calendar.unlink"
+  | "sync.run"
+  | "bug.status";
 
 // Ids and codes only: names and free text never go into the audit log.
 export type AuditEventInput = {
   actorPersonId: number | null;
   action: AuditAction;
-  targetType?: "person" | "privacy_request" | "content_item" | "testimonial" | "site_text" | "offer" | "application" | "round" | "office" | "policy" | "case";
+  targetType?: "person" | "privacy_request" | "content_item" | "testimonial" | "site_text" | "offer" | "application" | "round" | "office" | "policy" | "case" | "bug_report";
   targetId?: string | number;
   meta?: Record<string, string | number | boolean>;
   at?: Date;
