@@ -84,7 +84,7 @@ At each sign-in the portal reads the member's phone, email, birthday and latest 
 - PostgreSQL on Supabase through [Prisma 7](https://www.prisma.io) and `@prisma/adapter-pg`
 - AIESEC sign-in (OAuth) and the GIS GraphQL API, server side only
 - Zod for every input, Vitest with an in-memory Postgres (PGlite), Playwright with axe
-- Hosted on Vercel; the nightly job runs as a Vercel cron
+- Hosted on Vercel; the nightly job runs on a GitHub Actions schedule
 
 ## Getting started
 
@@ -131,7 +131,7 @@ CI (`.github/workflows/ci.yml`) runs lint, types, unit tests, end-to-end tests a
 
 1. Set the environment variables in Vercel. `AIESEC_REDIRECT_URI` is `https://members.aieseclb.org/api/auth/callback`.
 2. Apply new migrations before deploying code that needs them: `npx prisma migrate deploy`, run with the production `DIRECT_URL`.
-3. `vercel.json` schedules `/api/cron/nightly` at 01:00 UTC. Vercel sends `CRON_SECRET` as a bearer token.
+3. `.github/workflows/nightly.yml` calls `/api/cron/nightly` at 01:17 UTC with `CRON_SECRET` as a bearer token. Add the same `CRON_SECRET` in GitHub (Settings, Secrets and variables, Actions, as a repository secret). GitHub runs schedules from the default branch only, can start them late, and turns them off after 60 days without a commit in a public repository; on the workflow's page in the Actions tab, Run workflow starts it by hand and Enable workflow turns it back on.
 4. Applications: in AIESEC Forms, open the application form, add a webhook to `https://members.aieseclb.org/api/forms/applications` and copy its signing secret into Vercel as `FORMS_WEBHOOK_SECRET`. Send a test from AIESEC Forms; the national recruitment page then shows the form as connected. Paste the form's share link into the public site editor (Page text, Application form link) to show it on the apply page.
 
 Public pages are rendered on request, with their content cached. If the database is down they still load with the default text; the apply page then asks people to write to the contact email, since the list of universities lives in the database.
