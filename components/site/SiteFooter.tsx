@@ -23,6 +23,9 @@ export function SiteFooter({ tagline, contactEmail }: { tagline: string; contact
               <Link href="/signin">Member sign in</Link>
             </li>
             <li>
+              <Link href="/status">Platform status</Link>
+            </li>
+            <li>
               <a href="https://aieseclb.org">aieseclb.org</a>
             </li>
           </ul>
