@@ -60,7 +60,7 @@ export type FigureRow = { label: string; now: ReactNode; before: ReactNode };
 
 export function FigureTable({ caption, term, previous, soFar, rows }: { caption: string; term: string; previous: string; soFar: boolean; rows: FigureRow[] }) {
   return (
-    <table className={s.figures}>
+    <table className={`${s.figures} ${s.compare}`}>
       <caption className="sr-only">{caption}</caption>
       <thead>
         <tr>
