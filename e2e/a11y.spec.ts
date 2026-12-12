@@ -139,6 +139,11 @@ for (const view of VIEWS) {
       for (const path of ["/app/reports?lc=1002", "/app/reports/lcs", "/app/reports/impact", "/app/reports/targets?lc=1002"]) await expectAccessible(page, path);
     });
 
+    test("compliance pages", async ({ page, request }) => {
+      await signInAs(page, request, "mcvp");
+      for (const path of ["/app/policies", "/app/policies/accepted", "/app/policies/new", "/app/concerns", "/app/cases", "/app/cases?tab=closed"]) await expectAccessible(page, path);
+    });
+
     test("national recruitment pages", async ({ page, request }) => {
       await signInAs(page, request, "mcvp");
       for (const path of ["/app/recruitment", "/app/recruitment?lc=none", "/app/recruitment/cvs"]) await expectAccessible(page, path);
