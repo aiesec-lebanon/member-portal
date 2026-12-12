@@ -69,6 +69,16 @@ const BASES = [
     text: "Which committee meetings you were expected at and whether you came, the hours you log and who confirmed them, and the days you say you'll be away with the reason. Your leaders see them to plan meetings and recognise your work.",
   },
   {
+    title: "Recognition and check-ins",
+    basis: "Legitimate interest, Art. 6(1)(f)",
+    text: "Recognition members give each other, with an AIESEC value and a message, shown to the committee of the person recognised. If you miss meetings or don't sign in for a while, your member experience team may check in with you and keep a short note. Answers to pulse checks are saved without your name.",
+  },
+  {
+    title: "Membership letters",
+    basis: "Your request, Art. 6(1)(b)",
+    text: "When you get a membership letter to print, we keep what it said and its reference. Anyone who enters the reference sees your name, your roles and the date it was issued.",
+  },
+  {
     title: "Your emergency contact",
     basis: "Legitimate interest, Art. 6(1)(f)",
     text: "Only if you add one: their name, how they relate to you and their phone number, so we can reach them if something happens to you at an AIESEC activity. Please tell them you shared their details.",
@@ -99,6 +109,7 @@ const WHO_SEES = [
     "Your emergency contact and last sign-in",
     "Your LC president, the LC vice president for member experience, the national president and the board member for member experience.",
   ],
+  ["Check-in notes about you", "The people who check in with your committee's members: your LC president, the LC vice president for member experience and member experience team leaders, and nationally the president and the board member for member experience."],
   ["Any of it, when needed", "The member who runs the portal, to keep it working and answer privacy requests."],
 ];
 

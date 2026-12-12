@@ -62,6 +62,18 @@ export default async function YourDataPage(props: PageProps<"/app/privacy">) {
             <dd>
               Dates you said you&apos;d be away, with the reason. <Link href="/app/away">Edit</Link>
             </dd>
+            <dt>Recognition</dt>
+            <dd>
+              Recognition you gave and got. <Link href="/app/recognition">Open</Link>
+            </dd>
+            <dt>Membership letters</dt>
+            <dd>
+              Letters you printed and their references. <Link href="/app/letter">Open</Link>
+            </dd>
+            <dt>Check-ins</dt>
+            <dd>Notes your member experience team kept after talking with you. They&apos;re in your download.</dd>
+            <dt>Pulse checks</dt>
+            <dd>Which ones you answered. Your answers are saved without your name.</dd>
             <dt>Sign-ins</dt>
             <dd>When you signed in.</dd>
             <dt>Security log</dt>
@@ -85,8 +97,8 @@ export default async function YourDataPage(props: PageProps<"/app/privacy">) {
             Delete my data
           </h2>
           <p>
-            We delete your details, sign-ins, checklists, exit survey answers, attendance, hours and away days and sign you out. Your name, past roles and handovers stay in AIESEC in Lebanon&apos;s
-            history.
+            We delete your details, sign-ins, checklists, exit survey answers, attendance, hours, away days, recognition, letters and check-in notes and sign you out. Your name, past roles and
+            handovers stay in AIESEC in Lebanon&apos;s history. Pulse answers carry no name, so they stay.
           </p>
           {erasure ? (
             <div className={cn("alert alert-info", styles.confirm)} role="status">
