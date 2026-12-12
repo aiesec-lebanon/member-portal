@@ -1,5 +1,6 @@
 import {
   CalendarDays,
+  ChartColumn,
   ClipboardCheck,
   ClipboardList,
   Clock,
@@ -58,6 +59,7 @@ export function navFor(actor: Actor, { toScore = 0, viewAs = false } = {}): { ma
   if (actor.standing === "current" && ((actor.rights && hasAny(actor.rights.review)) || actor.grants.some((g) => rank(g) >= 1)))
     main.push({ href: "/app/reviews", label: "Reviews", also: "/app/growth/", icon: <ClipboardCheck className="ic" aria-hidden /> });
   if (actor.rights && hasAny(actor.rights.talent)) main.push({ href: "/app/talent", label: "Next term", icon: <Compass className="ic" aria-hidden /> });
+  if (actor.rights && hasAny(actor.rights.reports)) main.push({ href: "/app/reports", label: "Reports", icon: <ChartColumn className="ic" aria-hidden /> });
   main.push({ href: "/app/handover", label: "Handover", icon: <NotebookPen className="ic" aria-hidden /> });
   const admin: NavItem[] = [];
   if (can(actor, { action: "content.edit" })) admin.push({ href: "/app/admin/content", label: "Public site", icon: <Globe className="ic" aria-hidden /> });

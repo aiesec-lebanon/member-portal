@@ -100,6 +100,8 @@ describe("who sees reports", () => {
     expect((await reportOffices(lcvp)).map((o) => o.id)).toEqual([LAU]);
     expect((await reportOffices(mcvp)).map((o) => o.id)).toEqual([AUB, LAU, MC]);
     expect(await reportOffices(member)).toEqual([]);
+    expect((await reportOffices(lcvp, "report.targets")).map((o) => o.id)).toEqual([]);
+    expect((await reportOffices(mcvp, "report.targets")).map((o) => o.id)).toEqual([AUB, LAU, MC]);
     await expect(committeeReport(member, LAU, "26.27", now)).rejects.toThrow(Forbidden);
     await expect(committeeReport(lcp, AUB, "26.27", now)).rejects.toThrow(Forbidden);
     await expect(lcsTable(lcp, "26.27", now)).rejects.toThrow(Forbidden);
@@ -142,6 +144,7 @@ describe("national views", () => {
       ["AIESEC in LAU", 5, 2, 20],
     ]);
     expect(table.total).toMatchObject({ members: 6, joined: 2, attendance: 83 });
+    expect(table.optedOut).toBe(1);
     const impact = (await impactReport(mcvp, "26.27", now))!;
     expect(impact.figures.people).toMatchObject({ members: 7, leaders: 3 });
     expect(impact.figures.meetings).toMatchObject({ hours: 11, trainingsAttended: 2 });

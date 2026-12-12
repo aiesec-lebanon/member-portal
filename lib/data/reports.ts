@@ -33,11 +33,11 @@ const yearBefore = (date: Date) => {
   return d;
 };
 
-// Committees whose reports the actor sees: LCs by name, then the MC.
-export async function reportOffices(actor: Actor) {
+// Committees whose reports the actor sees, or whose targets they set: LCs by name, then the MC.
+export async function reportOffices(actor: Actor, action: "report.see" | "report.targets" = "report.see") {
   const offices = await db().office.findMany({ select: { id: true, name: true, kind: true } });
   return offices
-    .filter((o) => can(actor, { action: "report.see", officeId: o.id }))
+    .filter((o) => can(actor, { action, officeId: o.id }))
     .map((o) => ({ id: o.id, kind: o.kind, label: officeLabel(o) }))
     .sort((a, b) => (a.kind === b.kind ? a.label.localeCompare(b.label) : a.kind === "LC" ? -1 : 1));
 }
@@ -245,7 +245,7 @@ export async function lcsTable(actor: Actor, term: string, now = new Date()) {
       reviewed: people.members === 0 ? null : Math.round((reviewed / people.members) * 100),
     };
   };
-  return { term, rows: lcs.map((lc) => ({ ...lc, ...row([lc.id]) })), total: row(ids) };
+  return { term, rows: lcs.map((lc) => ({ ...lc, ...row([lc.id]) })), total: row(ids), optedOut: members(base.optedOut, ids, w).size };
 }
 
 // The national summary for a term, for people who see every committee.
