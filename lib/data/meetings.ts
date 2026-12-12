@@ -1,15 +1,12 @@
 import "server-only";
 
 import { type Actor, authorize, can, Forbidden } from "@/lib/access/policy";
-import { isActive, ruleMatches } from "@/lib/access/roles";
+import { currentMembers, type Member, norm } from "@/lib/data/members";
 import { db } from "@/lib/db";
 import { beirutDay, officeLabel } from "@/lib/format";
 import type { AttendanceMark, Audience } from "@/lib/generated/prisma/enums";
 import type { MeetingInput } from "@/lib/meetings/inputs";
 import { canMarkAt } from "@/lib/meetings/rules";
-
-const LEADER_TIERS = new Set(["TEAM_LEADER", "LCVP", "LCP", "MCVP"]);
-const norm = (value: string | null) => (value ?? "").trim().toLowerCase();
 
 const runs = (actor: Actor, officeId: number) => can(actor, { action: "meet.run", officeId });
 const oversees = (actor: Actor, officeId: number) => can(actor, { action: "meet.attendance", officeId });
@@ -24,28 +21,7 @@ export async function meetingOffices(actor: Actor) {
     .sort((a, b) => (a.kind === b.kind ? a.label.localeCompare(b.label) : a.kind === "LC" ? -1 : 1));
 }
 
-// People who hold a position in the committee now, with whether they lead and their functions.
-async function currentMembers(officeId: number, now: Date) {
-  const [positions, rules] = await Promise.all([
-    db().position.findMany({
-      where: { officeId, person: { purgedAt: null } },
-      include: { office: { select: { kind: true } }, person: { select: { fullName: true } } },
-    }),
-    db().roleRule.findMany({ where: { active: true } }),
-  ]);
-  const members = new Map<number, { id: number; fullName: string; functions: string[]; leads: boolean }>();
-  for (const p of positions) {
-    const position = { ...p, officeKind: p.office.kind };
-    if (!isActive(position, now)) continue;
-    const m = members.get(p.personId) ?? { id: p.personId, fullName: p.person.fullName, functions: [], leads: false };
-    if (p.function) m.functions.push(p.function);
-    m.leads ||= rules.some((r) => LEADER_TIERS.has(r.tier) && ruleMatches(r, position));
-    members.set(p.personId, m);
-  }
-  return [...members.values()].sort((a, b) => a.fullName.localeCompare(b.fullName));
-}
-
-function expected(members: Awaited<ReturnType<typeof currentMembers>>, audience: Audience, team: string | null) {
+function expected(members: Member[], audience: Audience, team: string | null) {
   if (audience === "LEADERS") return members.filter((m) => m.leads);
   if (audience === "TEAM") return members.filter((m) => m.functions.some((f) => norm(f) === norm(team)));
   return members;

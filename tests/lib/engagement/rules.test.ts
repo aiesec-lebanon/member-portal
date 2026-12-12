@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { badgesFor, type BadgeFacts } from "@/lib/engagement/badges";
+import { badgesFor, type BadgeFacts, termsServed } from "@/lib/engagement/badges";
 import { driftReasons } from "@/lib/engagement/drift";
 import { newLetterCode, readCode, showCode } from "@/lib/engagement/letters";
 import { shuffled, summarise } from "@/lib/engagement/pulse";
@@ -29,6 +29,18 @@ describe("badgesFor", () => {
 
   it("gives the checklist, buddy and handover badges", () => {
     expect(keys({ welcomed: true, buddied: true, handover: true })).toEqual(["Welcome aboard", "Buddy", "Handover written"]);
+  });
+});
+
+describe("termsServed", () => {
+  const now = new Date("2026-12-12T00:00:00Z");
+  const role = (from: string, to: string | null) => ({ startsOn: new Date(from), endsOn: to ? new Date(to) : null });
+
+  it("counts every July-to-June term a role covered, up to today", () => {
+    expect(termsServed([role("2026-07-01", "2027-06-30")], now)).toBe(1);
+    expect(termsServed([role("2025-07-01", "2027-06-30")], now)).toBe(2);
+    expect(termsServed([role("2024-02-01", "2024-08-15"), role("2024-09-01", null)], now)).toBe(4);
+    expect(termsServed([role("2027-01-01", null)], now)).toBe(0);
   });
 });
 

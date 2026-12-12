@@ -51,6 +51,19 @@ export async function hoursSummary(personId: number, term: string, now = new Dat
   };
 }
 
+// Every term together, for badges and membership letters.
+export async function lifetimeHours(personId: number) {
+  const [invites, logged] = await Promise.all([
+    db().meetingInvite.findMany({
+      where: { personId, mark: { in: ["PRESENT", "LATE"] }, meeting: { cancelledAt: null } },
+      select: { meeting: { select: { startsAt: true, endsAt: true } } },
+    }),
+    db().hourLog.aggregate({ where: { personId, status: "CONFIRMED" }, _sum: { minutes: true } }),
+  ]);
+  const inMeetings = invites.reduce((sum, i) => sum + meetingHours(i.meeting.startsAt, i.meeting.endsAt), 0);
+  return { meetings: invites.length, hours: round(inMeetings + (logged._sum.minutes ?? 0) / 60) };
+}
+
 export async function myHours(actor: Actor, now = new Date()) {
   return hoursSummary(actor.personId, termOf(now), now);
 }

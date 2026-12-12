@@ -9,7 +9,7 @@ import { erasePersonalData } from "@/lib/jobs/retention";
 // Everything held about the signed-in person, for their own download.
 export async function exportMyData(actor: Actor) {
   const id = actor.personId;
-  const [person, details, positions, sessions, requests, activity, journeys, handovers, meetings, hours, away] = await Promise.all([
+  const [person, details, positions, sessions, requests, activity, journeys, handovers, meetings, hours, away, recognition, letters, checkIns, pulses] = await Promise.all([
     db().person.findUnique({
       where: { id },
       select: { id: true, fullName: true, optOutOfStatistics: true, lastActiveAt: true, createdAt: true, updatedAt: true },
@@ -70,6 +70,15 @@ export async function exportMyData(actor: Actor) {
       orderBy: { workedOn: "desc" },
     }),
     db().awayPeriod.findMany({ where: { personId: id }, select: { startsOn: true, endsOn: true, reason: true, note: true, createdAt: true }, orderBy: { startsOn: "desc" } }),
+    db().recognition.findMany({
+      where: { OR: [{ giverId: id }, { receiverId: id }] },
+      select: { value: true, message: true, createdAt: true, giver: { select: { fullName: true } }, receiver: { select: { fullName: true } } },
+      orderBy: { createdAt: "desc" },
+    }),
+    db().letter.findMany({ where: { personId: id }, select: { code: true, issuedAt: true, snapshot: true }, orderBy: { issuedAt: "desc" } }),
+    db().checkIn.findMany({ where: { personId: id }, select: { note: true, createdAt: true, by: { select: { fullName: true } } }, orderBy: { createdAt: "desc" } }),
+    // Answers carry no name, so only which pulses they answered can be theirs.
+    db().pulseResponder.findMany({ where: { personId: id }, select: { pulse: { select: { opensAt: true, closesAt: true, office: { select: { name: true } } } } } }),
   ]);
   await recordAudit(db(), { actorPersonId: id, action: "privacy.export" });
   return {
@@ -85,6 +94,10 @@ export async function exportMyData(actor: Actor) {
     meetings,
     hours,
     away,
+    recognition,
+    letters,
+    checkIns,
+    pulsesAnswered: pulses.map((p) => p.pulse),
   };
 }
 

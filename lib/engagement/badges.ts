@@ -13,6 +13,19 @@ export type Badge = { key: string; label: string; detail: string };
 
 const HOURS = [100, 50, 10];
 
+const termYear = (date: Date) => (date.getUTCMonth() >= 6 ? date.getUTCFullYear() : date.getUTCFullYear() - 1);
+
+// Terms run July to June; a role counts for every term it covered up to now.
+export function termsServed(roles: { startsOn: Date; endsOn: Date | null }[], now: Date): number {
+  const years = new Set<number>();
+  for (const r of roles) {
+    if (r.startsOn > now) continue;
+    const last = termYear(r.endsOn && r.endsOn < now ? r.endsOn : now);
+    for (let y = termYear(r.startsOn); y <= last; y++) years.add(y);
+  }
+  return years.size;
+}
+
 // Earned from what the portal already holds; only the highest step of a ladder shows.
 export function badgesFor(f: BadgeFacts): Badge[] {
   const badges: Badge[] = [];
