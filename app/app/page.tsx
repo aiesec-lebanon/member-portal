@@ -13,10 +13,12 @@ import { myJourneys } from "@/lib/data/onboarding";
 import { getMyProfile } from "@/lib/data/profile";
 import { pulsesToAnswer } from "@/lib/data/pulse";
 import { recentlyRecognised } from "@/lib/data/recognition";
+import { reviewCards } from "@/lib/data/reviews";
 import { firstName, greeting } from "@/lib/format";
 import { cn } from "@/lib/utils";
 
 import { AnnouncementsCard, PulseCards, RecognisedCard } from "./EngagementCards";
+import { ReviewCards } from "./GrowthCards";
 import { JourneyCards } from "./JourneyCards";
 import { NextMeeting } from "./NextMeeting";
 import { putOffDetailsAction } from "./profile/details/actions";
@@ -26,7 +28,7 @@ export const metadata: Metadata = { title: "Home" };
 
 export default async function HomePage() {
   const actor = await requireActor();
-  const [me, prompt, journeys, handoverWritten, meeting, toConfirm, pulses, announcements, recognised] = await Promise.all([
+  const [me, prompt, journeys, handoverWritten, meeting, toConfirm, pulses, announcements, recognised, reviews] = await Promise.all([
     getMyProfile(actor),
     detailsPrompt(actor),
     myJourneys(actor),
@@ -36,6 +38,7 @@ export default async function HomePage() {
     pulsesToAnswer(actor),
     myAnnouncements(actor),
     recentlyRecognised(actor),
+    reviewCards(actor),
   ]);
   const now = new Date();
   // A newcomer's checklist already asks them to check their details.
@@ -71,6 +74,7 @@ export default async function HomePage() {
 
       <JourneyCards journeys={journeys} handoverWritten={handoverWritten} />
       <PulseCards pulses={pulses} />
+      <ReviewCards cards={reviews} />
       <NextMeeting meeting={meeting} toConfirm={toConfirm.length} />
       <AnnouncementsCard items={announcements} />
       <RecognisedCard items={recognised} />

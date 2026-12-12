@@ -9,12 +9,14 @@ import { Forbidden, isDirectoryLeader } from "@/lib/access/policy";
 import { requireActor } from "@/lib/auth/server";
 import { badgesOf } from "@/lib/data/badges";
 import { personCheckIns } from "@/lib/data/checkins";
+import { growthSummary } from "@/lib/data/growth-summary";
 import { getPersonProfile } from "@/lib/data/profile";
 import { personRecognition, recognisable } from "@/lib/data/recognition";
 import { firstName } from "@/lib/format";
 
 import { Wall } from "../../recognition/Wall";
 import { CheckIns } from "./CheckIns";
+import { Growth } from "./Growth";
 
 export const metadata: Metadata = { title: "Profile" };
 
@@ -30,7 +32,13 @@ export default async function PersonPage(props: PageProps<"/app/people/[id]">) {
     throw error;
   });
   if (!person) notFound();
-  const [badges, recognition, groups, checkIns] = await Promise.all([badgesOf(personId), personRecognition(actor, personId), recognisable(actor), personCheckIns(actor, personId)]);
+  const [badges, recognition, groups, checkIns, growth] = await Promise.all([
+    badgesOf(personId),
+    personRecognition(actor, personId),
+    recognisable(actor),
+    personCheckIns(actor, personId),
+    growthSummary(actor, personId),
+  ]);
   const canRecognise = groups.some((g) => g.people.some((p) => p.id === personId));
   const name = firstName(person.fullName);
 
@@ -57,6 +65,7 @@ export default async function PersonPage(props: PageProps<"/app/people/[id]">) {
           <Wall items={recognition} empty={`Nobody has recognised ${name} yet.`} />
         </section>
       )}
+      <Growth personId={personId} firstName={name} data={growth} />
       {checkIns && <CheckIns personId={personId} firstName={name} data={checkIns} />}
     </PersonView>
   );
