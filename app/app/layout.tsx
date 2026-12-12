@@ -62,7 +62,7 @@ export default async function AppLayout({ children }: LayoutProps<"/app">) {
             </p>
             <nav className="account-links" aria-label="Account">
               {[...nav.account, ...nav.admin].map((item) => (
-                <NavLink key={item.href} href={item.href} icon={item.icon}>
+                <NavLink key={item.href} href={item.href} icon={item.icon} exact={item.exact} also={item.also}>
                   {item.label}
                 </NavLink>
               ))}
@@ -88,14 +88,14 @@ export default async function AppLayout({ children }: LayoutProps<"/app">) {
           </div>
           <div className="nav-group">
             {nav.main.map((item) => (
-              <NavLink key={item.href} href={item.href} icon={item.icon} count={item.count}>
+              <NavLink key={item.href} href={item.href} icon={item.icon} exact={item.exact} also={item.also} count={item.count}>
                 {item.label}
               </NavLink>
             ))}
           </div>
           <div className="nav-group">
             {nav.account.map((item) => (
-              <NavLink key={item.href} href={item.href} icon={item.icon}>
+              <NavLink key={item.href} href={item.href} icon={item.icon} exact={item.exact} also={item.also}>
                 {item.label}
               </NavLink>
             ))}
@@ -104,7 +104,7 @@ export default async function AppLayout({ children }: LayoutProps<"/app">) {
             <div className="nav-group">
               <h2>Admin</h2>
               {nav.admin.map((item) => (
-                <NavLink key={item.href} href={item.href} icon={item.icon}>
+                <NavLink key={item.href} href={item.href} icon={item.icon} exact={item.exact} also={item.also}>
                   {item.label}
                 </NavLink>
               ))}
@@ -141,7 +141,7 @@ export default async function AppLayout({ children }: LayoutProps<"/app">) {
       {nav.main.length > 1 && (
         <nav className="tabbar" aria-label="Main">
           {phone.tabs.map((item) => (
-            <NavLink key={item.href} href={item.href} icon={item.icon}>
+            <NavLink key={item.href} href={item.href} icon={item.icon} exact={item.exact} also={item.also}>
               {item.label}
             </NavLink>
           ))}
@@ -154,7 +154,7 @@ export default async function AppLayout({ children }: LayoutProps<"/app">) {
               <div className="card more-menu">
                 <div className="account-links">
                   {phone.more.map((item) => (
-                    <NavLink key={item.href} href={item.href} icon={item.icon} count={item.count}>
+                    <NavLink key={item.href} href={item.href} icon={item.icon} exact={item.exact} also={item.also} count={item.count}>
                       {item.label}
                     </NavLink>
                   ))}

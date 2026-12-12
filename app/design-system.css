@@ -285,7 +285,7 @@ a.card:hover { transform: translateY(-3px); box-shadow: var(--shadow-md); }
 
 /* App shell */
 .app { display: grid; grid-template-columns: 272px minmax(0, 1fr); min-height: 100vh; background: linear-gradient(to right, var(--bg-subtle) 271px, var(--border) 271px 272px, transparent 272px); }
-.side-nav { position: sticky; top: 0; height: 100vh; display: flex; flex-direction: column; gap: 20px; padding: 20px 16px; overflow-y: auto; }
+.side-nav { position: sticky; top: 0; height: 100vh; display: flex; flex-direction: column; gap: 20px; padding: 20px 16px 0; overflow-y: auto; }
 .side-top { display: flex; align-items: center; justify-content: space-between; }
 .side-nav .brand { --logo-h: 18px; padding: 6px 8px 2px; }
 .scope { display: flex; align-items: center; gap: 10px; width: 100%; padding: 10px 12px; border-radius: var(--radius-md); border: 1px solid var(--border); background: var(--surface); font: 600 14px/1.3 var(--font-sans); color: var(--text); text-align: left; }
@@ -302,7 +302,7 @@ a.card:hover { transform: translateY(-3px); box-shadow: var(--shadow-md); }
 .nav-group a[aria-current='page'] { background: var(--current-bg); color: var(--current-fg); font-weight: 600; }
 .nav-group a .count { margin-left: auto; min-width: 22px; height: 22px; padding: 0 7px; border-radius: 99px; display: grid; place-items: center; font: 700 12px/1 var(--font-sans); background: color-mix(in srgb, var(--primary) 16%, var(--surface)); color: var(--primary-text); }
 .nav-group a[aria-current='page'] .count { background: rgb(255 255 255 / 0.18); color: var(--current-fg); }
-.me { margin-top: auto; display: flex; align-items: center; gap: 10px; padding: 10px 8px 0; border-top: 1px solid var(--border); }
+.me { position: sticky; bottom: 0; margin-top: auto; display: flex; align-items: center; gap: 10px; padding: 10px 8px 16px; border-top: 1px solid var(--border); background: var(--bg-subtle); }
 .me p { font-size: 13px; color: var(--text-muted); line-height: 1.35; min-width: 0; }
 .me strong { display: block; font-size: 14.5px; color: var(--text); }
 .me p { flex: 1; }

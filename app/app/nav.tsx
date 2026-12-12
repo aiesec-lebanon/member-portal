@@ -27,7 +27,7 @@ import { type Actor, can, hasBenefits, hasDirectory } from "@/lib/access/policy"
 import { hasAny } from "@/lib/access/rights";
 import { rank } from "@/lib/growth/rules";
 
-export type NavItem = { href: string; label: string; icon: ReactNode; count?: number };
+export type NavItem = { href: string; label: string; icon: ReactNode; count?: number; exact?: boolean; also?: string };
 
 const PHONE_FIRST = ["/app", "/app/people", "/app/meetings", "/app/hours"];
 
@@ -56,7 +56,7 @@ export function navFor(actor: Actor, { toScore = 0, viewAs = false } = {}): { ma
   if (actor.rights && hasAny(actor.rights.announce)) main.push({ href: "/app/announcements", label: "Announcements", icon: <Megaphone className="ic" aria-hidden /> });
   if (actor.rights && hasAny(actor.rights.checkin)) main.push({ href: "/app/check-ins", label: "Check-ins", icon: <HeartHandshake className="ic" aria-hidden /> });
   if (actor.standing === "current" && ((actor.rights && hasAny(actor.rights.review)) || actor.grants.some((g) => rank(g) >= 1)))
-    main.push({ href: "/app/reviews", label: "Reviews", icon: <ClipboardCheck className="ic" aria-hidden /> });
+    main.push({ href: "/app/reviews", label: "Reviews", also: "/app/growth/", icon: <ClipboardCheck className="ic" aria-hidden /> });
   if (actor.rights && hasAny(actor.rights.talent)) main.push({ href: "/app/talent", label: "Next term", icon: <Compass className="ic" aria-hidden /> });
   main.push({ href: "/app/handover", label: "Handover", icon: <NotebookPen className="ic" aria-hidden /> });
   const admin: NavItem[] = [];
@@ -67,7 +67,7 @@ export function navFor(actor: Actor, { toScore = 0, viewAs = false } = {}): { ma
   if (can(actor, { action: "audit.read" })) admin.push({ href: "/app/admin/audit", label: "Audit log", icon: <ScrollText className="ic" aria-hidden /> });
   const account = [
     { href: "/app/profile", label: "Your profile", icon: <UserRound className="ic" aria-hidden /> },
-    { href: "/app/growth", label: "Your growth", icon: <Target className="ic" aria-hidden /> },
+    { href: "/app/growth", label: "Your growth", exact: true, icon: <Target className="ic" aria-hidden /> },
     { href: "/app/privacy", label: "Your data", icon: <ShieldCheck className="ic" aria-hidden /> },
   ];
   return { main, account, admin };
