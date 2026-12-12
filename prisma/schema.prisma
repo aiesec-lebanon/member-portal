@@ -185,6 +185,13 @@ model Person {
   checkInsDone         CheckIn[]        @relation("CheckInBy")
   pulsesOpened         Pulse[]
   pulsesAnswered       PulseResponder[]
+  goals                Goal[]           @relation("GoalPerson")
+  goalsSet             Goal[]           @relation("GoalBy")
+  reviews              Review[]         @relation("ReviewPerson")
+  reviewsStarted       Review[]         @relation("ReviewStarter")
+  reviewParts          ReviewPart[]
+  learning             Learning[]
+  nextTermPlans        NextTermPlan[]
 
   @@map("people")
 }
@@ -212,6 +219,7 @@ model Office {
   recognitions  Recognition[]
   checkIns      CheckIn[]
   pulses        Pulse[]
+  reviews       Review[]
   updatedAt     DateTime               @updatedAt @map("updated_at")
 
   @@index([parentId])
@@ -837,4 +845,139 @@ model PulseResponder {
   @@id([pulseId, personId])
   @@index([personId])
   @@map("pulse_responders")
+}
+
+enum GoalStatus {
+  NOT_STARTED
+  ON_TRACK
+  AT_RISK
+  DONE
+  DROPPED
+}
+
+/// A goal for one term, set by the member or someone who reviews them.
+model Goal {
+  id        String     @id @default(uuid()) @db.Uuid
+  personId  Int        @map("person_id")
+  person    Person     @relation("GoalPerson", fields: [personId], references: [id], onDelete: Cascade)
+  term      String
+  title     String
+  measure   String?
+  dueOn     DateTime?  @map("due_on") @db.Date
+  status    GoalStatus @default(NOT_STARTED)
+  note      String?
+  byId      Int?       @map("by_id")
+  by        Person?    @relation("GoalBy", fields: [byId], references: [id], onDelete: SetNull)
+  createdAt DateTime   @default(now()) @map("created_at")
+  updatedAt DateTime   @updatedAt @map("updated_at")
+
+  @@index([personId, term])
+  @@map("goals")
+}
+
+enum ReviewKind {
+  MID
+  END
+}
+
+/// A mid-term or end-of-term review, one of each per person per term.
+model Review {
+  id          String       @id @default(uuid()) @db.Uuid
+  personId    Int          @map("person_id")
+  person      Person       @relation("ReviewPerson", fields: [personId], references: [id], onDelete: Cascade)
+  officeId    Int          @map("office_id")
+  office      Office       @relation(fields: [officeId], references: [id])
+  term        String
+  kind        ReviewKind
+  startedById Int?         @map("started_by_id")
+  startedBy   Person?      @relation("ReviewStarter", fields: [startedById], references: [id], onDelete: SetNull)
+  startedAt   DateTime     @default(now()) @map("started_at")
+  discussedAt DateTime?    @map("discussed_at")
+  parts       ReviewPart[]
+
+  @@unique([personId, term, kind])
+  @@index([officeId, term])
+  @@map("reviews")
+}
+
+enum ReviewSide {
+  SELF
+  LEADER
+}
+
+enum QualityLevel {
+  STRENGTH
+  GROWING
+  FOCUS
+}
+
+/// One side of a review. It exists only once saved, and the other side sees it then.
+model ReviewPart {
+  id               String       @id @default(uuid()) @db.Uuid
+  reviewId         String       @map("review_id") @db.Uuid
+  review           Review       @relation(fields: [reviewId], references: [id], onDelete: Cascade)
+  side             ReviewSide
+  authorId         Int?         @map("author_id")
+  author           Person?      @relation(fields: [authorId], references: [id], onDelete: SetNull)
+  wentWell         String       @map("went_well")
+  workOn           String       @map("work_on")
+  nextSteps        String?      @map("next_steps")
+  selfAware        QualityLevel @map("self_aware")
+  solutionOriented QualityLevel @map("solution_oriented")
+  empoweringOthers QualityLevel @map("empowering_others")
+  worldCitizen     QualityLevel @map("world_citizen")
+  updatedAt        DateTime     @updatedAt @map("updated_at")
+
+  @@unique([reviewId, side])
+  @@index([authorId])
+  @@map("review_parts")
+}
+
+enum LearningKind {
+  CONFERENCE
+  COURSE
+  WORKSHOP
+  OTHER
+}
+
+/// A conference, course or workshop a member added to their learning record.
+model Learning {
+  id        String       @id @default(uuid()) @db.Uuid
+  personId  Int          @map("person_id")
+  person    Person       @relation(fields: [personId], references: [id], onDelete: Cascade)
+  kind      LearningKind
+  title     String
+  organiser String?
+  on        DateTime     @db.Date
+  link      String?
+  takeaway  String?
+  createdAt DateTime     @default(now()) @map("created_at")
+
+  @@index([personId, on])
+  @@map("learning")
+}
+
+enum NextTermAim {
+  STAY
+  LEAD_TEAM
+  LCVP
+  LCP
+  MC
+  NOT_SURE
+  STEP_BACK
+}
+
+/// What a member would like to do in the coming term.
+model NextTermPlan {
+  id        String      @id @default(uuid()) @db.Uuid
+  personId  Int         @map("person_id")
+  person    Person      @relation(fields: [personId], references: [id], onDelete: Cascade)
+  term      String
+  aim       NextTermAim
+  function  String?
+  why       String?
+  updatedAt DateTime    @updatedAt @map("updated_at")
+
+  @@unique([personId, term])
+  @@map("next_term_plans")
 }
