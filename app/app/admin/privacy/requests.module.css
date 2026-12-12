@@ -1,6 +1,6 @@
 .tabs { margin-bottom: 20px; }
 .tableCard { overflow: hidden; }
-.tableScroll { overflow-x: auto; }
+.tableScroll { position: relative; overflow-x: auto; }
 .person strong { display: block; }
 .person small { color: var(--text-subtle); font-size: 12.5px; }
 .due { display: flex; align-items: center; gap: 8px; white-space: nowrap; }
