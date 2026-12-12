@@ -6,6 +6,7 @@ import { z } from "zod";
 
 import { requireActor } from "@/lib/auth/server";
 import { addAway, deleteAway } from "@/lib/data/away";
+import { makeCalendarLink, removeCalendarLink } from "@/lib/data/calendar";
 import { decideHours, deleteHours, logHours } from "@/lib/data/hours";
 import { addInvite, cancelMeeting, createMeeting, markAttendance, removeInvite, updateMeeting } from "@/lib/data/meetings";
 import { type FormState, parseForm } from "@/lib/forms";
@@ -88,6 +89,16 @@ export async function addAwayAction(_: FormState, formData: FormData): Promise<F
   await addAway(await requireActor(), parsed.data);
   refresh();
   return null;
+}
+
+export async function makeCalendarLinkAction(): Promise<void> {
+  await makeCalendarLink(await requireActor());
+  refresh();
+}
+
+export async function removeCalendarLinkAction(): Promise<void> {
+  await removeCalendarLink(await requireActor());
+  refresh();
 }
 
 export async function deleteAwayAction(awayId: string): Promise<void> {

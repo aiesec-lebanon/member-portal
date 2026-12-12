@@ -115,10 +115,19 @@ for (const view of VIEWS) {
       await page.getByLabel("Title", { exact: true }).fill(`Training, ${view.name}`);
       await page.getByLabel("Date", { exact: true }).fill(tomorrow);
       await page.getByLabel("Place", { exact: true }).fill("AUB, West Hall 203");
+      await page.getByLabel("Repeat", { exact: true }).selectOption({ label: "Weekly" });
+      await page.getByLabel("Meetings", { exact: true }).fill("2");
       await page.getByRole("button", { name: "Plan meeting" }).click();
       await page.waitForURL(/\/app\/meetings\/[0-9a-f-]{36}$/);
       await expectAccessible(page, page.url());
       await expectAccessible(page, `${new URL(page.url()).pathname}/edit`);
+
+      await expectAccessible(page, "/app/meetings/calendar");
+      await page.getByRole("button", { name: "Get my link" }).click();
+      await expect(page.getByLabel("Your link", { exact: true })).toBeVisible();
+      await expectAccessible(page, "/app/meetings/calendar");
+      await page.getByRole("button", { name: "Turn off" }).click();
+      await expect(page.getByRole("button", { name: "Get my link" })).toBeVisible();
     });
 
     test("engagement pages", async ({ page, request }) => {

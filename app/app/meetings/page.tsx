@@ -1,4 +1,4 @@
-import { CalendarPlus, Plane } from "lucide-react";
+import { CalendarPlus, CalendarSync, Plane } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -42,10 +42,16 @@ export default async function MeetingsPage(props: PageProps<"/app/meetings">) {
         <div className={s.headActions}>
           {offices.length > 1 && <SelectNav label="Committee" value={href(office.id, past)} options={offices.map((o) => ({ href: href(o.id, past), label: o.label }))} />}
           {actor.standing === "current" && (
-            <ButtonLink href="/app/away" variant="secondary">
-              <Plane className="ic" aria-hidden />
-              Away days
-            </ButtonLink>
+            <>
+              <ButtonLink href="/app/meetings/calendar" variant="secondary">
+                <CalendarSync className="ic" aria-hidden />
+                Calendar link
+              </ButtonLink>
+              <ButtonLink href="/app/away" variant="secondary">
+                <Plane className="ic" aria-hidden />
+                Away days
+              </ButtonLink>
+            </>
           )}
           {office.runs && (
             <ButtonLink href={`/app/meetings/new?lc=${office.id}`}>

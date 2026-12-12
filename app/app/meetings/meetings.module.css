@@ -1,4 +1,6 @@
 .headActions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.linkRow { display: flex; align-items: center; gap: 8px; }
+.linkRow :global(.input) { flex: 1; min-width: 0; font-size: 14px; }
 .filters { margin-bottom: 16px; }
 .layout { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 20px; align-items: start; max-width: 1180px; }
 .empty { padding: 32px 24px; color: var(--text-muted); }

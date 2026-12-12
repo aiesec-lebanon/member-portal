@@ -120,3 +120,26 @@ test("a leader plans a weekly series, renames it from one meeting on and cancels
   await page.goto("/app/meetings");
   await expect(upcoming.getByText("Cancelled", { exact: true })).toHaveCount(2);
 });
+
+test("a member adds their meetings and away days to their calendar with a private link", async ({ page, request }) => {
+  await signInAs(page, request, "newcomer");
+  await page.goto("/app/meetings");
+  await page.getByRole("link", { name: "Calendar link" }).click();
+  await page.getByRole("button", { name: "Get my link" }).click();
+  const field = page.getByLabel("Your link", { exact: true });
+  await expect(field).toHaveValue(/\/api\/calendar\/[\w-]+\.[\w-]+\.ics$/);
+  const link = await field.inputValue();
+  await expect(page.getByRole("link", { name: /Add to Google Calendar/ })).toHaveAttribute("href", /^https:\/\/calendar\.google\.com\/calendar\/r\?cid=webcal/);
+
+  const feed = await request.get(link);
+  expect(feed.headers()["content-type"]).toContain("text/calendar");
+  const ics = await feed.text();
+  expect(ics).toContain("SUMMARY:General assembly");
+  expect(ics).toContain("SUMMARY:Away: exams");
+
+  await page.getByRole("button", { name: "Get a new link" }).click();
+  await expect(field).not.toHaveValue(link);
+  expect((await request.get(link)).status()).toBe(404);
+  await page.getByRole("button", { name: "Turn off" }).click();
+  await expect(page.getByRole("button", { name: "Get my link" })).toBeVisible();
+});
