@@ -100,6 +100,7 @@ describe("admin actions", () => {
   it.each([
     ["content.edit", [true, false, false]],
     ["access.edit", [true, false, false]],
+    ["platform.manage", [true, false, false]],
     ["audit.read", [true, true, false]],
     ["privacy.manage", [true, true, false]],
   ] as const)("%s", (action, expected) => {

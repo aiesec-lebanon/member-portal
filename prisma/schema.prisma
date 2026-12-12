@@ -168,38 +168,41 @@ model Person {
   offersUpdated        Offer[]
   details              PersonDetails?
   interviews           Interview[]
-  journeys             Journey[]        @relation("JourneyPerson")
-  buddyOf              Journey[]        @relation("JourneyBuddy")
+  journeys             Journey[]          @relation("JourneyPerson")
+  buddyOf              Journey[]          @relation("JourneyBuddy")
   tasksDone            JourneyTask[]
   meetingsMade         Meeting[]
-  invites              MeetingInvite[]  @relation("Invitee")
-  marksGiven           MeetingInvite[]  @relation("MarkedBy")
-  hourLogs             HourLog[]        @relation("HourPerson")
-  hoursDecided         HourLog[]        @relation("HourDecider")
+  invites              MeetingInvite[]    @relation("Invitee")
+  marksGiven           MeetingInvite[]    @relation("MarkedBy")
+  hourLogs             HourLog[]          @relation("HourPerson")
+  hoursDecided         HourLog[]          @relation("HourDecider")
   awayPeriods          AwayPeriod[]
   announcements        Announcement[]
-  recognitionsGiven    Recognition[]    @relation("RecognitionGiver")
-  recognitionsReceived Recognition[]    @relation("RecognitionReceiver")
+  recognitionsGiven    Recognition[]      @relation("RecognitionGiver")
+  recognitionsReceived Recognition[]      @relation("RecognitionReceiver")
   letters              Letter[]
-  checkIns             CheckIn[]        @relation("CheckInPerson")
-  checkInsDone         CheckIn[]        @relation("CheckInBy")
+  checkIns             CheckIn[]          @relation("CheckInPerson")
+  checkInsDone         CheckIn[]          @relation("CheckInBy")
   pulsesOpened         Pulse[]
   pulsesAnswered       PulseResponder[]
   pulseAnswers         PulseAnswer[]
-  goals                Goal[]           @relation("GoalPerson")
-  goalsSet             Goal[]           @relation("GoalBy")
-  reviews              Review[]         @relation("ReviewPerson")
-  reviewsStarted       Review[]         @relation("ReviewStarter")
+  goals                Goal[]             @relation("GoalPerson")
+  goalsSet             Goal[]             @relation("GoalBy")
+  reviews              Review[]           @relation("ReviewPerson")
+  reviewsStarted       Review[]           @relation("ReviewStarter")
   reviewParts          ReviewPart[]
   learning             Learning[]
   nextTermPlans        NextTermPlan[]
   policiesEdited       Policy[]
   policiesAccepted     PolicyAcceptance[]
-  casesRaised          Case[]           @relation("CaseReporter")
-  casesHandled         Case[]           @relation("CaseHandler")
+  casesRaised          Case[]             @relation("CaseReporter")
+  casesHandled         Case[]             @relation("CaseHandler")
   casesInvolved        CasePerson[]
   caseEvents           CaseEvent[]
   calendarFeed         CalendarFeed?
+  syncsRequested       SyncRun[]
+  bugReports           BugReport[]
+  usage                UsageDay[]
 
   @@map("people")
 }
@@ -326,12 +329,15 @@ model PrivacyRequest {
 }
 
 model SyncRun {
-  id         String     @id @default(uuid()) @db.Uuid
-  startedAt  DateTime   @default(now()) @map("started_at")
-  finishedAt DateTime?  @map("finished_at")
-  status     SyncStatus @default(RUNNING)
-  counts     Json?
-  errorCode  String?    @map("error_code")
+  id            String     @id @default(uuid()) @db.Uuid
+  startedAt     DateTime   @default(now()) @map("started_at")
+  finishedAt    DateTime?  @map("finished_at")
+  status        SyncStatus @default(RUNNING)
+  counts        Json?
+  errorCode     String?    @map("error_code")
+  /// Who pressed Sync now; null for the schedule.
+  requestedById Int?       @map("requested_by")
+  requestedBy   Person?    @relation(fields: [requestedById], references: [id], onDelete: SetNull)
 
   @@index([startedAt])
   @@map("sync_runs")
@@ -1139,4 +1145,53 @@ model CaseEvent {
 
   @@index([caseId, at])
   @@map("case_events")
+}
+
+enum BugStatus {
+  NEW
+  LOOKING
+  FIXED
+  WONT_FIX
+}
+
+/// A problem someone ran into in the portal. Only admins read it.
+model BugReport {
+  id         String    @id @default(uuid()) @db.Uuid
+  reporterId Int       @map("reporter_id")
+  reporter   Person    @relation(fields: [reporterId], references: [id], onDelete: Cascade)
+  what       String
+  page       String?
+  browser    String?
+  status     BugStatus @default(NEW)
+  createdAt  DateTime  @default(now()) @map("created_at")
+  updatedAt  DateTime  @updatedAt @map("updated_at")
+  image      BugImage?
+
+  @@index([status, createdAt])
+  @@index([reporterId])
+  @@map("bug_reports")
+}
+
+/// The report's image, re-encoded to WebP without metadata.
+model BugImage {
+  reportId String    @id @map("report_id") @db.Uuid
+  report   BugReport @relation(fields: [reportId], references: [id], onDelete: Cascade)
+  bytes    Bytes
+  width    Int
+  height   Int
+
+  @@map("bug_images")
+}
+
+/// One row per person, feature and day they opened it.
+model UsageDay {
+  day      DateTime @db.Date
+  feature  String
+  personId Int      @map("person_id")
+  person   Person   @relation(fields: [personId], references: [id], onDelete: Cascade)
+  views    Int      @default(1)
+
+  @@id([day, feature, personId])
+  @@index([personId])
+  @@map("usage_days")
 }

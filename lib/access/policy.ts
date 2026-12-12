@@ -12,7 +12,7 @@ export type PersonScope = { personId: number; positions: { officeId: number; fun
 export type Check =
   // person.private covers the emergency contact and last sign-in.
   | { action: "person.read" | "person.private"; person: PersonScope }
-  | { action: "content.edit" | "access.edit" | "audit.read" | "privacy.manage" | "benefits.manage" | "recruit.rounds" }
+  | { action: "content.edit" | "access.edit" | "platform.manage" | "audit.read" | "privacy.manage" | "benefits.manage" | "recruit.rounds" }
   // A null office is an application no committee matched: national roles only.
   | { action: "recruit.see" | "recruit.move" | "recruit.interview" | "recruit.setup"; officeId: number | null }
   | { action: "onboard.manage" | "onboard.setup" | "meet.run" | "meet.attendance" | "announce.post" | "checkin.manage"; officeId: number }
@@ -97,6 +97,7 @@ export function can(actor: Actor, check: Check): boolean {
       return canSeePrivate(actor, check.person);
     case "content.edit":
     case "access.edit":
+    case "platform.manage":
       return has(actor, "PLATFORM_ADMIN") || rightsOf(actor).admin;
     case "audit.read":
     case "privacy.manage":
