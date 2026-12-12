@@ -185,7 +185,9 @@ describe("learning", () => {
     expect([record.added.map((l) => l.title), record.canAdd]).toEqual([["LCC Winter"], false]);
     expect((await learningRecord(marketer, 5)).canAdd).toBe(true);
     await expect(learningRecord(financer, 5)).rejects.toThrow(Forbidden);
-    await expect(deleteLearning(marketer, record.added[0].id.replace(/.$/, "0"))).rejects.toThrow(Forbidden);
+    const theirs = await t.prisma.learning.findFirstOrThrow({ where: { personId: financer.personId } });
+    await expect(deleteLearning(marketer, theirs.id)).rejects.toThrow(Forbidden);
+    expect(await t.prisma.learning.count()).toBe(2);
   });
 });
 
