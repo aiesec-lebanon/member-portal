@@ -66,7 +66,7 @@ const BASES = [
   {
     title: "Meetings and hours",
     basis: "Your membership, Art. 6(1)(b)",
-    text: "Which committee meetings you were expected at and whether you came, the hours you log and who confirmed them, and the days you say you'll be away with the reason. Your leaders see them to plan meetings and recognise your work.",
+    text: "Which committee meetings you were expected at and whether you came, the hours you log and who confirmed them, and the days you say you'll be away with the reason. Your leaders see them to plan meetings and recognise your work. If you make a calendar link, the calendar app you add it to reads your meetings and away days from it.",
   },
   {
     title: "Recognition and check-ins",

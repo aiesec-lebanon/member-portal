@@ -62,6 +62,10 @@ export default async function YourDataPage(props: PageProps<"/app/privacy">) {
             <dd>
               Dates you said you&apos;d be away, with the reason. <Link href="/app/away">Edit</Link>
             </dd>
+            <dt>Calendar link</dt>
+            <dd>
+              Whether you made one, and when. <Link href="/app/meetings/calendar">Open</Link>
+            </dd>
             <dt>Recognition</dt>
             <dd>
               Recognition you gave and got. <Link href="/app/recognition">Open</Link>
@@ -118,7 +122,7 @@ export default async function YourDataPage(props: PageProps<"/app/privacy">) {
           </h2>
           <p>
             We delete your details, sign-ins, checklists, exit survey answers, attendance, hours, away days, recognition, letters, check-in notes, goals, reviews, learning,
-            next-term plans and policy acceptances, and sign you out. Your name, past roles and handovers stay in AIESEC in Lebanon&apos;s history. What you did for others,
+            next-term plans, policy acceptances and your calendar link, and sign you out. Your name, past roles and handovers stay in AIESEC in Lebanon&apos;s history. What you did for others,
             such as reviews you wrote, meetings you planned or hours you confirmed, stays without your name, as do concerns you sent. Cases that involve you stay, for the
             safety of others. Pulse answers carry no name, so they stay.
           </p>
