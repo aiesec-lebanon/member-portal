@@ -7,6 +7,7 @@ import { buttonClass } from "@/components/ui/Button";
 import { ThemeToggle } from "@/components/ui/ThemeToggle";
 import { requireActor } from "@/lib/auth/server";
 import { viewAsEnabled } from "@/lib/auth/view-as";
+import { newBugCount } from "@/lib/data/bugs";
 import { getMyProfile } from "@/lib/data/profile";
 import { toScoreCount } from "@/lib/data/recruitment/interviews";
 import { initials, officeLabel, termOf } from "@/lib/format";
@@ -38,8 +39,8 @@ export default async function AppLayout({ children }: LayoutProps<"/app">) {
   const role = actor.standing === "alumni" ? "Alumni" : (lead?.title ?? "Member");
   const scope = lead ? officeLabel(lead.office) : "AIESEC in Lebanon";
   const term = lead?.current && lead.startsOn ? `Term ${termOf(lead.startsOn)}` : null;
-  const toScore = recruits(actor) ? await toScoreCount(actor) : 0;
-  const nav = navFor(actor, { toScore, viewAs: viewAsEnabled() });
+  const [toScore, newBugs] = await Promise.all([recruits(actor) ? toScoreCount(actor) : 0, newBugCount(actor)]);
+  const nav = navFor(actor, { toScore, newBugs, viewAs: viewAsEnabled() });
   const avatar = initials(me.fullName);
   const phone = phoneTabs(nav.main);
 
@@ -62,7 +63,7 @@ export default async function AppLayout({ children }: LayoutProps<"/app">) {
             </p>
             <nav className="account-links" aria-label="Account">
               {[...nav.account, ...nav.admin].map((item) => (
-                <NavLink key={item.href} href={item.href} icon={item.icon} exact={item.exact} also={item.also}>
+                <NavLink key={item.href} href={item.href} icon={item.icon} exact={item.exact} also={item.also} count={item.count} counted={item.counted}>
                   {item.label}
                 </NavLink>
               ))}
@@ -88,7 +89,7 @@ export default async function AppLayout({ children }: LayoutProps<"/app">) {
           </div>
           <div className="nav-group">
             {nav.main.map((item) => (
-              <NavLink key={item.href} href={item.href} icon={item.icon} exact={item.exact} also={item.also} count={item.count}>
+              <NavLink key={item.href} href={item.href} icon={item.icon} exact={item.exact} also={item.also} count={item.count} counted={item.counted}>
                 {item.label}
               </NavLink>
             ))}
@@ -104,7 +105,7 @@ export default async function AppLayout({ children }: LayoutProps<"/app">) {
             <div className="nav-group">
               <h2>Admin</h2>
               {nav.admin.map((item) => (
-                <NavLink key={item.href} href={item.href} icon={item.icon} exact={item.exact} also={item.also}>
+                <NavLink key={item.href} href={item.href} icon={item.icon} exact={item.exact} also={item.also} count={item.count} counted={item.counted}>
                   {item.label}
                 </NavLink>
               ))}
@@ -154,7 +155,7 @@ export default async function AppLayout({ children }: LayoutProps<"/app">) {
               <div className="card more-menu">
                 <div className="account-links">
                   {phone.more.map((item) => (
-                    <NavLink key={item.href} href={item.href} icon={item.icon} exact={item.exact} also={item.also} count={item.count}>
+                    <NavLink key={item.href} href={item.href} icon={item.icon} exact={item.exact} also={item.also} count={item.count} counted={item.counted}>
                       {item.label}
                     </NavLink>
                   ))}

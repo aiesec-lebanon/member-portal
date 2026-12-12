@@ -10,7 +10,7 @@ import { erasePersonalData } from "@/lib/jobs/retention";
 // Everything held about the signed-in person, for their own download.
 export async function exportMyData(actor: Actor) {
   const id = actor.personId;
-  const [person, details, positions, sessions, requests, activity, journeys, handovers, meetings, hours, away, recognition, letters, checkIns, pulses, goals, reviews, learning, plans, policies, concerns, calendar] = await Promise.all([
+  const [person, details, positions, sessions, requests, activity, journeys, handovers, meetings, hours, away, recognition, letters, checkIns, pulses, goals, reviews, learning, plans, policies, concerns, calendar, bugs, usage] = await Promise.all([
     db().person.findUnique({
       where: { id },
       select: { id: true, fullName: true, optOutOfStatistics: true, lastActiveAt: true, createdAt: true, updatedAt: true },
@@ -107,6 +107,12 @@ export async function exportMyData(actor: Actor) {
     // Concerns they sent by name, as sent. What a case says about someone comes through the data protection officer.
     db().case.findMany({ where: { reporterId: id }, select: { kind: true, what: true, happenedOn: true, involved: true, raisedOn: true, status: true }, orderBy: { raisedOn: "desc" } }),
     db().calendarFeed.findUnique({ where: { personId: id }, select: { createdAt: true } }),
+    db().bugReport.findMany({
+      where: { reporterId: id },
+      select: { what: true, page: true, browser: true, status: true, createdAt: true, image: { select: { bytes: true } } },
+      orderBy: { createdAt: "desc" },
+    }),
+    db().usageDay.findMany({ where: { personId: id }, select: { day: true, feature: true, views: true }, orderBy: [{ day: "desc" }, { feature: "asc" }] }),
   ]);
   await recordAudit(db(), { actorPersonId: id, action: "privacy.export" });
   return {
@@ -133,6 +139,8 @@ export async function exportMyData(actor: Actor) {
     policiesAccepted: policies,
     concernsRaised: concerns,
     calendarLinkMadeAt: calendar?.createdAt ?? null,
+    problemsReported: bugs.map(({ image, ...b }) => ({ ...b, screenshot: image ? `data:image/webp;base64,${Buffer.from(image.bytes).toString("base64")}` : null })),
+    portalUse: usage.map((u) => ({ ...u, day: u.day.toISOString().slice(0, 10) })),
   };
 }
 

@@ -1,7 +1,7 @@
 "use client";
 
 import { CircleAlert } from "lucide-react";
-import { createContext, type ReactNode, use, useActionState, useEffect, useId, useRef } from "react";
+import { createContext, type ReactNode, use, useActionState, useEffect, useId, useRef, useState } from "react";
 import { useFormStatus } from "react-dom";
 
 import { buttonClass } from "@/components/ui/Button";
@@ -242,5 +242,79 @@ export function SaveButton({ children, busy, size = "md" }: { children: ReactNod
     <button className={buttonClass({ variant: "primary", size })} type="submit" disabled={pending}>
       {pending && busy ? busy : children}
     </button>
+  );
+}
+
+const SHRINK_ABOVE = 1024 * 1024;
+
+// Big photos shrink in the browser so they fit the upload limit; the server re-encodes every image anyway.
+async function shrink(file: File, maxSide: number): Promise<File> {
+  if (file.type === "image/gif") return file;
+  const bitmap = await createImageBitmap(file);
+  const scale = Math.min(1, maxSide / Math.max(bitmap.width, bitmap.height));
+  if (scale === 1 && file.size <= SHRINK_ABOVE) return file;
+  const canvas = document.createElement("canvas");
+  canvas.width = Math.round(bitmap.width * scale);
+  canvas.height = Math.round(bitmap.height * scale);
+  canvas.getContext("2d")?.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+  const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, "image/webp", 0.85));
+  return blob ? new File([blob], file.name.replace(/\.\w+$/, "") + ".webp", { type: blob.type }) : file;
+}
+
+export function ImageField({ name, label, hint, maxBytes, maxSide }: FieldProps & { maxBytes: number; maxSide: number }) {
+  const { id, error } = useField(name, hint);
+  const input = useRef<HTMLInputElement>(null);
+  const [preview, setPreview] = useState<string | null>(null);
+  const [problem, setProblem] = useState<string | null>(null);
+  useEffect(() => () => void (preview && URL.revokeObjectURL(preview)), [preview]);
+
+  const clear = () => {
+    if (input.current) input.current.value = "";
+    setPreview(null);
+  };
+  const pick = async () => {
+    const file = input.current?.files?.[0];
+    setProblem(null);
+    if (!file) return setPreview(null);
+    const chosen = await shrink(file, maxSide).catch(() => file);
+    if (chosen.size > maxBytes) {
+      clear();
+      return setProblem(`This image is over ${Math.round(maxBytes / 1024 / 1024)} MB. Try a smaller one.`);
+    }
+    if (chosen !== file && input.current) {
+      const files = new DataTransfer();
+      files.items.add(chosen);
+      input.current.files = files.files;
+    }
+    setPreview(URL.createObjectURL(chosen));
+  };
+  const shown = problem ?? error;
+  const describedBy = [hint && `${id}-hint`, shown && `${id}-error`].filter(Boolean).join(" ") || undefined;
+
+  return (
+    <div className={cn("field", shown && "is-error")}>
+      <label htmlFor={id}>{label}</label>
+      <input
+        ref={input}
+        id={id}
+        name={name}
+        type="file"
+        className="input"
+        accept="image/png,image/jpeg,image/webp,image/gif"
+        onChange={pick}
+        aria-invalid={shown ? true : undefined}
+        aria-describedby={describedBy}
+      />
+      <Message id={id} hint={hint} error={shown ?? undefined} />
+      {preview && (
+        <div className="image-preview">
+          {/* eslint-disable-next-line @next/next/no-img-element -- a local preview of the picked file */}
+          <img src={preview} alt="The image you picked" />
+          <button type="button" className={buttonClass({ variant: "ghost", size: "sm" })} onClick={clear}>
+            Remove image
+          </button>
+        </div>
+      )}
+    </div>
   );
 }

@@ -5,6 +5,7 @@ import { RoleHistory } from "@/components/app/RoleHistory";
 import { ButtonLink, buttonClass } from "@/components/ui/Button";
 import { requireActor } from "@/lib/auth/server";
 import { myAnnouncements } from "@/lib/data/announcements";
+import { newBugCount } from "@/lib/data/bugs";
 import { newConcerns } from "@/lib/data/cases";
 import { detailsPrompt } from "@/lib/data/details";
 import { hasHandover } from "@/lib/data/handovers";
@@ -23,6 +24,7 @@ import { NewConcernsCard, PoliciesCard } from "./ComplianceCards";
 import { AnnouncementsCard, PulseCards, RecognisedCard } from "./EngagementCards";
 import { ReviewCards } from "./GrowthCards";
 import { JourneyCards } from "./JourneyCards";
+import { NewBugsCard } from "./PlatformCards";
 import { NextMeeting } from "./NextMeeting";
 import { putOffDetailsAction } from "./profile/details/actions";
 import styles from "./member-home.module.css";
@@ -31,7 +33,7 @@ export const metadata: Metadata = { title: "Home" };
 
 export default async function HomePage() {
   const actor = await requireActor();
-  const [me, prompt, journeys, handoverWritten, meeting, toConfirm, pulses, announcements, recognised, reviews, policies, concerns] = await Promise.all([
+  const [me, prompt, journeys, handoverWritten, meeting, toConfirm, pulses, announcements, recognised, reviews, policies, concerns, bugs] = await Promise.all([
     getMyProfile(actor),
     detailsPrompt(actor),
     myJourneys(actor),
@@ -44,6 +46,7 @@ export default async function HomePage() {
     reviewCards(actor),
     policiesToAccept(actor),
     newConcerns(actor),
+    newBugCount(actor),
   ]);
   const now = new Date();
   // A newcomer's checklist already asks them to check their details.
@@ -80,6 +83,7 @@ export default async function HomePage() {
       <JourneyCards journeys={journeys} handoverWritten={handoverWritten} />
       <PoliciesCard items={policies} />
       <NewConcernsCard count={concerns} />
+      <NewBugsCard count={bugs} />
       <PulseCards pulses={pulses} />
       <ReviewCards cards={reviews} />
       <NextMeeting meeting={meeting} toConfirm={toConfirm.length} />

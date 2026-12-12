@@ -98,6 +98,12 @@ export default async function YourDataPage(props: PageProps<"/app/privacy">) {
             <dd>
               Concerns you sent with your name, as you wrote them. <Link href="/app/concerns">Open</Link>
             </dd>
+            <dt>Problems you reported</dt>
+            <dd>
+              What you wrote, your screenshot and your browser. <Link href="/app/bugs">Open</Link>
+            </dd>
+            <dt>Portal use</dt>
+            <dd>Which parts of the portal you opened each day. Admins see totals only. It&apos;s in your download.</dd>
             <dt>Sign-ins</dt>
             <dd>When you signed in.</dd>
             <dt>Security log</dt>
@@ -122,7 +128,7 @@ export default async function YourDataPage(props: PageProps<"/app/privacy">) {
           </h2>
           <p>
             We delete your details, sign-ins, checklists, exit survey answers, attendance, hours, away days, recognition, letters, check-in notes, pulse answers, goals, reviews, learning,
-            next-term plans, policy acceptances and your calendar link, and sign you out. Your name, past roles and handovers stay in AIESEC in Lebanon&apos;s history. What you did for others,
+            next-term plans, policy acceptances, your calendar link, problems you reported and your portal use, and sign you out. Your name, past roles and handovers stay in AIESEC in Lebanon&apos;s history. What you did for others,
             such as reviews you wrote, meetings you planned or hours you confirmed, stays without your name, as do concerns you sent. Cases that involve you stay, for the
             safety of others.
           </p>

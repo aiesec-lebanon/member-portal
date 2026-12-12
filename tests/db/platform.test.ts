@@ -2,9 +2,12 @@ import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 
 import { type Actor, Forbidden } from "@/lib/access/policy";
 import type { Grant } from "@/lib/access/roles";
+import { allowBugReport, bugImage, listBugReports, myBugReports, newBugCount, reportBug, setBugStatus } from "@/lib/data/bugs";
+import { exportMyData } from "@/lib/data/privacy";
 import { listSyncRuns, syncNow } from "@/lib/data/sync";
 import type { PrismaClient } from "@/lib/generated/prisma/client";
 import { runNightly } from "@/lib/jobs/nightly";
+import { erasePersonalData } from "@/lib/jobs/retention";
 
 import { testDatabase } from "../db";
 
@@ -60,5 +63,56 @@ describe("member sync", () => {
     await runNightly(t.prisma, noGis as never, new Date("2026-12-13T01:17:00Z"));
     const [latest] = await listSyncRuns(admin);
     expect(latest.requestedBy).toBeNull();
+  });
+});
+
+describe("bug reports", () => {
+  const image = { bytes: new Uint8Array([82, 73, 70, 70]), width: 10, height: 8 };
+  let id: string;
+
+  it("anyone signed in sends one, with or without a screenshot", async () => {
+    ({ id } = await reportBug(member, { what: "Save does nothing on Hours", page: "/app/hours", browser: "Firefox" }, image));
+    await reportBug(member, { what: "Typo on Home", page: null, browser: null }, null);
+    const mine = await myBugReports(member);
+    expect(mine.map((r) => [r.what, r.status, Boolean(r.image)])).toEqual([
+      ["Typo on Home", "NEW", false],
+      ["Save does nothing on Hours", "NEW", true],
+    ]);
+    expect(await myBugReports(admin)).toEqual([]);
+  });
+
+  it("allows five a day", async () => {
+    expect(await allowBugReport(member)).toBe(true);
+    for (let i = 0; i < 3; i++) await reportBug(member, { what: `Report ${i}`, page: null, browser: null }, null);
+    expect(await allowBugReport(member)).toBe(false);
+    expect(await allowBugReport(member, new Date(Date.now() + 86_400_001))).toBe(true);
+  });
+
+  it("only admins read them, count new ones and open screenshots", async () => {
+    await expect(listBugReports(member, true)).rejects.toThrow(Forbidden);
+    await expect(bugImage(member, id)).rejects.toThrow(Forbidden);
+    expect(await newBugCount(member)).toBe(0);
+    expect(await newBugCount(admin)).toBe(5);
+    expect((await listBugReports(admin, true)).find((r) => r.id === id)).toMatchObject({ reporter: { fullName: "Tala Saab" }, image: { width: 10, height: 8 } });
+    expect((await bugImage(admin, id))?.bytes).toEqual(image.bytes);
+  });
+
+  it("moves through statuses, logged, and the reporter sees it", async () => {
+    await expect(setBugStatus(member, id, "FIXED")).rejects.toThrow(Forbidden);
+    await setBugStatus(admin, id, "LOOKING");
+    expect((await listBugReports(admin, true))[0]).toMatchObject({ status: "NEW" });
+    await setBugStatus(admin, id, "FIXED");
+    expect((await listBugReports(admin, false)).map((r) => r.id)).toEqual([id]);
+    expect((await myBugReports(member)).find((r) => r.id === id)?.status).toBe("FIXED");
+    expect(await t.prisma.auditEvent.count({ where: { action: "bug.status", targetId: id } })).toBe(2);
+  });
+
+  it("are in the reporter's download and go when their data is deleted", async () => {
+    const data = await exportMyData(member);
+    expect(data.problemsReported).toHaveLength(5);
+    expect(data.problemsReported.find((r) => r.what.startsWith("Save"))?.screenshot).toBe("data:image/webp;base64,UklGRg==");
+    await t.prisma.$transaction((tx) => erasePersonalData(tx as never, [member.personId], new Date()));
+    expect(await t.prisma.bugReport.count()).toBe(0);
+    expect(await t.prisma.bugImage.count()).toBe(0);
   });
 });
