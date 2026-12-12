@@ -8,6 +8,8 @@
 .meta { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; font-size: 13.5px; color: var(--text-muted); }
 .status { display: inline-flex; align-items: center; gap: 6px; font-weight: 600; color: var(--text); }
 .status .ic { width: 18px; height: 18px; color: var(--success-text); }
+.done { display: inline-flex; align-items: center; gap: 6px; flex-shrink: 0; font-size: 14px; color: var(--text-muted); }
+.done .ic { width: 16px; height: 16px; color: var(--success-text); }
 .actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 .formEnd { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 .note { color: var(--text-muted); font-size: 14px; }

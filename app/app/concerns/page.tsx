@@ -27,7 +27,7 @@ export default async function ConcernsPage(props: PageProps<"/app/concerns">) {
       <div className="page-head">
         <div>
           <h1 className="t-title">Raise a concern</h1>
-          <p className="t-muted">Something about how people are treated, safety, money or personal data that worries you. Only the people who handle cases read it.</p>
+          <p className="t-muted">Something about how people are treated, safety, money or personal data that worries you. Only the people who handle cases read it. If someone is in danger right now, call the police on 112 or the Red Cross on 140.</p>
         </div>
       </div>
       <div className={s.layout}>
@@ -47,7 +47,7 @@ export default async function ConcernsPage(props: PageProps<"/app/concerns">) {
               <TextField name="what" label="What happened" hint="What you saw or heard, where, and anything that helps us understand it." value="" long max={3000} required />
               <TextField name="happenedOn" label="When it happened" hint="Optional." type="date" value="" />
               <TextField name="involved" label="Who was involved" hint="Optional. Names or roles." value="" max={300} />
-              <ChoiceField name="officeId" label="Who it goes to" hint="Pick the MC if it's about someone on your LC board." value={options.length === 1 ? options[0].value : undefined} options={options} />
+              <ChoiceField name="officeId" label="Who it goes to" className="chips" hint="Pick the MC if it's about someone on your LC board." value={options.length === 1 ? options[0].value : undefined} options={options} />
               <div>
                 <CheckField name="anonymous" label="Send it anonymously" checked={false} />
                 <p className={s.note}>Your name isn&apos;t kept with it, so nobody can ask you more or tell you what happened.</p>
@@ -57,7 +57,6 @@ export default async function ConcernsPage(props: PageProps<"/app/concerns">) {
               </div>
             </ActionForm>
           </section>
-          <p className={s.note}>If someone is in danger right now, call the police on 112 or the Red Cross on 140.</p>
         </div>
         <section className="card" aria-labelledby="yours">
           <div className="card-head">

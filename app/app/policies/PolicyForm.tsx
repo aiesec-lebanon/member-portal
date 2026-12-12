@@ -14,7 +14,7 @@ export function PolicyForm({ policy }: { policy: Values }) {
       <TextField name="title" label="Title" value={policy?.title ?? ""} max={120} required />
       <TextField name="body" label="What it says" hint="What members agree to, in plain words. Line breaks are kept." value={policy?.body ?? ""} long max={5000} required />
       <TextField name="link" label="Link to the full document" hint="Optional. Starts with https://" type="url" value={policy?.link ?? ""} max={500} />
-      <ChoiceField name="audience" label="Who must accept it" value={policy?.audience ?? "ALL"} options={AUDIENCES} />
+      <ChoiceField name="audience" label="Who must accept it" className="chips" value={policy?.audience ?? "ALL"} options={AUDIENCES} />
       {policy && (
         <div>
           <CheckField name="again" label="Ask everyone to accept again" checked={false} />

@@ -168,12 +168,12 @@ export default async function CasePage(props: PageProps<"/app/cases/[id]">) {
               )}
               {!closed && !c.onMc && (
                 <form action={moveCaseAction.bind(null, c.id)} className={s.narrow}>
-                  <p className={s.note}>If it&apos;s about someone on the LC board, or needs the MC. You won&apos;t see it after.</p>
                   <div>
-                    <button type="submit" className={buttonClass({ variant: "ghost" })}>
+                    <button type="submit" className={buttonClass({ variant: "secondary" })}>
                       Move to the MC
                     </button>
                   </div>
+                  <p className={s.note}>For a concern about the LC board, or one the MC should handle. You won&apos;t see it after.</p>
                 </form>
               )}
               {c.canDelete && (
