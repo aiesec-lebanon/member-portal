@@ -188,20 +188,20 @@ export function SelectField({
 }
 
 // One choice from a few, shown as buttons. The look comes from className.
-export function ChoiceField({ name, label, options, className }: FieldProps & { options: { value: string; label: string }[] }) {
-  const { id, error, typed, describedBy } = useField(name);
+export function ChoiceField({ name, label, hint, options, value, className }: FieldProps & { options: { value: string; label: string }[]; value?: string }) {
+  const { id, error, typed, describedBy } = useField(name, hint);
   return (
     <fieldset className={cn("field", error && "is-error", className)} aria-describedby={describedBy}>
       <legend>{label}</legend>
       <div>
         {options.map((o) => (
           <label key={o.value}>
-            <input type="radio" name={name} value={o.value} defaultChecked={typed === o.value} required />
+            <input type="radio" name={name} value={o.value} defaultChecked={(typed ?? value) === o.value} required />
             <span>{o.label}</span>
           </label>
         ))}
       </div>
-      <Message id={id} error={error} />
+      <Message id={id} hint={hint} error={error} />
     </fieldset>
   );
 }

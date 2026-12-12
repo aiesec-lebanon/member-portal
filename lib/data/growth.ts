@@ -17,17 +17,19 @@ export function topRoles(grants: Grant[]): Grant[] {
 // The LCP, MCP or Review people holders there: they also open past reviews.
 export const reviewsCommittee = (actor: Actor, officeId: number) => can(actor, { action: "review.write", person: { tier: "MEMBER", officeId, function: null } });
 
-export type GrowthAccess = { self: boolean; reviewIn: Grant[]; read: boolean; write: boolean; talent: boolean };
+export type GrowthAccess = { fullName: string | null; self: boolean; reviewIn: Grant[]; read: boolean; write: boolean; talent: boolean };
 
 export async function growthAccess(viewer: Actor, personId: number, now = new Date()): Promise<GrowthAccess> {
   const self = viewer.personId === personId;
-  const [grants, offices] = await Promise.all([
+  const [grants, offices, person] = await Promise.all([
     currentRoles(personId, now),
     db().position.findMany({ where: { personId }, select: { officeId: true }, distinct: ["officeId"] }),
+    db().person.findUnique({ where: { id: personId }, select: { fullName: true } }),
   ]);
   const roles = topRoles(grants);
   const reviewIn = self ? [] : roles.filter((person) => can(viewer, { action: "review.write", person }));
   return {
+    fullName: person?.fullName ?? null,
     self,
     reviewIn,
     read: self || reviewIn.length > 0 || offices.some((o) => reviewsCommittee(viewer, o.officeId)),

@@ -25,6 +25,17 @@ export async function myPlan(actor: Actor, now = new Date()) {
   return { term, plan, canEdit: actor.standing === "current" };
 }
 
+// The functions in the member's committees now, to pick from.
+export async function planFunctions(actor: Actor, now = new Date()): Promise<string[]> {
+  const offices = [...new Set(actor.grants.map((g) => g.officeId))];
+  const rows = await db().position.findMany({
+    where: { officeId: { in: offices }, function: { not: null }, OR: [{ endsOn: null }, { endsOn: { gte: now } }] },
+    select: { function: true },
+    distinct: ["function"],
+  });
+  return rows.map((r) => r.function!).sort((a, b) => a.localeCompare(b));
+}
+
 // A plan can change until the term it's for begins.
 export async function savePlan(actor: Actor, input: PlanInput, now = new Date()): Promise<void> {
   if (actor.standing !== "current") throw new Forbidden();
