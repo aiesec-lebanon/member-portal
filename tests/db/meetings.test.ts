@@ -242,4 +242,16 @@ describe("your data", () => {
     expect(await t.prisma.hourLog.count({ where: { personId: 5 } })).toBe(0);
     expect(await t.prisma.awayPeriod.count({ where: { personId: 5 } })).toBe(0);
   });
+
+  it("keeps meetings, marks and confirmations a leader made, without their name", async () => {
+    const meetings = await t.prisma.meeting.count();
+    const by3 = { meetings: await t.prisma.meeting.count({ where: { createdById: 3 } }), marks: await t.prisma.meetingInvite.count({ where: { markedById: 3 } }) };
+    expect(by3.meetings).toBeGreaterThan(0);
+    expect(by3.marks).toBeGreaterThan(0);
+    await t.prisma.$transaction((tx) => erasePersonalData(tx, [3], now));
+    expect(await t.prisma.meeting.count()).toBe(meetings);
+    expect(await t.prisma.meeting.count({ where: { createdById: 3 } })).toBe(0);
+    expect(await t.prisma.meetingInvite.count({ where: { markedById: 3 } })).toBe(0);
+    expect(await t.prisma.hourLog.count({ where: { decidedById: 3 } })).toBe(0);
+  });
 });
