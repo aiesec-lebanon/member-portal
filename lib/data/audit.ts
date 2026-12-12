@@ -49,7 +49,9 @@ export type AuditAction =
   | "case.reopen"
   | "case.link"
   | "case.unlink"
-  | "case.delete";
+  | "case.delete"
+  | "calendar.link"
+  | "calendar.unlink";
 
 // Ids and codes only: names and free text never go into the audit log.
 export type AuditEventInput = {

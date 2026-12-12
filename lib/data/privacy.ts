@@ -9,7 +9,7 @@ import { erasePersonalData } from "@/lib/jobs/retention";
 // Everything held about the signed-in person, for their own download.
 export async function exportMyData(actor: Actor) {
   const id = actor.personId;
-  const [person, details, positions, sessions, requests, activity, journeys, handovers, meetings, hours, away, recognition, letters, checkIns, pulses, goals, reviews, learning, plans, policies, concerns] = await Promise.all([
+  const [person, details, positions, sessions, requests, activity, journeys, handovers, meetings, hours, away, recognition, letters, checkIns, pulses, goals, reviews, learning, plans, policies, concerns, calendar] = await Promise.all([
     db().person.findUnique({
       where: { id },
       select: { id: true, fullName: true, optOutOfStatistics: true, lastActiveAt: true, createdAt: true, updatedAt: true },
@@ -103,6 +103,7 @@ export async function exportMyData(actor: Actor) {
     db().policyAcceptance.findMany({ where: { personId: id }, select: { version: true, acceptedAt: true, policy: { select: { title: true } } }, orderBy: { acceptedAt: "desc" } }),
     // Concerns they sent by name, as sent. What a case says about someone comes through the data protection officer.
     db().case.findMany({ where: { reporterId: id }, select: { kind: true, what: true, happenedOn: true, involved: true, raisedOn: true, status: true }, orderBy: { raisedOn: "desc" } }),
+    db().calendarFeed.findUnique({ where: { personId: id }, select: { createdAt: true } }),
   ]);
   await recordAudit(db(), { actorPersonId: id, action: "privacy.export" });
   return {
@@ -128,6 +129,7 @@ export async function exportMyData(actor: Actor) {
     nextTermPlans: plans,
     policiesAccepted: policies,
     concernsRaised: concerns,
+    calendarLinkMadeAt: calendar?.createdAt ?? null,
   };
 }
 

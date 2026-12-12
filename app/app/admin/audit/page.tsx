@@ -60,6 +60,8 @@ const ACTIONS: Record<AuditAction, string> = {
   "case.link": "Linked someone to a case",
   "case.unlink": "Unlinked someone from a case",
   "case.delete": "Deleted a case",
+  "calendar.link": "Made a calendar link",
+  "calendar.unlink": "Turned off their calendar link",
 };
 const TARGETS: Record<string, string> = {
   person: "Person",
