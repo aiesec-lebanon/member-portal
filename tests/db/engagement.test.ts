@@ -4,7 +4,7 @@ import { type Actor, Forbidden } from "@/lib/access/policy";
 import { resolveRights } from "@/lib/access/rights";
 import type { Grant } from "@/lib/access/roles";
 import { announceOffices, createAnnouncement, deleteAnnouncement, listAnnouncements, myAnnouncements } from "@/lib/data/announcements";
-import { badgesOf } from "@/lib/data/badges";
+import { badgesOf, myBadge } from "@/lib/data/badges";
 import { driftList, logCheckIn, personCheckIns } from "@/lib/data/checkins";
 import { issueLetter, myLetter, verifyLetter } from "@/lib/data/letters";
 import { exportMyData } from "@/lib/data/privacy";
@@ -213,6 +213,12 @@ describe("check-ins", () => {
     await giveRecognition(lcp, { receiverId: 6, value: "DEMONSTRATING_INTEGRITY", message: "Honest numbers." }, now);
     expect((await badgesOf(6, now)).map((b) => b.label)).toEqual(["First meeting"]);
     expect((await badgesOf(5, now)).map((b) => b.label)).toEqual(["2 terms"]);
+  });
+
+  it("can be shared only by the person who earned them", async () => {
+    expect(await myBadge(actor(5), "terms", now)).toEqual({ badge: expect.objectContaining({ key: "terms", label: "2 terms" }), name: "Mira Aoun" });
+    expect(await myBadge(actor(5), "meetings", now)).toBeNull();
+    expect(await myBadge(actor(6), "terms", now)).toBeNull();
   });
 });
 

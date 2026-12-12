@@ -1,5 +1,6 @@
 import "server-only";
 
+import type { Actor } from "@/lib/access/policy";
 import { lifetimeHours } from "@/lib/data/hours";
 import { db } from "@/lib/db";
 import { badgesFor, termsServed } from "@/lib/engagement/badges";
@@ -25,4 +26,12 @@ export async function badgesOf(personId: number, now = new Date()) {
     handover: handovers > 0,
     terms: termsServed(positions.map((p) => ({ startsOn: p.startsOn!, endsOn: p.endsOn })), now),
   });
+}
+
+// One of your own badges, with the name to put on its post.
+export async function myBadge(actor: Actor, key: string, now = new Date()) {
+  const badge = (await badgesOf(actor.personId, now)).find((b) => b.key === key);
+  if (!badge) return null;
+  const person = await db().person.findUnique({ where: { id: actor.personId }, select: { fullName: true } });
+  return person ? { badge, name: person.fullName } : null;
 }
