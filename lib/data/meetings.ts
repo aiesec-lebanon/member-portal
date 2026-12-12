@@ -1,12 +1,18 @@
 import "server-only";
 
+import { randomUUID } from "node:crypto";
+
 import { type Actor, authorize, can, Forbidden } from "@/lib/access/policy";
 import { currentMembers, type Member, norm } from "@/lib/data/members";
 import { db } from "@/lib/db";
-import { beirutDay, officeLabel } from "@/lib/format";
+import { beirutClock, beirutDate, beirutDay, officeLabel } from "@/lib/format";
 import type { AttendanceMark, Audience } from "@/lib/generated/prisma/enums";
 import type { MeetingInput } from "@/lib/meetings/inputs";
 import { canMarkAt } from "@/lib/meetings/rules";
+import { daysBetween, shiftDate } from "@/lib/meetings/series";
+import { beirutTime } from "@/lib/recruitment/inputs";
+
+export type Scope = "ONE" | "LATER";
 
 const runs = (actor: Actor, officeId: number) => can(actor, { action: "meet.run", officeId });
 const oversees = (actor: Actor, officeId: number) => can(actor, { action: "meet.attendance", officeId });
@@ -106,6 +112,7 @@ export async function getMeeting(actor: Actor, id: string, now = new Date()) {
       })
     : [];
   const members = run && !m.cancelledAt ? await currentMembers(m.officeId, now) : [];
+  const series = m.seriesId ? await db().meeting.findMany({ where: { seriesId: m.seriesId }, select: { id: true }, orderBy: { startsAt: "asc" } }) : [];
   return {
     id: m.id,
     officeId: m.officeId,
@@ -121,6 +128,7 @@ export async function getMeeting(actor: Actor, id: string, now = new Date()) {
     agenda: m.agenda,
     createdBy: m.createdBy?.fullName ?? null,
     cancelledAt: m.cancelledAt,
+    series: series.length > 1 ? { number: series.findIndex((s) => s.id === m.id) + 1, of: series.length } : null,
     myMark: mine ? (mine.mark ?? null) : undefined,
     invites: all ? m.invites.map((i) => ({ personId: i.personId, fullName: i.person.fullName, mark: i.mark, away: away.find((a) => a.personId === i.personId)?.reason ?? null })) : [],
     addable: members.filter((p) => !m.invites.some((i) => i.personId === p.id)).map((p) => ({ id: p.id, fullName: p.fullName })),
@@ -134,31 +142,56 @@ export async function getMeeting(actor: Actor, id: string, now = new Date()) {
 export async function createMeeting(actor: Actor, officeId: number, input: MeetingInput, now = new Date()): Promise<string> {
   authorize(actor, { action: "meet.run", officeId });
   const people = expected(await currentMembers(officeId, now), input.audience, input.team);
-  const meeting = await db().meeting.create({
-    data: { ...input, officeId, createdById: actor.personId, invites: { create: people.map((p) => ({ personId: p.id })) } },
-    select: { id: true },
-  });
-  return meeting.id;
+  const { title, kind, place, link, audience, team, agenda, startsAt, endsAt, repeats } = input;
+  const seriesId = repeats.length ? randomUUID() : null;
+  const created = await db().$transaction(
+    [{ startsAt, endsAt }, ...repeats].map((at) =>
+      db().meeting.create({
+        data: { title, kind, place, link, audience, team, agenda, ...at, seriesId, officeId, createdById: actor.personId, invites: { create: people.map((p) => ({ personId: p.id })) } },
+        select: { id: true },
+      }),
+    ),
+  );
+  return created[0].id;
 }
 
 async function ownMeeting(actor: Actor, id: string) {
-  const m = await db().meeting.findUnique({ where: { id }, select: { officeId: true, startsAt: true, cancelledAt: true } });
+  const m = await db().meeting.findUnique({ where: { id }, select: { id: true, officeId: true, seriesId: true, startsAt: true, cancelledAt: true } });
   if (!m) throw new Forbidden();
   authorize(actor, { action: "meet.run", officeId: m.officeId });
   return m;
 }
 
+// This meeting, and with LATER the series' meetings after it that haven't started.
+async function andLater(m: { id: string; seriesId: string | null; startsAt: Date }, scope: Scope, now: Date) {
+  if (scope === "ONE" || !m.seriesId) return [{ id: m.id, startsAt: m.startsAt }];
+  const later = await db().meeting.findMany({
+    where: { seriesId: m.seriesId, cancelledAt: null, startsAt: { gt: new Date(Math.max(m.startsAt.getTime(), now.getTime())) } },
+    select: { id: true, startsAt: true },
+  });
+  return [{ id: m.id, startsAt: m.startsAt }, ...later];
+}
+
 // Who is expected stays as planned; add or remove people on the meeting's page.
-export async function updateMeeting(actor: Actor, id: string, input: MeetingInput): Promise<void> {
+// Later meetings move by as many days as this one and take its new times.
+export async function updateMeeting(actor: Actor, id: string, input: MeetingInput, now = new Date()): Promise<void> {
   const m = await ownMeeting(actor, id);
   if (m.cancelledAt) throw new Forbidden();
   const { title, kind, startsAt, endsAt, place, link, agenda } = input;
-  await db().meeting.update({ where: { id }, data: { title, kind, startsAt, endsAt, place, link, agenda } });
+  const days = daysBetween(beirutDate(m.startsAt), beirutDate(startsAt));
+  const [from, to] = [beirutClock(startsAt), beirutClock(endsAt)];
+  const at = (start: Date) => {
+    const day = shiftDate(beirutDate(start), days);
+    return { startsAt: beirutTime(`${day}T${from}`)!, endsAt: beirutTime(`${day}T${to}`)! };
+  };
+  const meetings = await andLater(m, input.scope, now);
+  await db().$transaction(meetings.map((x) => db().meeting.update({ where: { id: x.id }, data: { title, kind, place, link, agenda, ...at(x.startsAt) } })));
 }
 
-export async function cancelMeeting(actor: Actor, id: string, now = new Date()): Promise<void> {
-  await ownMeeting(actor, id);
-  await db().meeting.update({ where: { id }, data: { cancelledAt: now } });
+export async function cancelMeeting(actor: Actor, id: string, scope: Scope = "ONE", now = new Date()): Promise<void> {
+  const m = await ownMeeting(actor, id);
+  const meetings = await andLater(m, scope, now);
+  await db().meeting.updateMany({ where: { id: { in: meetings.map((x) => x.id) } }, data: { cancelledAt: now } });
 }
 
 export async function markAttendance(actor: Actor, id: string, marks: Map<number, AttendanceMark | null>, now = new Date()): Promise<void> {
@@ -178,16 +211,19 @@ export async function markAttendance(actor: Actor, id: string, marks: Map<number
   });
 }
 
+// In a series, also for the meetings after this one that haven't started.
 export async function addInvite(actor: Actor, id: string, personId: number, now = new Date()): Promise<void> {
   const m = await ownMeeting(actor, id);
   if (m.cancelledAt || !(await currentMembers(m.officeId, now)).some((p) => p.id === personId)) throw new Forbidden();
-  await db().meetingInvite.upsert({ where: { meetingId_personId: { meetingId: id, personId } }, create: { meetingId: id, personId }, update: {} });
+  const meetings = await andLater(m, "LATER", now);
+  await db().meetingInvite.createMany({ data: meetings.map((x) => ({ meetingId: x.id, personId })), skipDuplicates: true });
 }
 
 // Someone already marked stays, so the record matches what happened.
-export async function removeInvite(actor: Actor, id: string, personId: number): Promise<void> {
-  await ownMeeting(actor, id);
-  await db().meetingInvite.deleteMany({ where: { meetingId: id, personId, mark: null } });
+export async function removeInvite(actor: Actor, id: string, personId: number, now = new Date()): Promise<void> {
+  const m = await ownMeeting(actor, id);
+  const meetings = await andLater(m, "LATER", now);
+  await db().meetingInvite.deleteMany({ where: { meetingId: { in: meetings.map((x) => x.id) }, personId, mark: null } });
 }
 
 // For Home: the next meeting the actor is expected at.

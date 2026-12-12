@@ -16,3 +16,5 @@ export const MARKS: Record<AttendanceMark, string> = { PRESENT: "Present", LATE:
 export const CATEGORIES: Record<HourCategory, string> = { PROJECT: "Project", EVENT: "Event", TRAINING: "Training", ADMIN: "Admin", OTHER: "Other" };
 
 export const REASONS: Record<AwayReason, string> = { EXAMS: "Exams", TRAVEL: "Travel", PERSONAL: "Personal" };
+
+export const REPEATS = { NONE: "Does not repeat", WEEKLY: "Weekly", FORTNIGHTLY: "Every two weeks", MONTHLY: "Monthly" } as const;

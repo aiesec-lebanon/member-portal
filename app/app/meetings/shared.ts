@@ -1,10 +1,6 @@
-import { TIME_ZONE } from "@/lib/format";
+import { beirutClock, beirutDate } from "@/lib/format";
 
 import type { MeetingValues } from "./MeetingForm";
-
-const local = (date: Date, options: Intl.DateTimeFormatOptions) => new Intl.DateTimeFormat("en-CA", { ...options, timeZone: TIME_ZONE }).format(date);
-export const beirutDate = (date: Date) => local(date, { year: "numeric", month: "2-digit", day: "2-digit" });
-export const beirutClock = (date: Date) => local(date, { hour: "2-digit", minute: "2-digit", hourCycle: "h23" });
 
 type Saved = {
   title: string;

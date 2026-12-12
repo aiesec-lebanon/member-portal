@@ -48,6 +48,8 @@ const input = (overrides: Partial<MeetingInput> = {}): MeetingInput => ({
   agenda: null,
   startsAt: new Date("2026-12-11T16:00:00Z"),
   endsAt: new Date("2026-12-11T18:00:00Z"),
+  repeats: [],
+  scope: "ONE",
   ...overrides,
 });
 
@@ -164,7 +166,7 @@ describe("attendance", () => {
     await updateMeeting(marketingTl, teamMeeting, input({ title: "Marketing sync", audience: "ALL", team: null }));
     const m = (await getMeeting(lcp, teamMeeting, now))!;
     expect(m).toMatchObject({ title: "Marketing sync", audience: "TEAM", team: "marketing" });
-    await cancelMeeting(lcp, leaders, now);
+    await cancelMeeting(lcp, leaders, "ONE", now);
     expect(await getMeeting(lcp, leaders, now)).toMatchObject({ canEdit: false, canMark: false });
     await expect(updateMeeting(lcp, leaders, input())).rejects.toThrow(Forbidden);
     expect(await nextMeeting(marketingTl, now)).toBeNull();
@@ -228,6 +230,57 @@ describe("away", () => {
     const [mine] = await myAway(financer, now);
     await expect(deleteAway(marketer, mine.id)).rejects.toThrow(Forbidden);
     await deleteAway(financer, mine.id);
+  });
+});
+
+describe("series", () => {
+  const week = (n: number, hour = 16) => ({ startsAt: new Date(Date.UTC(2026, 11, 17 + 7 * n, hour)), endsAt: new Date(Date.UTC(2026, 11, 17 + 7 * n, hour + 1)) });
+  let ids: string[];
+  const series = async () =>
+    (await t.prisma.meeting.findMany({ where: { officeId: AUB }, include: { invites: true }, orderBy: { startsAt: "asc" } })).map((m) => ({
+      title: m.title,
+      startsAt: m.startsAt.toISOString(),
+      cancelled: Boolean(m.cancelledAt),
+      people: m.invites.map((i) => i.personId),
+    }));
+
+  it("plans a meeting for each date, each with its own people expected", async () => {
+    const first = await createMeeting(aubMxp, AUB, input({ title: "AUB weekly", ...week(0), repeats: [week(1), week(2), week(3)] }), now);
+    ids = (await t.prisma.meeting.findMany({ where: { officeId: AUB }, orderBy: { startsAt: "asc" } })).map((m) => m.id);
+    expect(ids[0]).toBe(first);
+    expect(new Set((await t.prisma.meeting.findMany({ where: { officeId: AUB } })).map((m) => m.seriesId)).size).toBe(1);
+    expect((await series()).map((m) => m.people)).toEqual([[7], [7], [7], [7]]);
+    expect((await getMeeting(aubMxp, ids[2], now))?.series).toEqual({ number: 3, of: 4 });
+    expect((await getMeeting(lcp, assembly, now))?.series).toBeNull();
+  });
+
+  it("edits one meeting, or this and the later ones by the same days and new times", async () => {
+    await updateMeeting(aubMxp, ids[0], input({ title: "Moved once", ...week(0, 15), scope: "ONE" }), now);
+    const moved = { startsAt: new Date("2026-12-25T15:30:00Z"), endsAt: new Date("2026-12-25T17:00:00Z") };
+    await updateMeeting(aubMxp, ids[1], input({ title: "AUB Friday", ...moved, scope: "LATER" }), now);
+    expect((await series()).map((m) => [m.title, m.startsAt])).toEqual([
+      ["Moved once", "2026-12-17T15:00:00.000Z"],
+      ["AUB Friday", "2026-12-25T15:30:00.000Z"],
+      ["AUB Friday", "2027-01-01T15:30:00.000Z"],
+      ["AUB Friday", "2027-01-08T15:30:00.000Z"],
+    ]);
+    expect((await t.prisma.meeting.findUnique({ where: { id: ids[3] } }))?.endsAt).toEqual(new Date("2027-01-08T17:00:00Z"));
+  });
+
+  it("removes and adds people from this meeting on, leaving earlier ones", async () => {
+    await removeInvite(aubMxp, ids[1], 7, now);
+    expect((await series()).map((m) => m.people)).toEqual([[7], [], [], []]);
+    await addInvite(aubMxp, ids[2], 7, now);
+    expect((await series()).map((m) => m.people)).toEqual([[7], [], [7], [7]]);
+  });
+
+  it("cancels one meeting, or this and the later ones not yet cancelled", async () => {
+    await cancelMeeting(aubMxp, ids[3], "ONE", now);
+    await updateMeeting(aubMxp, ids[2], input({ title: "Cancelled stays", ...week(2), scope: "LATER" }), now);
+    expect((await series())[3]).toMatchObject({ title: "AUB Friday", cancelled: true });
+    await cancelMeeting(aubMxp, ids[1], "LATER", new Date("2026-12-26T09:00:00Z"));
+    expect((await series()).map((m) => m.cancelled)).toEqual([false, true, true, true]);
+    await expect(cancelMeeting(financer, ids[0], "LATER", now)).rejects.toThrow(Forbidden);
   });
 });
 

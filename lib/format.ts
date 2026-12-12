@@ -41,6 +41,11 @@ export function beirutDay(date: Date): Date {
   return new Date(`${new Intl.DateTimeFormat("en-CA", { timeZone: TIME_ZONE }).format(date)}T00:00:00Z`);
 }
 
+const local = (date: Date, options: Intl.DateTimeFormatOptions) => new Intl.DateTimeFormat("en-CA", { ...options, timeZone: TIME_ZONE }).format(date);
+// The Beirut date as YYYY-MM-DD and the clock as HH:MM, as forms show them.
+export const beirutDate = (date: Date) => local(date, { year: "numeric", month: "2-digit", day: "2-digit" });
+export const beirutClock = (date: Date) => local(date, { hour: "2-digit", minute: "2-digit", hourCycle: "h23" });
+
 export function dayMonth(date: Date): string {
   return new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", timeZone: TIME_ZONE }).format(date);
 }

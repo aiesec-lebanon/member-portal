@@ -38,6 +38,28 @@ describe("meetingSchema", () => {
     expect(meetingSchema.safeParse(meeting({ link: "http://meet.example.com" })).success).toBe(false);
     expect(meetingSchema.safeParse(meeting({ from: "25:00" })).success).toBe(false);
   });
+
+  it("repeats weekly or every two weeks, a number of times or until a day", () => {
+    const starts = (o: Record<string, string>) => meetingSchema.parse(meeting(o)).repeats.map((r) => r.startsAt.toISOString());
+    expect(meetingSchema.parse(meeting()).repeats).toEqual([]);
+    expect(starts({ repeat: "WEEKLY", ends: "AFTER", times: "3" })).toEqual(["2026-12-24T16:00:00.000Z", "2026-12-31T16:00:00.000Z"]);
+    expect(starts({ repeat: "FORTNIGHTLY", ends: "ON", until: "2027-01-14" })).toEqual(["2026-12-31T16:00:00.000Z", "2027-01-14T16:00:00.000Z"]);
+  });
+
+  it("repeats monthly on the same day, or the month's last, at the same Beirut time", () => {
+    const m = meetingSchema.parse(meeting({ date: "2027-01-31", repeat: "MONTHLY", ends: "AFTER", times: "4" }));
+    expect(m.repeats.map((r) => r.startsAt.toISOString())).toEqual(["2027-02-28T16:00:00.000Z", "2027-03-31T15:00:00.000Z", "2027-04-30T15:00:00.000Z"]);
+    expect(m.repeats[1].endsAt).toEqual(new Date("2027-03-31T16:30:00Z"));
+  });
+
+  it("keeps a series to 26 meetings, ending after the first", () => {
+    const errors = (o: Record<string, string>) => meetingSchema.safeParse(meeting(o)).error?.issues.map((i) => i.path.join("."));
+    expect(errors({ repeat: "WEEKLY", ends: "AFTER", times: "27" })).toEqual(["times"]);
+    expect(errors({ repeat: "WEEKLY", ends: "AFTER", times: "" })).toEqual(["times"]);
+    expect(errors({ repeat: "WEEKLY", ends: "ON", until: "2026-12-17" })).toEqual(["until"]);
+    expect(errors({ repeat: "WEEKLY", ends: "ON", until: "2027-07-01" })).toEqual(["until"]);
+    expect(meetingSchema.parse(meeting({ repeat: "WEEKLY", ends: "AFTER", times: "26" })).repeats).toHaveLength(25);
+  });
 });
 
 describe("hoursSchema", () => {
