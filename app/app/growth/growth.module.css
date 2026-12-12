@@ -17,6 +17,7 @@
 .edit[open] { padding-top: 6px; }
 .edit > summary { width: fit-content; }
 .editForm { display: grid; gap: 14px; margin-top: 12px; }
+.remove { margin-top: 8px; }
 .formEnd { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 
 .part { display: grid; gap: 14px; padding: 14px 24px 24px; }

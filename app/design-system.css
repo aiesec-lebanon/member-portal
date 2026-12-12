@@ -173,8 +173,8 @@
 .ic { width: 20px; height: 20px; flex: none; stroke: currentColor; fill: none; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; }
 
 /* Pills and chips */
-.pill-nav { display: flex; gap: 4px; }
-.pill-nav a { display: inline-flex; align-items: center; gap: 8px; height: 40px; padding: 0 16px; border-radius: var(--radius-full); color: var(--text-muted); font-weight: 500; font-size: 15px; text-decoration: none; }
+.pill-nav { display: flex; flex-wrap: wrap; gap: 4px; }
+.pill-nav a { display: inline-flex; align-items: center; gap: 8px; height: 40px; padding: 0 16px; border-radius: var(--radius-full); color: var(--text-muted); font-weight: 500; font-size: 15px; text-decoration: none; white-space: nowrap; }
 .pill-nav a:hover { background: var(--fill); color: var(--text); }
 .pill-nav a[aria-current='page'] { background: var(--current-bg); color: var(--current-fg); font-weight: 600; }
 .chip { display: inline-flex; align-items: center; gap: 6px; height: 28px; padding: 0 12px; border-radius: var(--radius-full); border: 1px solid var(--border); background: var(--surface); font-size: 13px; font-weight: 600; color: var(--text); white-space: nowrap; }
@@ -280,7 +280,7 @@ a.card:hover { transform: translateY(-3px); box-shadow: var(--shadow-md); }
 /* The AIESEC logo stands alone: no entity name beside it, and one logo-height of clear space around it. */
 .brand { --logo-h: 22px; display: inline-flex; flex: none; }
 .brand img { display: block; height: var(--logo-h); width: auto; }
-@media (max-width: 640px) { .brand { --logo-h: 16px; } }
+@media (max-width: 640px) { .brand { --logo-h: 16px; } .pill-nav a { padding: 0 12px; } }
 
 
 /* App shell */

@@ -93,7 +93,7 @@ export async function Goals({ viewer, personId, name }: { viewer: Actor; personI
                       <SaveButton>Save</SaveButton>
                     </div>
                   </ActionForm>
-                  <form action={deleteGoalAction.bind(null, g.id)} className={s.editForm}>
+                  <form action={deleteGoalAction.bind(null, g.id)} className={s.remove}>
                     <button type="submit" className={buttonClass({ variant: "ghost", size: "sm" })}>
                       <Trash2 className="ic" aria-hidden />
                       Delete goal
