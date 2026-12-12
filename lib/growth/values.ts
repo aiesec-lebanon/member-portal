@@ -1,5 +1,7 @@
 import type { GoalStatus, LearningKind, NextTermAim, QualityLevel, ReviewKind } from "@/lib/generated/prisma/enums";
 
+export type { GoalStatus, QualityLevel, ReviewKind };
+
 export const MAX_GOALS = 5;
 
 export const GOAL_STATUS: Record<GoalStatus, string> = {

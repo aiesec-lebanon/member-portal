@@ -6,9 +6,8 @@ import { SelectNav } from "@/components/app/SelectNav";
 import { buttonClass } from "@/components/ui/Button";
 import { requireActor } from "@/lib/auth/server";
 import { reviewList, reviewOffices } from "@/lib/data/reviews";
-import type { ReviewKind } from "@/lib/generated/prisma/enums";
 import { roleLabel } from "@/lib/growth/rules";
-import { REVIEW_KIND } from "@/lib/growth/values";
+import { REVIEW_KIND, type ReviewKind } from "@/lib/growth/values";
 
 import { startReviewAction } from "../growth/actions";
 import s from "../growth/growth.module.css";

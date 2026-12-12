@@ -9,8 +9,7 @@ import { Forbidden } from "@/lib/access/policy";
 import { requireActor } from "@/lib/auth/server";
 import { getReview } from "@/lib/data/reviews";
 import { firstName, shortDate } from "@/lib/format";
-import type { QualityLevel } from "@/lib/generated/prisma/enums";
-import { GOAL_STATUS, QUALITIES, QUALITY_LEVEL, REVIEW_KIND } from "@/lib/growth/values";
+import { GOAL_STATUS, QUALITIES, QUALITY_LEVEL, type QualityLevel, REVIEW_KIND } from "@/lib/growth/values";
 
 import { deleteReviewAction, discussedAction, savePartAction } from "../../growth/actions";
 import s from "../../growth/growth.module.css";

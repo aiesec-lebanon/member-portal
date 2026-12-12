@@ -9,9 +9,8 @@ import { learningRecord } from "@/lib/data/learning";
 import { personReviews, type Stage } from "@/lib/data/reviews";
 import { myPlan, personPlan, planFunctions } from "@/lib/data/talent";
 import { dayMonthUtc, functionName, shortDate, termOf } from "@/lib/format";
-import type { GoalStatus } from "@/lib/generated/prisma/enums";
 import { termDays } from "@/lib/growth/rules";
-import { AIMS, GOAL_STATUS, LEARNING_KIND, MAX_GOALS, REVIEW_KIND } from "@/lib/growth/values";
+import { AIMS, GOAL_STATUS, type GoalStatus, LEARNING_KIND, MAX_GOALS, REVIEW_KIND } from "@/lib/growth/values";
 
 import { addGoalAction, addLearningAction, deleteGoalAction, deleteLearningAction, savePlanAction, updateGoalAction } from "./actions";
 import s from "./growth.module.css";
