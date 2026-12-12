@@ -1,4 +1,5 @@
 import {
+  Activity,
   Bug,
   CalendarDays,
   ChartColumn,
@@ -75,6 +76,7 @@ export function navFor(actor: Actor, { toScore = 0, newBugs = 0, viewAs = false 
   if (can(actor, { action: "platform.manage" })) {
     admin.push({ href: "/app/admin/sync", label: "Member sync", icon: <RefreshCw className="ic" aria-hidden /> });
     admin.push({ href: "/app/admin/bugs", label: "Bug reports", icon: <Bug className="ic" aria-hidden />, count: newBugs, counted: "new" });
+    admin.push({ href: "/app/admin/usage", label: "Usage", icon: <Activity className="ic" aria-hidden /> });
   }
   if (viewAs && can(actor, { action: "access.edit" })) admin.push({ href: "/app/admin/view-as", label: "View as", icon: <Eye className="ic" aria-hidden /> });
   if (can(actor, { action: "privacy.manage" })) admin.push({ href: "/app/admin/privacy", label: "Privacy requests", icon: <Inbox className="ic" aria-hidden /> });

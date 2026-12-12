@@ -66,7 +66,7 @@ export async function getPersonProfile(actor: Actor, personId: number, now = new
   // For people leads of a committee the person is in now; members see their own on Hours.
   const tracked =
     personId !== actor.personId &&
-    person.positions.some((p) => isActive({ ...p, officeKind: p.office.kind }, now) && can(actor, { action: "meet.attendance", officeId: p.officeId }));
+    person.positions.some((p) => isActive(p, now) && can(actor, { action: "meet.attendance", officeId: p.officeId }));
   const activity = tracked ? await hoursSummary(personId, termOf(now), now) : null;
 
   const positions = person.positions.map((p) => ({
@@ -76,7 +76,7 @@ export async function getPersonProfile(actor: Actor, personId: number, now = new
     office: p.office,
     startsOn: p.startsOn,
     endsOn: p.endsOn,
-    current: isActive({ ...p, officeKind: p.office.kind }, now),
+    current: isActive(p, now),
   }));
   return {
     id: person.id,

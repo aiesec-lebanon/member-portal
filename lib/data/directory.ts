@@ -51,7 +51,7 @@ export async function listDirectory(actor: Actor, filter: DirectoryFilter, now =
     include: { office: { select: { id: true, name: true, kind: true } }, person: { select: { id: true, fullName: true } } },
     orderBy: [{ startsOn: { sort: "desc", nulls: "last" } }, { id: "desc" }],
   });
-  const active = positions.filter((p) => isActive({ ...p, officeKind: p.office.kind }, now));
+  const active = positions.filter((p) => isActive(p, now));
 
   const offices = [...new Map(active.map((p) => [p.office.id, p.office])).values()].sort(
     (a, b) => (a.kind === b.kind ? a.name.localeCompare(b.name) : a.kind === "MC" ? -1 : 1),

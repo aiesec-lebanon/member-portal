@@ -5,6 +5,7 @@ import type { Grant } from "@/lib/access/roles";
 import { allowBugReport, bugImage, listBugReports, myBugReports, newBugCount, reportBug, setBugStatus } from "@/lib/data/bugs";
 import { exportMyData } from "@/lib/data/privacy";
 import { listSyncRuns, syncNow } from "@/lib/data/sync";
+import { recordUsage, usageSummary } from "@/lib/data/usage";
 import type { PrismaClient } from "@/lib/generated/prisma/client";
 import { runNightly } from "@/lib/jobs/nightly";
 import { erasePersonalData } from "@/lib/jobs/retention";
@@ -29,8 +30,19 @@ beforeAll(async () => {
   for (const [id, name] of [
     [1, "Dana Mansour"],
     [2, "Tala Saab"],
+    [3, "Omar Saleh"],
+    [4, "Rami Haddad"],
   ] as const) {
     await t.prisma.person.create({ data: { id, fullName: name } });
+  }
+  // Dana, Tala and Rami are members now; Omar left last term. The bug report tests erase Tala's data.
+  for (const [id, personId, endsOn] of [
+    [10, 1, "2027-06-30"],
+    [20, 2, "2027-06-30"],
+    [30, 3, "2026-06-30"],
+    [40, 4, "2027-06-30"],
+  ] as const) {
+    await t.prisma.position.create({ data: { id, personId, officeId: MC, title: "Member", startsOn: new Date("2025-07-01"), endsOn: new Date(endsOn) } });
   }
 });
 
@@ -114,5 +126,44 @@ describe("bug reports", () => {
     await t.prisma.$transaction((tx) => erasePersonalData(tx as never, [member.personId], new Date()));
     expect(await t.prisma.bugReport.count()).toBe(0);
     expect(await t.prisma.bugImage.count()).toBe(0);
+  });
+});
+
+describe("usage", () => {
+  const at = (iso: string) => new Date(`${iso}T10:00:00Z`);
+
+  it("counts each person once a day per feature, with their visits", async () => {
+    await recordUsage(4, "meetings", at("2026-12-12"));
+    await recordUsage(4, "meetings", at("2026-12-12"));
+    await recordUsage(4, "home", at("2026-12-12"));
+    await recordUsage(4, "meetings", at("2026-12-11"));
+    await recordUsage(3, "meetings", at("2026-12-10"));
+    await recordUsage(1, "admin/usage", at("2026-12-01"));
+    await recordUsage(4, "hours", at("2026-11-20"));
+    expect(await t.prisma.usageDay.findUnique({ where: { day_feature_personId: { day: new Date("2026-12-12"), feature: "meetings", personId: 4 } } })).toMatchObject({ views: 2 });
+  });
+
+  it("shows admins totals for the period and the one before, never names", async () => {
+    await expect(usageSummary(member, 7, at("2026-12-12"))).rejects.toThrow(Forbidden);
+    const week = await usageSummary(admin, 7, at("2026-12-12"));
+    expect(week).toMatchObject({ people: 2, peopleBefore: 1, visits: 5, visitsBefore: 1, members: { used: 1, of: 2 } });
+    expect(week.daily.map((d) => `${d.day}:${d.people}`).slice(-4)).toEqual(["2026-12-09:0", "2026-12-10:1", "2026-12-11:1", "2026-12-12:1"]);
+    expect(week.features.slice(0, 2)).toEqual([
+      { key: "meetings", label: "Meetings", people: 2, visits: 4, before: 0 },
+      { key: "home", label: "Home", people: 1, visits: 1, before: 0 },
+    ]);
+    expect(week.features.find((f) => f.key === "admin/usage")).toMatchObject({ people: 0, before: 1 });
+    expect(JSON.stringify(week)).not.toMatch(/Rami|Omar|Dana/);
+
+    const month = await usageSummary(admin, 30, at("2026-12-12"));
+    expect(month.daily).toHaveLength(30);
+    expect(month.features.find((f) => f.key === "hours")).toMatchObject({ people: 1 });
+  });
+
+  it("is in the person's download and goes when their data is deleted", async () => {
+    const data = await exportMyData({ personId: 3, standing: "alumni", grants: [] });
+    expect(data.portalUse).toEqual([{ day: "2026-12-10", feature: "meetings", views: 1 }]);
+    await t.prisma.$transaction((tx) => erasePersonalData(tx as never, [3], new Date()));
+    expect(await t.prisma.usageDay.count({ where: { personId: 3 } })).toBe(0);
   });
 });

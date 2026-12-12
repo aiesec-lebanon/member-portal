@@ -14,6 +14,7 @@ import { initials, officeLabel, termOf } from "@/lib/format";
 
 import { signOutAction } from "./actions";
 import { navFor, phoneTabs, recruits } from "./nav";
+import { UsageBeacon } from "./UsageBeacon";
 
 export const metadata: Metadata = { title: { default: "Member portal", template: "%s | Member portal" } };
 
@@ -46,6 +47,7 @@ export default async function AppLayout({ children }: LayoutProps<"/app">) {
 
   return (
     <>
+      <UsageBeacon />
       <a className="skip-link" href="#main">
         Skip to content
       </a>

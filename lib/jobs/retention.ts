@@ -13,7 +13,7 @@ export async function revokeLeavers(prisma: PrismaClient, now = new Date()): Pro
     select: { personId: true, person: { select: { positions: { include: { office: { select: { kind: true } } } } } } },
   });
   const leavers = live
-    .filter(({ person }) => !person.positions.some((p) => isActive({ ...p, officeKind: p.office.kind }, now)))
+    .filter(({ person }) => !person.positions.some((p) => isActive(p, now)))
     .map((s) => s.personId);
   return leavers.length ? revokePersonSessions(prisma, leavers, now) : 0;
 }

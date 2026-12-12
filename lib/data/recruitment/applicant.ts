@@ -190,7 +190,7 @@ export async function interviewerChoices(officeId: number, now = new Date()): Pr
   ]);
   const people = new Map<number, { name: string; rows: typeof positions }>();
   for (const p of positions) {
-    if (!isActive({ ...p, officeKind: p.office.kind }, now)) continue;
+    if (!isActive(p, now)) continue;
     const entry = people.get(p.personId) ?? { name: p.person.fullName, rows: [] };
     entry.rows.push(p);
     people.set(p.personId, entry);

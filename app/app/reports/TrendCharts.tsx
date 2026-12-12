@@ -2,6 +2,7 @@
 
 import { type KeyboardEvent, useEffect, useRef, useState } from "react";
 
+import { axisTop, barPath } from "@/lib/analytics/chart";
 import { formatValue, type Unit } from "@/lib/analytics/format";
 
 import s from "./reports.module.css";
@@ -15,22 +16,7 @@ const BAR = 24;
 
 const show = (unit: Unit, value: number | null) => (value === null ? "Nothing to count" : formatValue(unit, value));
 
-function top(unit: Unit, values: (number | null)[]) {
-  if (unit === "percent") return 100;
-  const max = Math.max(0, ...values.map((v) => v ?? 0));
-  if (max <= 2) return 2;
-  const step = 10 ** Math.floor(Math.log10(max));
-  // Halfway is a gridline, so a count's top must halve to a whole number.
-  return [1, 1.5, 2, 3, 4, 5, 6, 8, 10].map((m) => m * step).find((n) => n >= max && (unit !== "count" || Number.isInteger(n / 2)))!;
-}
-
 const tick = (unit: Unit, n: number) => (unit === "percent" ? `${n}%` : n.toLocaleString("en-GB"));
-
-// Square at the baseline, 4px round at the data end.
-function bar(x: number, y: number, base: number) {
-  const r = Math.min(4, base - y);
-  return `M${x},${base}V${y + r}Q${x},${y} ${x + r},${y}H${x + BAR - r}Q${x + BAR},${y} ${x + BAR},${y + r}V${base}Z`;
-}
 
 function Multiple({ series, terms, soFar }: { series: Series; terms: string[]; soFar: boolean }) {
   const box = useRef<HTMLDivElement>(null);
@@ -45,7 +31,7 @@ function Multiple({ series, terms, soFar }: { series: Series; terms: string[]; s
   }, []);
 
   const { unit, values } = series;
-  const max = top(unit, values);
+  const max = axisTop(unit, values);
   const band = (width - LEFT - RIGHT) / terms.length;
   const base = TOP + PLOT;
   const last = terms.length - 1;
@@ -92,7 +78,7 @@ function Multiple({ series, terms, soFar }: { series: Series; terms: string[]; s
             const v = values[i];
             return (
               <g key={term}>
-                {v !== null && v > 0 && <path className={`${i === last ? s.now : s.past} ${active === i ? s.active : ""}`} d={bar(cx - BAR / 2, y, base)} />}
+                {v !== null && v > 0 && <path className={`${i === last ? s.now : s.past} ${active === i ? s.active : ""}`} d={barPath(cx - BAR / 2, y, base, BAR)} />}
                 <text className={s.term} x={cx} y={H - 6} textAnchor="middle">
                   {term}
                 </text>

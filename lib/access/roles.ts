@@ -33,7 +33,7 @@ export function startOfUtcDay(now: Date): Date {
 }
 
 // EXPA often leaves a finished position "active", so the end date decides too.
-export function isActive(position: AccessPosition, now: Date): boolean {
+export function isActive(position: Pick<AccessPosition, "status" | "startsOn" | "endsOn">, now: Date): boolean {
   return (
     (position.status === null || norm(position.status) === "active") &&
     (position.startsOn === null || position.startsOn <= now) &&
