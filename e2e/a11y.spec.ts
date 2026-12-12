@@ -128,6 +128,12 @@ for (const view of VIEWS) {
       for (const path of ["/verify", "/verify?code=ABCD-EFGH-JKL"]) await expectAccessible(page, path);
     });
 
+    test("growth pages", async ({ page, request }) => {
+      await signInAs(page, request, "mxp");
+      for (const path of ["/app/growth", "/app/growth?tab=reviews", "/app/growth?tab=learning", "/app/growth?tab=next", "/app/reviews", "/app/talent", "/app/growth/49"])
+        await expectAccessible(page, path);
+    });
+
     test("national recruitment pages", async ({ page, request }) => {
       await signInAs(page, request, "mcvp");
       for (const path of ["/app/recruitment", "/app/recruitment?lc=none", "/app/recruitment/cvs"]) await expectAccessible(page, path);
