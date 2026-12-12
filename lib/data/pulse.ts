@@ -59,7 +59,7 @@ export async function pulsesToAnswer(actor: Actor, now = new Date()) {
 }
 
 // Two separate writes, so the answer carries nothing that ties it to the responder row.
-export async function answerPulse(actor: Actor, pulseId: string, input: { score: number; comment?: string }, now = new Date()) {
+export async function answerPulse(actor: Actor, pulseId: string, input: { score: number; comment?: string | null }, now = new Date()) {
   const p = await db().pulse.findUnique({ where: { id: pulseId }, select: { officeId: true, opensAt: true, closesAt: true } });
   if (!p || !memberOf(actor, p.officeId) || p.opensAt > now || p.closesAt <= now) throw new Forbidden();
   const first = await db().pulseResponder.createMany({ data: [{ pulseId, personId: actor.personId }], skipDuplicates: true });

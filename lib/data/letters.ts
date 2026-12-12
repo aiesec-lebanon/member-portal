@@ -71,8 +71,10 @@ export async function allowVerify(ip: string): Promise<boolean> {
   }
 }
 
-// Public: whoever holds the code sees what the letter said and when it was issued.
+// Public: whoever holds the code sees the name, roles and issue date as the letter gave them.
 export async function verifyLetter(code: string) {
   const letter = await db().letter.findUnique({ where: { code }, select: { issuedAt: true, snapshot: true } });
-  return letter ? { issuedAt: letter.issuedAt, snapshot: letter.snapshot as LetterSnapshot } : null;
+  if (!letter) return null;
+  const { fullName, roles } = letter.snapshot as LetterSnapshot;
+  return { issuedAt: letter.issuedAt, fullName, roles };
 }

@@ -389,3 +389,11 @@ a.card:hover { transform: translateY(-3px); box-shadow: var(--shadow-md); }
   .page-head { margin-bottom: 20px; }
 }
 }
+
+/* Printing a page from the app, such as a membership letter, leaves the app around it out. */
+@media print {
+  .skip-link, .mobile-bar, .side-nav, .tabbar, .view-as, .no-print { display: none !important; }
+  .app { display: block; }
+  .main { padding: 0; }
+  body { background: #fff; color: #000; }
+}

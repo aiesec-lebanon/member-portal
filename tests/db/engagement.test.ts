@@ -154,11 +154,12 @@ describe("membership letters", () => {
     const code = await issueLetter(marketer, now);
     expect(code).toMatch(/^[A-HJ-NP-Z2-9]{12}$/);
     const letter = await verifyLetter(code);
-    expect(letter?.snapshot).toEqual({
+    expect(letter).toEqual({
+      issuedAt: now,
       fullName: "Mira Aoun",
       roles: [{ title: "Team Member", committee: "AIESEC in LAU", from: "2025-07-01", to: null }],
-      hours: 0,
     });
+    expect((await myLetter(marketer, code))?.snapshot.hours).toBe(0);
     expect(await myLetter(financer, code)).toBeNull();
     expect((await myLetter(marketer, code))?.code).toBe(code);
     expect(await verifyLetter("ABCDEFGHJKLM")).toBeNull();

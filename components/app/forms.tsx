@@ -143,8 +143,15 @@ export function SelectField({
   className,
   value,
   options,
+  groups = [],
   required,
-}: FieldProps & { value: string; options: { value: string; label: string }[]; required?: boolean }) {
+}: FieldProps & {
+  value: string;
+  options: { value: string; label: string }[];
+  // Option groups follow the plain options.
+  groups?: { label: string; options: { value: string; label: string }[] }[];
+  required?: boolean;
+}) {
   const { id, error, typed, describedBy } = useField(name, hint);
   return (
     <div className={cn("field", error && "is-error", className)}>
@@ -165,9 +172,37 @@ export function SelectField({
             {o.label}
           </option>
         ))}
+        {groups.map((g) => (
+          <optgroup key={g.label} label={g.label}>
+            {g.options.map((o) => (
+              <option key={o.value} value={o.value}>
+                {o.label}
+              </option>
+            ))}
+          </optgroup>
+        ))}
       </select>
       <Message id={id} hint={hint} error={error} />
     </div>
+  );
+}
+
+// One choice from a few, shown as buttons. The look comes from className.
+export function ChoiceField({ name, label, options, className }: FieldProps & { options: { value: string; label: string }[] }) {
+  const { id, error, typed, describedBy } = useField(name);
+  return (
+    <fieldset className={cn("field", error && "is-error", className)} aria-describedby={describedBy}>
+      <legend>{label}</legend>
+      <div>
+        {options.map((o) => (
+          <label key={o.value}>
+            <input type="radio" name={name} value={o.value} defaultChecked={typed === o.value} required />
+            <span>{o.label}</span>
+          </label>
+        ))}
+      </div>
+      <Message id={id} error={error} />
+    </fieldset>
   );
 }
 
