@@ -34,7 +34,7 @@ for (const view of VIEWS) {
     test("public pages", async ({ page }) => {
       await page.goto("/");
       await page.getByRole("button", { name: "Reject all" }).click();
-      for (const path of ["/", "/apply", "/privacy", "/signin", "/signin?error=not_member", "/no-such-page"]) await expectAccessible(page, path);
+      for (const path of ["/", "/apply", "/privacy", "/status", "/signin", "/signin?error=not_member", "/no-such-page"]) await expectAccessible(page, path);
     });
 
     test("apply form with errors", async ({ page }) => {
@@ -75,6 +75,11 @@ for (const view of VIEWS) {
         "/app/benefits/new",
         "/app/admin/access",
         "/app/admin/view-as",
+        "/app/admin/sync",
+        "/app/admin/bugs",
+        "/app/admin/usage",
+        "/app/admin/usage?days=7",
+        "/app/bugs",
       ])
         await expectAccessible(page, path);
     });

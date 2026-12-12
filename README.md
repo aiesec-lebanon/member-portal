@@ -14,6 +14,7 @@ The portal is being built into a full HR tool in stages. This README describes t
 | Home page | Visitors | Numbers, activities, the leadership path, events, member quotes and questions. All of it is edited from the portal, with no redeploy. |
 | Apply | Visitors | Shows the application form from AIESEC Forms once its link is set in the public site editor. Until then, the old form sends applications to the recruitment Google Sheet. The round notice shows the open round and its last day unless the editor sets one. |
 | Privacy notice | Everyone | What is collected, who sees it, cookies and rights. |
+| Platform status | Everyone | `/status`, linked from the footer: whether the portal and AIESEC sign-in are working, when member data last came from AIESEC, and the last 14 days of updates. Checked at most once a minute. It never shows error messages, counts, versions or addresses. |
 | Sign-in | Members | AIESEC account (OAuth). Only people with a position in AIESEC in Lebanon (EXPA office 182 and its committees) get in. |
 | Home | Members | Role history, term by term (terms run July to June). Asks current members to check or add their details until they save them or choose "Not now". Newcomers see their first weeks, leavers what to do before they go, and buddies the newcomer they look after. The next meeting you're expected at, and for leaders the hours waiting for them. An open pulse check to answer, a review waiting for your part, announcements for you, and recognition from the last 14 days. Leaders see reviews they started that need their part. |
 | Your profile | Members | Your record as leaders see it, and a form for your details: phone, email, studies, birthday and an emergency contact. All optional. |
@@ -54,7 +55,11 @@ The portal is being built into a full HR tool in stages. This README describes t
 | Access | Admins | Which roles hold which recruitment, onboarding, meetings, engagement, growth, reports and compliance right. The MCM IM always keeps admin. |
 | View as | Admins, test copies only | Shows the portal as another role would see it, read-only, for an hour. Off on the live site whatever the settings say. |
 | Audit log | Platform admin, DPO | Sign-ins and changes, including partner offers, newest first. |
-| Nightly job | System | Syncs people and positions from GIS, signs out people who left, opens and closes onboarding and offboarding checklists, and clears expired application-limit counters. |
+| Report a problem | Members and alumni | Describe what went wrong, where (filled in from the page you came from) and add a screenshot if you like: PNG, JPEG, WebP or GIF up to 2 MB. Up to 5 a day. You see each report's status. |
+| Bug reports | Admins | New and open reports first, with the page, browser, screenshot and who sent it. Statuses: New, Looking into it, Fixed, Won't fix. The menu counts new reports, and Home shows a card while there are any. Screenshots are re-saved as WebP of at most 2,000 pixels, which drops location and other hidden data, and only admins can open them. |
+| Member sync | Admins | Sync now runs the nightly job straight away, and the last 20 runs show when, who pressed it (or the schedule), the result and what changed. One run at a time, at most 6 by hand an hour. |
+| Usage | Admins | Which parts of the portal people open over the last 7, 30 or 90 days, compared with the period before: people, the share of current members, visits, a chart of people each day, and every feature including those nobody opened. Counts only, never names. A person counts once a day per feature; View as and public pages don't count. |
+| Nightly job | System | Syncs people and positions from GIS, signs out people who left, opens and closes onboarding and offboarding checklists, and clears expired application-limit counters. Admins can also run it from Member sync. |
 
 ### Who sees what
 
@@ -67,7 +72,7 @@ Roles come from EXPA positions, through rules stored in the `role_rules` table.
 | LCVP | Names and roles in their LC. Full records of people in their function; the LCVP MXP sees everyone in the LC |
 | MCP, MCVP MXP | Names, roles and full records across AIESEC in Lebanon |
 | Other MCVPs | Names and roles across AIESEC in Lebanon |
-| MCM IM | Platform admin and data protection officer: public site editor, privacy requests, audit log. No member records through this role. |
+| MCM IM | Platform admin and data protection officer: public site editor, privacy requests, audit log, member sync, bug reports and usage. No member records through this role. |
 
 Recruitment rights are set per role on the Access page (table `access_rights`). The defaults: the MCP and MCVP MXP hold every right across all LCs; the LCP and LCVP MXP see, move, interview and set up their LC; MXP team leaders see, move and interview; MXP team members see and interview; other VPs and team leaders interview. Rounds and admin are national rights, for MC roles only. Onboarding rights: the MCP and MCVP MXP see newcomers and leavers in every committee and set up its checklists; the LCP and LCVP MXP do both for their LC; MXP team leaders and members see newcomers and leavers and tick tasks. Meetings rights: the MCP, MCVPs, LCPs, LCVPs and team leaders run meetings; the MCP, MCVP MXP, LCP, LCVP MXP and MXP team leaders see everyone's attendance and hours. Engagement rights: the MCP, MCVPs, LCPs, LCVPs and team leaders post announcements; the MCP, MCVP MXP, LCP, LCVP MXP and MXP team leaders check in with members and run pulse checks. Growth rights: the MCP, MCVP MXP, LCP and LCVP MXP review people in their committee who don't rank above them and see next-term plans. Team leaders, LCVPs and presidents always review the people they lead. MC roles hold them in every committee. Reports rights: the MCP, MCVPs, LCP and LCVPs see their committee's reports, and MC roles every committee's, all LCs and the impact summary; the MCP, MCVP MXP and LCP set targets. Compliance rights: the MCP, MCVP MXP, LCP and LCVP MXP see who accepted policies and handle cases in their committee, MC roles in every committee; admins write policies.
 
@@ -133,6 +138,7 @@ CI (`.github/workflows/ci.yml`) runs lint, types, unit tests, end-to-end tests a
 2. Apply new migrations before deploying code that needs them: `npx prisma migrate deploy`, run with the production `DIRECT_URL`.
 3. `.github/workflows/nightly.yml` calls `/api/cron/nightly` at 01:17 UTC with `CRON_SECRET` as a bearer token. Add the same `CRON_SECRET` in GitHub (Settings, Secrets and variables, Actions, as a repository secret). GitHub runs schedules from the default branch only, can start them late, and turns them off after 60 days without a commit in a public repository; on the workflow's page in the Actions tab, Run workflow starts it by hand and Enable workflow turns it back on.
 4. Applications: in AIESEC Forms, open the application form, add a webhook to `https://members.aieseclb.org/api/forms/applications` and copy its signing secret into Vercel as `FORMS_WEBHOOK_SECRET`. Send a test from AIESEC Forms; the national recruitment page then shows the form as connected. Paste the form's share link into the public site editor (Page text, Application form link) to show it on the apply page.
+5. Uptime: point a free monitor, such as UptimeRobot, at `https://members.aieseclb.org/api/health` every 5 minutes. It answers 200 while the portal works, with each check in JSON, and 503 when the database is down. GET and HEAD both work.
 
 Public pages are rendered on request, with their content cached. If the database is down they still load with the default text; the apply page then asks people to write to the contact email, since the list of universities lives in the database.
 
@@ -140,7 +146,7 @@ Public pages are rendered on request, with their content cached. If the database
 
 - The portal keeps only what it needs: name, EXPA ID, positions, the details members keep up to date, sign-ins and an audit log of IDs and action codes. Free text and names never go into the audit log, and logs pass through a redacting logger.
 - Data is kept until someone asks for it to be deleted. Nothing is deleted on a schedule; only the hashed network addresses behind the application limit expire after a day.
-- Members ask for deletion from Your data; the data protection officer completes it from Privacy requests, which deletes their details, sign-ins, checklists, exit survey answers, attendance, hours, away days, recognition given and received, letters, check-in notes, pulse answers, goals, reviews about them, learning, next-term plans, policy acceptances and their calendar link. Concerns they sent stay without their name, and cases involving them stay, as other people's safety depends on them; MC case handlers can delete a closed case. Their name, roles and handovers stay, as the committee's history. What they did for others stays without their name: reviews and check-ins they wrote, meetings they planned, attendance they marked, hours they confirmed, tasks they ticked, announcements, pulse checks and offers. Interviews they held stay with their name, as part of the applicant's record. Applicants write to the contact email, and the MCP or MCVP MXP deletes the application from its page. Its CV stays in the form owner's Google Drive, so the link is listed on "CVs to delete" until someone deletes the file and marks it done.
+- Members ask for deletion from Your data; the data protection officer completes it from Privacy requests, which deletes their details, sign-ins, checklists, exit survey answers, attendance, hours, away days, recognition given and received, letters, check-in notes, pulse answers, goals, reviews about them, learning, next-term plans, policy acceptances, their calendar link, problems they reported with their screenshots, and their portal use. Concerns they sent stay without their name, and cases involving them stay, as other people's safety depends on them; MC case handlers can delete a closed case. Their name, roles and handovers stay, as the committee's history. What they did for others stays without their name: reviews and check-ins they wrote, meetings they planned, attendance they marked, hours they confirmed, tasks they ticked, announcements, pulse checks and offers. Interviews they held stay with their name, as part of the applicant's record. Applicants write to the contact email, and the MCP or MCVP MXP deletes the application from its page. Its CV stays in the form owner's Google Drive, so the link is listed on "CVs to delete" until someone deletes the file and marks it done.
 - Applications arrive only with a valid AIESEC Forms signature from the last 5 minutes, at most 256 KB each.
 - Row-level security is on for every table, so the Supabase API can't read them; only the server connects.
 - Member quotes appear on the site only with a recorded consent date and wording.
@@ -150,7 +156,7 @@ The privacy notice is in `app/privacy/page.tsx`. Change it together with the AIE
 ## Project layout
 
 ```
-app/              routes: public pages, /app (portal), /api (auth, cron, AIESEC Forms)
+app/              routes: public pages, /app (portal), /api (auth, cron, AIESEC Forms, usage, health)
 components/       site header and footer, portal parts, design system parts
 lib/access/       roles from positions, and the access policy
 lib/auth/         OAuth, sessions, the signed-in person
@@ -167,6 +173,7 @@ lib/engagement/   AIESEC values, badges and their posts, drift signs, letter cod
 lib/growth/       who reviews whom, leadership qualities, next-term seats, form validation
 lib/analytics/    how each report figure is counted, targets, CSV
 lib/compliance/   case kinds and outcomes, who must accept a policy, form validation
+lib/platform/     sync now limits, bug report rules and screenshots, portal features for usage, status checks
 prisma/           schema and migrations
 assets/fonts/     Lato for badge posts (SIL Open Font License)
 tests/, e2e/      unit and database tests, end-to-end tests
