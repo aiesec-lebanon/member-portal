@@ -89,6 +89,16 @@ const BASES = [
     text: "Committee leaders and the national board see counts and shares for each committee and term, such as how many members joined, stayed or attended meetings. Reports show no names, averages of answers show only from 5 answers, and if you opted out of statistics in EXPA you aren't counted.",
   },
   {
+    title: "Policies you accept",
+    basis: "Legitimate interest, Art. 6(1)(f)",
+    text: "When you accept a policy such as the code of conduct, we keep which version you accepted and when. Your committee's people leads see whether you have.",
+  },
+  {
+    title: "Concerns and cases",
+    basis: "Legitimate interest, Art. 6(1)(f)",
+    text: "If you raise a concern, or one involves you, only the people who handle cases for that committee read it, and each time someone opens it is logged. Anyone linked to a case can't open it. If you send a concern anonymously, we keep nothing that links it to you. To see what a case says about you, write to the data protection officer.",
+  },
+  {
     title: "Membership letters",
     basis: "Your request, Art. 6(1)(b)",
     text: "When you get a membership letter to print, we keep what it said and its reference. Anyone who enters the reference sees your name, your roles and the date it was issued.",

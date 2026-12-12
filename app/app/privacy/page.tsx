@@ -86,6 +86,14 @@ export default async function YourDataPage(props: PageProps<"/app/privacy">) {
             <dd>
               What you said you&apos;d like to do next term. <Link href="/app/growth?tab=next">Edit</Link>
             </dd>
+            <dt>Policies</dt>
+            <dd>
+              Which policies you accepted, and when. <Link href="/app/policies">Open</Link>
+            </dd>
+            <dt>Concerns</dt>
+            <dd>
+              Concerns you sent with your name, as you wrote them. <Link href="/app/concerns">Open</Link>
+            </dd>
             <dt>Sign-ins</dt>
             <dd>When you signed in.</dd>
             <dt>Security log</dt>
