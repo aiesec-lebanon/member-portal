@@ -100,7 +100,7 @@ export default async function SetHoursPage(props: PageProps<"/app/hours/tasks">)
         ) : (
           <ActionForm action={setHoursAction.bind(null, show)}>
             <div className={s.scroll}>
-              <table className="data-table">
+              <table className={cn("data-table", s.table)}>
                 <thead>
                   <tr>
                     <th scope="col">Task</th>

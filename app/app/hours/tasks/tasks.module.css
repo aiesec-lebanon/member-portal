@@ -22,3 +22,24 @@
   .hours :global(.input) { width: 90px; }
 }
 .n { margin-left: 6px; color: var(--text-subtle); font-variant-numeric: tabular-nums; }
+
+/* On phones each task becomes a card with its hours beside it, so no sideways scrolling. */
+@media (max-width: 639px) {
+  .table:global(.data-table) thead { display: none; }
+  .table:global(.data-table), .table:global(.data-table) tbody, .table:global(.data-table) td { display: block; }
+  .table:global(.data-table) tr {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas: "task hours" "who hours" "status hours";
+    gap: 6px 16px;
+    padding: 16px 20px;
+    border-bottom: 1px solid var(--border);
+  }
+  .table:global(.data-table) td { padding: 0; border: 0; }
+  .table:global(.data-table) td:nth-child(1) { grid-area: task; }
+  .table:global(.data-table) td:nth-child(2) { grid-area: who; }
+  .table:global(.data-table) td:nth-child(3) { grid-area: status; }
+  .table:global(.data-table) .hours { grid-area: hours; width: auto; align-self: center; }
+  .table:global(.data-table) tr:last-child { border-bottom: 0; }
+  .table:global(.data-table) tbody tr:hover td { background: none; }
+}
