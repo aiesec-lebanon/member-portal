@@ -43,7 +43,15 @@ export function MeetingForm({ action, values, teams, fixedAudience, repeatable, 
   return (
     <ActionForm action={action} className={`card card-pad ${s.form}`}>
       <TextField name="title" label="Title" max={120} required value={values.title} />
-      <SelectField name="kind" label="Kind" value={values.kind} options={Object.entries(KINDS).map(([value, label]) => ({ value, label }))} />
+      <SelectField
+        name="kind"
+        label="Kind"
+        hint="Conferences, socials and info sessions go in Events."
+        value={values.kind}
+        options={Object.entries(KINDS)
+          .filter(([value]) => value !== "EVENT" || values.kind === "EVENT")
+          .map(([value, label]) => ({ value, label }))}
+      />
       <div className={s.row}>
         <TextField name="date" label="Date" type="date" required value={values.date} />
         <TextField name="from" label="Starts" hint="Beirut time" type="time" required value={values.from} />
