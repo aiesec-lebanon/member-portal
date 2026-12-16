@@ -203,6 +203,8 @@ model Person {
   syncsRequested       SyncRun[]
   bugReports           BugReport[]
   usage                UsageDay[]
+  clickupUsers         ClickUpUser[]
+  taskHoursSet         ClickUpAssignee[]
 
   @@map("people")
 }
@@ -226,6 +228,8 @@ model Office {
   journeys      Journey[]
   meetings      Meeting[]
   hourLogs      HourLog[]
+  clickupLists  ClickUpList[]
+  clickupTasks  ClickUpTask[]
   announcements Announcement[]
   recognitions  Recognition[]
   checkIns      CheckIn[]
@@ -746,10 +750,114 @@ model HourLog {
   decidedAt   DateTime?    @map("decided_at")
   note        String?
   createdAt   DateTime     @default(now()) @map("created_at")
+  /// Set when the hours come from a delivered ClickUp task; such rows are kept in step by the sync.
+  taskId      String?      @map("task_id")
+  task        ClickUpTask? @relation(fields: [taskId], references: [id], onDelete: SetNull)
 
+  @@unique([taskId, personId])
   @@index([personId, workedOn])
   @@index([officeId, status])
   @@map("hour_logs")
+}
+
+/// A ClickUp account whose personal token reads connected lists.
+model ClickUpAccount {
+  id        String        @id @default(uuid()) @db.Uuid
+  clickupId Int           @unique @map("clickup_id")
+  username  String
+  createdAt DateTime      @default(now()) @map("created_at")
+  token     ClickUpToken?
+  lists     ClickUpList[]
+
+  @@map("clickup_accounts")
+}
+
+/// The account's token, sealed with SECRETS_KEY. Only the sync opens it.
+model ClickUpToken {
+  accountId String         @id @map("account_id") @db.Uuid
+  account   ClickUpAccount @relation(fields: [accountId], references: [id], onDelete: Cascade)
+  sealed    Bytes
+
+  @@map("clickup_tokens")
+}
+
+model ClickUpList {
+  /// ClickUp's list id.
+  id           String          @id
+  name         String
+  /// Space and folder, as ClickUp names them.
+  path         String?
+  accountId    String?         @map("account_id") @db.Uuid
+  account      ClickUpAccount? @relation(fields: [accountId], references: [id], onDelete: SetNull)
+  officeId     Int             @map("office_id")
+  office       Office          @relation(fields: [officeId], references: [id])
+  /// Every status of the list as [{ name, type }], for the edit form.
+  statuses     Json
+  doneStatuses String[]        @map("done_statuses")
+  syncingSince DateTime?       @map("syncing_since")
+  syncedAt     DateTime?       @map("synced_at")
+  syncError    String?         @map("sync_error")
+  createdAt    DateTime        @default(now()) @map("created_at")
+  tasks        ClickUpTask[]
+
+  @@map("clickup_lists")
+}
+
+model ClickUpTask {
+  /// ClickUp's task id.
+  id        String            @id
+  listId    String?           @map("list_id")
+  list      ClickUpList?      @relation(fields: [listId], references: [id], onDelete: SetNull)
+  /// The list's committee, kept when the list is removed.
+  officeId  Int               @map("office_id")
+  office    Office            @relation(fields: [officeId], references: [id])
+  name      String
+  status    String
+  dueOn     DateTime?         @map("due_on") @db.Date
+  /// First day seen delivered; cleared when reopened.
+  doneOn    DateTime?         @map("done_on") @db.Date
+  /// ClickUp's time estimate, in minutes.
+  estimate  Int?
+  seenAt    DateTime          @map("seen_at")
+  assignees ClickUpAssignee[]
+  hours     HourLog[]
+
+  @@index([listId])
+  @@index([doneOn])
+  @@map("clickup_tasks")
+}
+
+/// A ClickUp assignee, matched to a member by a unique profile email or by an admin.
+model ClickUpUser {
+  /// ClickUp's user id.
+  id       Int               @id
+  email    String?
+  username String?
+  personId Int?              @map("person_id")
+  person   Person?           @relation(fields: [personId], references: [id], onDelete: SetNull)
+  /// Set by an admin: never matched by email again.
+  linked   Boolean           @default(false)
+  tasks    ClickUpAssignee[]
+
+  @@index([personId])
+  @@index([email])
+  @@map("clickup_users")
+}
+
+model ClickUpAssignee {
+  taskId  String      @map("task_id")
+  task    ClickUpTask @relation(fields: [taskId], references: [id], onDelete: Cascade)
+  userId  Int         @map("user_id")
+  user    ClickUpUser @relation(fields: [userId], references: [id], onDelete: Cascade)
+  /// Set by the member's leader; null falls back to the task's estimate.
+  minutes Int?        @db.SmallInt
+  setById Int?        @map("set_by_id")
+  setBy   Person?     @relation(fields: [setById], references: [id], onDelete: SetNull)
+  setAt   DateTime?   @map("set_at")
+
+  @@id([taskId, userId])
+  @@index([userId])
+  @@map("clickup_assignees")
 }
 
 /// When a member can't take part, so leaders plan around it.
