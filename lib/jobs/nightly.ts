@@ -1,3 +1,4 @@
+import { syncClickUp } from "@/lib/jobs/clickup";
 import { openJourneys } from "@/lib/jobs/journeys";
 import { cleanUp, revokeLeavers } from "@/lib/jobs/retention";
 import { syncFromGis } from "@/lib/jobs/sync";
@@ -24,8 +25,12 @@ export async function runNightly(prisma: PrismaClient, gis: Pick<GisClient, "chi
 
   const revoked = synced ? await revokeLeavers(prisma, now) : 0;
   const journeys = synced ? await openJourneys(prisma, now) : null;
+  const clickup = await syncClickUp(prisma, now).catch((error) => {
+    log.error("nightly.clickup_failed", { error });
+    return null;
+  });
   const cleaned = await cleanUp(prisma, now);
-  const counts = { ...synced, full, revoked, ...journeys, ...cleaned };
+  const counts = { ...synced, full, revoked, ...journeys, ...cleaned, ...(clickup?.lists ? { clickupTasks: clickup.tasks, clickupFailed: clickup.failed } : {}) };
 
   if (synced) await prisma.syncRun.update({ where: { id: run.id }, data: { status: "SUCCEEDED", finishedAt: new Date(), counts } });
   log.info("nightly.done", { ok: Boolean(synced), ...counts });

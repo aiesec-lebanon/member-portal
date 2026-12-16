@@ -53,13 +53,17 @@ export type AuditAction =
   | "calendar.link"
   | "calendar.unlink"
   | "sync.run"
-  | "bug.status";
+  | "bug.status"
+  | "clickup.account"
+  | "clickup.list"
+  | "clickup.link"
+  | "clickup.sync";
 
 // Ids and codes only: names and free text never go into the audit log.
 export type AuditEventInput = {
   actorPersonId: number | null;
   action: AuditAction;
-  targetType?: "person" | "privacy_request" | "content_item" | "testimonial" | "site_text" | "offer" | "application" | "round" | "office" | "policy" | "case" | "bug_report";
+  targetType?: "person" | "privacy_request" | "content_item" | "testimonial" | "site_text" | "offer" | "application" | "round" | "office" | "policy" | "case" | "bug_report" | "clickup";
   targetId?: string | number;
   meta?: Record<string, string | number | boolean>;
   at?: Date;

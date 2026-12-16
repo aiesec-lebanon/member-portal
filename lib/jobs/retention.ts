@@ -24,7 +24,7 @@ export async function revokeLeavers(prisma: PrismaClient, now = new Date()): Pro
 export async function erasePersonalData(
   tx: Pick<
     PrismaClient,
-    "session" | "person" | "personDetails" | "journey" | "meetingInvite" | "hourLog" | "awayPeriod" | "recognition" | "letter" | "checkIn" | "pulseResponder" | "pulseAnswer" | "goal" | "review" | "reviewPart" | "learning" | "nextTermPlan" | "policyAcceptance" | "policy" | "case" | "caseEvent" | "journeyTask" | "meeting" | "announcement" | "pulse" | "offer" | "calendarFeed" | "bugReport" | "usageDay"
+    "session" | "person" | "personDetails" | "journey" | "meetingInvite" | "hourLog" | "awayPeriod" | "recognition" | "letter" | "checkIn" | "pulseResponder" | "pulseAnswer" | "goal" | "review" | "reviewPart" | "learning" | "nextTermPlan" | "policyAcceptance" | "policy" | "case" | "caseEvent" | "journeyTask" | "meeting" | "announcement" | "pulse" | "offer" | "calendarFeed" | "bugReport" | "usageDay" | "clickUpUser" | "clickUpAssignee"
   >,
   ids: number[],
   now: Date,
@@ -33,6 +33,8 @@ export async function erasePersonalData(
   await tx.calendarFeed.deleteMany({ where: { personId: { in: ids } } });
   await tx.bugReport.deleteMany({ where: { reporterId: { in: ids } } });
   await tx.usageDay.deleteMany({ where: { personId: { in: ids } } });
+  await tx.clickUpUser.deleteMany({ where: { personId: { in: ids } } });
+  await tx.clickUpAssignee.updateMany({ where: { setById: { in: ids } }, data: { setById: null } });
   await tx.meetingInvite.deleteMany({ where: { personId: { in: ids } } });
   await tx.hourLog.deleteMany({ where: { personId: { in: ids } } });
   await tx.awayPeriod.deleteMany({ where: { personId: { in: ids } } });

@@ -14,7 +14,16 @@ export function syncBlock(runs: Run[], now: Date): "running" | "limit" | null {
   return manual.length >= SYNCS_PER_HOUR ? "limit" : null;
 }
 
-export type SyncCounts = { people?: number; positions?: number; revoked?: number; journeysOpened?: number; journeysClosed?: number; full?: boolean };
+export type SyncCounts = {
+  people?: number;
+  positions?: number;
+  revoked?: number;
+  journeysOpened?: number;
+  journeysClosed?: number;
+  full?: boolean;
+  clickupTasks?: number;
+  clickupFailed?: number;
+};
 
 const plural = (n: number, one: string, many: string) => `${n.toLocaleString("en-GB")} ${n === 1 ? one : many}`;
 
@@ -24,6 +33,8 @@ export function syncSummary(counts: SyncCounts | null): string[] {
   if (counts.revoked) lines.push(`${plural(counts.revoked, "leaver", "leavers")} signed out`);
   if (counts.journeysOpened) lines.push(`${plural(counts.journeysOpened, "checklist", "checklists")} opened`);
   if (counts.journeysClosed) lines.push(`${plural(counts.journeysClosed, "checklist", "checklists")} closed`);
+  if (counts.clickupTasks !== undefined) lines.push(plural(counts.clickupTasks, "ClickUp task", "ClickUp tasks"));
+  if (counts.clickupFailed) lines.push(`${plural(counts.clickupFailed, "ClickUp list", "ClickUp lists")} failed`);
   return lines;
 }
 
