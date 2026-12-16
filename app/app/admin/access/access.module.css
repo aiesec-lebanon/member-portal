@@ -10,3 +10,5 @@
 .below { max-width: 1240px; margin-top: 16px; }
 .notice { max-width: 1240px; margin-bottom: 16px; }
 .scroll { max-width: 1240px; overflow-x: auto; }
+/* Role names stay in view while the rights scroll sideways. */
+.matrix th[scope='row'], .matrix thead tr:last-child th:first-child { position: sticky; left: 0; z-index: 1; box-shadow: inset -1px 0 0 var(--border); }
