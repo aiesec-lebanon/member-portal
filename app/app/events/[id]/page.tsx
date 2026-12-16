@@ -247,6 +247,7 @@ export default async function EventPage(props: PageProps<"/app/events/[id]">) {
                 </div>
               </form>
             )}
+            {!e.canMark && !e.cancelledAt && e.took === 0 && <p className={`t-sm t-muted ${m.sheetFoot}`}>A president or MXP VP marks who took part.</p>}
             {e.canMark && !e.markOpen && !e.cancelledAt && (
               <p className={`t-sm t-muted ${m.sheetFoot}`}>You can mark who took part from the start until {MARK_UNTIL_DAYS} days after it ends.</p>
             )}
