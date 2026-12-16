@@ -96,13 +96,17 @@ export default async function AccessPage(props: PageProps<"/app/admin/access">) 
           <tbody>
             <tr className={s.group}>
               <th colSpan={RIGHTS.length + 1} scope="rowgroup">
-                Member Committee <span>Every LC</span>
+                <div className={s.groupLabel}>
+                  Member Committee <span>Every LC</span>
+                </div>
               </th>
             </tr>
             <Rows national has={has} />
             <tr className={s.group}>
               <th colSpan={RIGHTS.length + 1} scope="rowgroup">
-                Local committees <span>Their own LC</span>
+                <div className={s.groupLabel}>
+                  Local committees <span>Their own LC</span>
+                </div>
               </th>
             </tr>
             <Rows national={false} has={has} />
