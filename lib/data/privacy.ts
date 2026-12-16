@@ -10,7 +10,7 @@ import { erasePersonalData } from "@/lib/jobs/retention";
 // Everything held about the signed-in person, for their own download.
 export async function exportMyData(actor: Actor) {
   const id = actor.personId;
-  const [person, details, positions, sessions, requests, activity, journeys, handovers, meetings, hours, away, recognition, letters, checkIns, pulses, goals, reviews, learning, plans, policies, concerns, calendar, bugs, usage, clickup] = await Promise.all([
+  const [person, details, positions, sessions, requests, activity, journeys, handovers, meetings, events, hours, away, recognition, letters, checkIns, pulses, goals, reviews, learning, plans, policies, concerns, calendar, bugs, usage, clickup] = await Promise.all([
     db().person.findUnique({
       where: { id },
       select: { id: true, fullName: true, optOutOfStatistics: true, lastActiveAt: true, createdAt: true, updatedAt: true },
@@ -64,6 +64,11 @@ export async function exportMyData(actor: Actor) {
       where: { personId: id },
       select: { mark: true, markedAt: true, meeting: { select: { title: true, kind: true, startsAt: true, endsAt: true, cancelledAt: true } } },
       orderBy: { meeting: { startsAt: "desc" } },
+    }),
+    db().eventAttendee.findMany({
+      where: { personId: id },
+      select: { part: true, markedAt: true, event: { select: { title: true, kind: true, startsAt: true, endsAt: true, cancelledAt: true } } },
+      orderBy: { event: { startsAt: "desc" } },
     }),
     db().hourLog.findMany({
       where: { personId: id },
@@ -130,6 +135,7 @@ export async function exportMyData(actor: Actor) {
     checklists: journeys,
     handovers,
     meetings,
+    events: events.map(({ event, ...e }) => ({ ...event, ...e })),
     hours,
     away,
     recognition,

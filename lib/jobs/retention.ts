@@ -19,12 +19,12 @@ export async function revokeLeavers(prisma: PrismaClient, now = new Date()): Pro
 }
 
 // Name, EXPA id, role history and handovers stay as the legacy record.
-// What they did for others (reviews, check-ins, meetings, marks, confirmations, posts) stays without their name.
+// What they did for others (reviews, check-ins, meetings, events, marks, confirmations, posts) stays without their name.
 // Cases involving them stay; concerns they sent stay without their name.
 export async function erasePersonalData(
   tx: Pick<
     PrismaClient,
-    "session" | "person" | "personDetails" | "journey" | "meetingInvite" | "hourLog" | "awayPeriod" | "recognition" | "letter" | "checkIn" | "pulseResponder" | "pulseAnswer" | "goal" | "review" | "reviewPart" | "learning" | "nextTermPlan" | "policyAcceptance" | "policy" | "case" | "caseEvent" | "journeyTask" | "meeting" | "announcement" | "pulse" | "offer" | "calendarFeed" | "bugReport" | "usageDay" | "clickUpUser" | "clickUpAssignee"
+    "session" | "person" | "personDetails" | "journey" | "meetingInvite" | "hourLog" | "awayPeriod" | "recognition" | "letter" | "checkIn" | "pulseResponder" | "pulseAnswer" | "goal" | "review" | "reviewPart" | "learning" | "nextTermPlan" | "policyAcceptance" | "policy" | "case" | "caseEvent" | "journeyTask" | "meeting" | "announcement" | "pulse" | "offer" | "calendarFeed" | "bugReport" | "usageDay" | "clickUpUser" | "clickUpAssignee" | "event" | "eventAttendee"
   >,
   ids: number[],
   now: Date,
@@ -36,6 +36,7 @@ export async function erasePersonalData(
   await tx.clickUpUser.deleteMany({ where: { personId: { in: ids } } });
   await tx.clickUpAssignee.updateMany({ where: { setById: { in: ids } }, data: { setById: null } });
   await tx.meetingInvite.deleteMany({ where: { personId: { in: ids } } });
+  await tx.eventAttendee.deleteMany({ where: { personId: { in: ids } } });
   await tx.hourLog.deleteMany({ where: { personId: { in: ids } } });
   await tx.awayPeriod.deleteMany({ where: { personId: { in: ids } } });
   await tx.recognition.deleteMany({ where: { OR: [{ giverId: { in: ids } }, { receiverId: { in: ids } }] } });
@@ -44,6 +45,8 @@ export async function erasePersonalData(
   await tx.checkIn.updateMany({ where: { byId: { in: ids } }, data: { byId: null } });
   await tx.meeting.updateMany({ where: { createdById: { in: ids } }, data: { createdById: null } });
   await tx.meetingInvite.updateMany({ where: { markedById: { in: ids } }, data: { markedById: null } });
+  await tx.event.updateMany({ where: { createdById: { in: ids } }, data: { createdById: null } });
+  await tx.eventAttendee.updateMany({ where: { markedById: { in: ids } }, data: { markedById: null } });
   await tx.hourLog.updateMany({ where: { decidedById: { in: ids } }, data: { decidedById: null } });
   await tx.journeyTask.updateMany({ where: { doneById: { in: ids } }, data: { doneById: null } });
   await tx.announcement.updateMany({ where: { createdById: { in: ids } }, data: { createdById: null } });
