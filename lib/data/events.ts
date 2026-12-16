@@ -145,6 +145,18 @@ async function committeesOf(personIds: number[], now: Date): Promise<Map<number,
   return out;
 }
 
+// The event as a calendar file, for the people who can open it.
+export async function eventForCalendar(actor: Actor, id: string) {
+  const e = await db().event.findUnique({
+    where: { id },
+    select: { id: true, officeId: true, title: true, startsAt: true, endsAt: true, place: true, link: true, about: true, cancelledAt: true, createdById: true, attendees: { where: { personId: actor.personId }, select: { personId: true } } },
+  });
+  if (!e) return null;
+  const sees = e.attendees.length > 0 || inScope(visibleOffices(actor), e.officeId) || editable(actor, e) || marks(actor, e.officeId);
+  if (!sees) return null;
+  return { id: `event-${e.id}`, title: e.title, startsAt: e.startsAt, endsAt: e.endsAt, place: e.place, link: e.link, agenda: e.about, cancelled: Boolean(e.cancelledAt) };
+}
+
 export async function createEvent(actor: Actor, input: EventInput): Promise<string> {
   authorize(actor, { action: "event.create", officeId: input.officeId });
   const { officeId, title, kind, startsAt, endsAt, place, link, about } = input;

@@ -27,6 +27,7 @@ import {
   ShieldCheck,
   Sprout,
   Target,
+  Ticket,
   UserRound,
   Users,
 } from "lucide-react";
@@ -60,6 +61,7 @@ export function navFor(actor: Actor, { toScore = 0, newBugs = 0, viewAs = false 
   if (actor.rights && hasAny(actor.rights.onboard)) main.push({ href: "/app/onboarding", label: "Onboarding", icon: <Sprout className="ic" aria-hidden /> });
   if (actor.standing === "current") {
     main.push({ href: "/app/meetings", label: "Meetings", icon: <CalendarDays className="ic" aria-hidden /> });
+    main.push({ href: "/app/events", label: "Events", icon: <Ticket className="ic" aria-hidden /> });
     main.push({ href: "/app/hours", label: "Hours", icon: <Clock className="ic" aria-hidden /> });
     main.push({ href: "/app/recognition", label: "Recognition", icon: <HandHeart className="ic" aria-hidden /> });
   }

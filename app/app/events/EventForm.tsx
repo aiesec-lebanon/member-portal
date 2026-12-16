@@ -1,0 +1,58 @@
+"use client";
+
+import { Video } from "lucide-react";
+
+import { ActionForm, SaveButton, SelectField, TextField } from "@/components/app/forms";
+import { buttonClass } from "@/components/ui/Button";
+import { KINDS } from "@/lib/events/defaults";
+import type { FormState } from "@/lib/forms";
+
+import s from "../meetings/meetings.module.css";
+
+export type EventValues = { title: string; kind: string; officeId: string; date: string; from: string; endDate: string; to: string; place: string; link: string; about: string };
+
+type Props = {
+  action: (state: FormState, formData: FormData) => Promise<FormState>;
+  values: EventValues;
+  hosts: { id: number; label: string }[];
+  submit: string;
+};
+
+export function EventForm({ action, values, hosts, submit }: Props) {
+  return (
+    <ActionForm action={action} className={`card card-pad ${s.form}`}>
+      <TextField name="title" label="Title" max={120} required value={values.title} />
+      <div className={s.row2}>
+        <SelectField name="kind" label="Kind" value={values.kind} options={Object.entries(KINDS).map(([value, label]) => ({ value, label }))} />
+        {hosts.length > 1 ? (
+          <SelectField name="officeId" label="Hosted by" value={values.officeId} options={hosts.map((h) => ({ value: String(h.id), label: h.label }))} />
+        ) : (
+          <input type="hidden" name="officeId" value={values.officeId} />
+        )}
+      </div>
+      <div className={s.row2}>
+        <TextField name="date" label="Starts on" type="date" required value={values.date} />
+        <TextField name="from" label="Starts at" hint="Beirut time" type="time" required value={values.from} />
+      </div>
+      <div className={s.row2}>
+        <TextField name="endDate" label="Ends on" hint="Leave empty if it ends the same day." type="date" value={values.endDate} />
+        <TextField name="to" label="Ends at" type="time" required value={values.to} />
+      </div>
+      <div className={s.row2}>
+        <TextField name="place" label="Place" hint="Where it happens, if in person." max={200} value={values.place} />
+        <div className={s.linkField}>
+          <TextField name="link" label="Online link" type="url" max={500} value={values.link} />
+          <a href="https://meet.new" target="_blank" rel="noopener noreferrer" className={buttonClass({ variant: "ghost", size: "sm" })}>
+            <Video className="ic" aria-hidden />
+            Create a Google Meet link
+            <span className="sr-only"> (opens in a new tab)</span>
+          </a>
+        </div>
+      </div>
+      <TextField name="about" label="About" hint="Optional. What it is and who it's for." long max={5000} value={values.about} />
+      <div>
+        <SaveButton>{submit}</SaveButton>
+      </div>
+    </ActionForm>
+  );
+}

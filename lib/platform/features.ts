@@ -6,6 +6,7 @@ export const FEATURES = {
   recruitment: "Recruitment",
   onboarding: "Onboarding",
   meetings: "Meetings",
+  events: "Events",
   hours: "Hours",
   away: "Away days",
   recognition: "Recognition",
