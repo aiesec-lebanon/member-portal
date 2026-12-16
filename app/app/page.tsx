@@ -9,6 +9,7 @@ import { newBugCount } from "@/lib/data/bugs";
 import { newConcerns } from "@/lib/data/cases";
 import { deliveredWithoutHours } from "@/lib/data/clickup";
 import { detailsPrompt } from "@/lib/data/details";
+import { homeEvents } from "@/lib/data/events";
 import { hasHandover } from "@/lib/data/handovers";
 import { hoursToConfirm } from "@/lib/data/hours";
 import { nextMeeting } from "@/lib/data/meetings";
@@ -27,6 +28,7 @@ import { ReviewCards } from "./GrowthCards";
 import { JourneyCards } from "./JourneyCards";
 import { NewBugsCard } from "./PlatformCards";
 import { NextMeeting } from "./NextMeeting";
+import { UpcomingEvents } from "./UpcomingEvents";
 import { putOffDetailsAction } from "./profile/details/actions";
 import styles from "./member-home.module.css";
 
@@ -34,7 +36,7 @@ export const metadata: Metadata = { title: "Home" };
 
 export default async function HomePage() {
   const actor = await requireActor();
-  const [me, prompt, journeys, handoverWritten, meeting, toConfirm, toSet, pulses, announcements, recognised, reviews, policies, concerns, bugs] = await Promise.all([
+  const [me, prompt, journeys, handoverWritten, meeting, toConfirm, toSet, pulses, announcements, recognised, reviews, policies, concerns, bugs, events] = await Promise.all([
     getMyProfile(actor),
     detailsPrompt(actor),
     myJourneys(actor),
@@ -49,6 +51,7 @@ export default async function HomePage() {
     policiesToAccept(actor),
     newConcerns(actor),
     newBugCount(actor),
+    homeEvents(actor),
   ]);
   const now = new Date();
   // A newcomer's checklist already asks them to check their details.
@@ -89,6 +92,7 @@ export default async function HomePage() {
       <PulseCards pulses={pulses} />
       <ReviewCards cards={reviews} />
       <NextMeeting meeting={meeting} toConfirm={toConfirm.length} toSet={toSet} />
+      <UpcomingEvents events={events} />
       <AnnouncementsCard items={announcements} />
       <RecognisedCard items={recognised} />
 
