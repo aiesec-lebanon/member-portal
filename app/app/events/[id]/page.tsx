@@ -166,7 +166,7 @@ export default async function EventPage(props: PageProps<"/app/events/[id]">) {
         </section>
 
         {e.seesList && (
-          <section className="card" aria-labelledby="took-part" id="took-part">
+          <section className="card" aria-labelledby="took-part-title" id="took-part">
             <div className="card-head">
               <h2 id="took-part-title">Who took part</h2>
               <span className="t-sm t-muted">{e.took ? `${people(e.took)}` : "Nobody marked yet"}</span>
