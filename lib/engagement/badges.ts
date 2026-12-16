@@ -2,6 +2,9 @@ export type BadgeFacts = {
   welcomed: boolean;
   meetings: number;
   hours: number;
+  // Events taken part in, and those organised or facilitated.
+  events: number;
+  led: number;
   recognised: number;
   buddied: boolean;
   interviews: number;
@@ -34,6 +37,9 @@ export function badgesFor(f: BadgeFacts): Badge[] {
   else if (f.meetings >= 1) badges.push({ key: "meetings", label: "First meeting", detail: "Came to a first meeting" });
   const step = HOURS.find((h) => f.hours >= h);
   if (step) badges.push({ key: "hours", label: `${step} hours`, detail: "Volunteer hours, meetings included" });
+  if (f.events >= 5) badges.push({ key: "events", label: "5 events", detail: `Took part in ${f.events} events` });
+  else if (f.events >= 1) badges.push({ key: "events", label: "First event", detail: "Took part in a first event" });
+  if (f.led >= 1) badges.push({ key: "organiser", label: "Event organiser", detail: f.led === 1 ? "Organised or facilitated an event" : `Organised or facilitated ${f.led} events` });
   if (f.recognised >= 3) badges.push({ key: "recognised", label: "Recognised", detail: `Recognised ${f.recognised} times` });
   if (f.buddied) badges.push({ key: "buddy", label: "Buddy", detail: "Welcomed a newcomer as their buddy" });
   if (f.interviews >= 5) badges.push({ key: "interviewer", label: "Interviewer", detail: `${f.interviews} interviews` });

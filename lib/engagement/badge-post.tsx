@@ -6,7 +6,9 @@ import { __iconNode as handHeart } from "lucide-react/dist/esm/icons/hand-heart.
 import { __iconNode as handshake } from "lucide-react/dist/esm/icons/handshake.mjs";
 import { __iconNode as messagesSquare } from "lucide-react/dist/esm/icons/messages-square.mjs";
 import { __iconNode as notebookPen } from "lucide-react/dist/esm/icons/notebook-pen.mjs";
+import { __iconNode as presentation } from "lucide-react/dist/esm/icons/presentation.mjs";
 import { __iconNode as sprout } from "lucide-react/dist/esm/icons/sprout.mjs";
+import { __iconNode as ticket } from "lucide-react/dist/esm/icons/ticket.mjs";
 
 import type { Badge } from "@/lib/engagement/badges";
 
@@ -16,6 +18,8 @@ const ICONS: Record<string, typeof award> = {
   welcome: sprout,
   meetings: calendarCheck,
   hours: clock,
+  events: ticket,
+  organiser: presentation,
   recognised: handHeart,
   buddy: handshake,
   interviewer: messagesSquare,

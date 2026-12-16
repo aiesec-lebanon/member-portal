@@ -1,15 +1,17 @@
 import "server-only";
 
 import type { Actor } from "@/lib/access/policy";
+import { eventFacts } from "@/lib/data/events";
 import { lifetimeHours } from "@/lib/data/hours";
 import { db } from "@/lib/db";
 import { badgesFor, termsServed } from "@/lib/engagement/badges";
 
 // Callers check the viewer may open the person first.
 export async function badgesOf(personId: number, now = new Date()) {
-  const [welcomed, life, recognised, buddied, interviews, handovers, positions] = await Promise.all([
+  const [welcomed, life, events, recognised, buddied, interviews, handovers, positions] = await Promise.all([
     db().journey.count({ where: { personId, kind: "ONBOARDING", tasks: { some: { forWhom: "MEMBER" }, none: { forWhom: "MEMBER", doneAt: null } } } }),
     lifetimeHours(personId),
+    eventFacts(personId),
     db().recognition.count({ where: { receiverId: personId } }),
     db().journey.count({ where: { buddyId: personId } }),
     db().interview.count({ where: { personId, savedAt: { not: null } } }),
@@ -20,6 +22,8 @@ export async function badgesOf(personId: number, now = new Date()) {
     welcomed: welcomed > 0,
     meetings: life.meetings,
     hours: life.hours,
+    events: events.total,
+    led: events.led.length,
     recognised,
     buddied: buddied > 0,
     interviews,

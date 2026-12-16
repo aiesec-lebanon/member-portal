@@ -5,7 +5,7 @@ import { driftReasons } from "@/lib/engagement/drift";
 import { newLetterCode, readCode, showCode } from "@/lib/engagement/letters";
 import { summarise } from "@/lib/engagement/pulse";
 
-const none: BadgeFacts = { welcomed: false, meetings: 0, hours: 0, recognised: 0, buddied: false, interviews: 0, handover: false, terms: 1 };
+const none: BadgeFacts = { welcomed: false, meetings: 0, hours: 0, events: 0, led: 0, recognised: 0, buddied: false, interviews: 0, handover: false, terms: 1 };
 const keys = (f: Partial<BadgeFacts>) => badgesFor({ ...none, ...f }).map((b) => b.label);
 
 describe("badgesFor", () => {
@@ -20,6 +20,12 @@ describe("badgesFor", () => {
     expect(keys({ hours: 10 })).toEqual(["10 hours"]);
     expect(keys({ hours: 64 })).toEqual(["50 hours"]);
     expect(keys({ hours: 100 })).toEqual(["100 hours"]);
+  });
+
+  it("gives event badges for taking part and for organising or facilitating", () => {
+    expect(keys({ events: 1 })).toEqual(["First event"]);
+    expect(keys({ events: 6, led: 2 })).toEqual(["5 events", "Event organiser"]);
+    expect(badgesFor({ ...none, events: 1, led: 1 }).at(-1)?.detail).toBe("Organised or facilitated an event");
   });
 
   it("needs three recognitions, five interviews and two terms", () => {

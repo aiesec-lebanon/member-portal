@@ -1,4 +1,4 @@
-import { Award, CalendarCheck, Clock, HandHeart, Handshake, MessagesSquare, NotebookPen, Share2, Sprout } from "lucide-react";
+import { Award, CalendarCheck, Clock, HandHeart, Handshake, MessagesSquare, NotebookPen, Presentation, Share2, Sprout, Ticket } from "lucide-react";
 import Link from "next/link";
 
 import type { Badge } from "@/lib/engagement/badges";
@@ -9,6 +9,8 @@ const ICONS: Record<string, typeof Award> = {
   welcome: Sprout,
   meetings: CalendarCheck,
   hours: Clock,
+  events: Ticket,
+  organiser: Presentation,
   recognised: HandHeart,
   buddy: Handshake,
   interviewer: MessagesSquare,

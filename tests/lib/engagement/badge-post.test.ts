@@ -8,7 +8,7 @@ import { badgeCaption, badgeFigure, BadgePost, POST_SIZE, postFileName } from "@
 import { badgesFor } from "@/lib/engagement/badges";
 import { postFonts } from "@/lib/engagement/post-fonts";
 
-const all = badgesFor({ welcomed: true, meetings: 23, hours: 120, recognised: 4, buddied: true, interviews: 12, handover: true, terms: 3 });
+const all = badgesFor({ welcomed: true, meetings: 23, hours: 120, events: 7, led: 2, recognised: 4, buddied: true, interviews: 12, handover: true, terms: 3 });
 const byKey = (key: string) => all.find((b) => b.key === key)!;
 
 describe("badge post", () => {
@@ -17,6 +17,8 @@ describe("badge post", () => {
       ["welcome", null],
       ["meetings", "10"],
       ["hours", "100"],
+      ["events", "5"],
+      ["organiser", "2"],
       ["recognised", "4"],
       ["buddy", null],
       ["interviewer", "12"],
