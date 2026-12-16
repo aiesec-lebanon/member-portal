@@ -18,6 +18,12 @@ const schema = z.object({
   CRON_SECRET: z.string().min(32).optional(),
   // Signing secret of the AIESEC Forms webhook that delivers applications.
   FORMS_WEBHOOK_SECRET: z.string().min(16).optional(),
+  // 32 random bytes, base64. Encrypts the ClickUp tokens admins save.
+  SECRETS_KEY: z
+    .string()
+    .refine((v) => Buffer.from(v, "base64").length === 32, "32 bytes, base64")
+    .optional(),
+  CLICKUP_API_URL: z.url().default("https://api.clickup.com/api/v2"),
   // "on" turns on View as. Never honoured on Vercel production.
   VIEW_AS: z.enum(["on", "off"]).default("off"),
   VERCEL_ENV: z.string().optional(),
