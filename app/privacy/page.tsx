@@ -16,7 +16,7 @@ export const metadata: Metadata = {
 };
 
 // From the AIESEC in Lebanon Privacy & Cookie Policy (M2), Sections 1-11 and Annex I. Change both together.
-const LAST_UPDATED = "12 December 2026";
+const LAST_UPDATED = "16 December 2026";
 
 const SECTIONS = [
   { id: "who", label: "Who is responsible" },
@@ -66,7 +66,7 @@ const BASES = [
   {
     title: "Meetings and hours",
     basis: "Your membership, Art. 6(1)(b)",
-    text: "Which committee meetings you were expected at and whether you came, the hours you log and who confirmed them, and the days you say you'll be away with the reason. Your leaders see them to plan meetings and recognise your work. If you make a calendar link, the calendar app you add it to reads your meetings and away days from it.",
+    text: "Which committee meetings you were expected at and whether you came, the events you took part in and how, the hours from your ClickUp tasks and who set them, and the days you say you'll be away with the reason. Your leaders see them to plan meetings and recognise your work, and your events show on your profile. If you make a calendar link, the calendar app you add it to reads your meetings, events and away days from it.",
   },
   {
     title: "Recognition and check-ins",

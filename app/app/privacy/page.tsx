@@ -54,6 +54,10 @@ export default async function YourDataPage(props: PageProps<"/app/privacy">) {
             </dd>
             <dt>Meetings</dt>
             <dd>The meetings you were expected at and whether you came.</dd>
+            <dt>Events</dt>
+            <dd>
+              The events you took part in and how. <Link href="/app/profile">Open</Link>
+            </dd>
             <dt>Hours</dt>
             <dd>
               Your ClickUp tasks and their hours, hours you logged before, and who set or confirmed them. <Link href="/app/hours">Open</Link>
@@ -129,9 +133,9 @@ export default async function YourDataPage(props: PageProps<"/app/privacy">) {
             Delete my data
           </h2>
           <p>
-            We delete your details, sign-ins, checklists, exit survey answers, attendance, hours, away days, recognition, letters, check-in notes, pulse answers, goals, reviews, learning,
+            We delete your details, sign-ins, checklists, exit survey answers, attendance, events you took part in, hours, away days, recognition, letters, check-in notes, pulse answers, goals, reviews, learning,
             next-term plans, policy acceptances, your calendar link, problems you reported, your portal use and your ClickUp link, and sign you out. Your name, past roles and handovers stay in AIESEC in Lebanon&apos;s history. What you did for others,
-            such as reviews you wrote, meetings you planned or hours you set or confirmed, stays without your name, as do concerns you sent. Cases that involve you stay, for the
+            such as reviews you wrote, meetings or events you planned, who you marked at events, or hours you set or confirmed, stays without your name, as do concerns you sent. Cases that involve you stay, for the
             safety of others.
           </p>
           {erasure ? (
