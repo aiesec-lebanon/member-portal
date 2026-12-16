@@ -150,8 +150,14 @@ export default async function HoursPage() {
               </div>
               {!clickup.linked ? (
                 <p className={s.empty}>
-                  Your ClickUp tasks show here once ClickUp knows it&apos;s you. It looks for {clickup.email ? <strong>{clickup.email}</strong> : "the email on your profile"}, so use the same email in both, or ask an
-                  admin to link your ClickUp account. <Link href="/app/profile/details">Your details</Link>
+                  Your ClickUp tasks show here once the portal finds your ClickUp account. It matches the email on your profile
+                  {clickup.email && (
+                    <>
+                      {" "}
+                      (<strong>{clickup.email}</strong>)
+                    </>
+                  )}
+                  , so use the same email in ClickUp, or ask an admin to link you. <Link href="/app/profile/details">Your details</Link>
                 </p>
               ) : delivered.length === 0 ? (
                 <p className={s.empty}>No delivered tasks yet this term.</p>

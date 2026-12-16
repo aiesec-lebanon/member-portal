@@ -1,5 +1,7 @@
 .tabs { margin-bottom: 20px; }
 .alert { max-width: 1080px; margin-bottom: 20px; }
+/* A failed save below makes the last success note stale. */
+.alert:has(+ .card :global(.alert-danger)) { display: none; }
 .card { max-width: 1080px; overflow: hidden; }
 .scroll { overflow-x: auto; }
 .empty { padding: 32px 24px; color: var(--text-muted); }

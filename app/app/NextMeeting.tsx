@@ -16,9 +16,11 @@ export function NextMeeting({ meeting, toConfirm, toSet }: { meeting: Awaited<Re
     <section className={`card max-w-3xl ${s.homeCard}`} aria-labelledby="next-meeting">
       <div className="card-head">
         <h2 id="next-meeting">{meeting ? "Next meeting" : "Your team's hours"}</h2>
-        <Link href="/app/meetings" className="t-sm">
-          All meetings
-        </Link>
+        {meeting && (
+          <Link href="/app/meetings" className="t-sm">
+            All meetings
+          </Link>
+        )}
       </div>
       {meeting && (
         <div className={s.homeBody}>
