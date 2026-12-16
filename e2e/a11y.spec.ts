@@ -79,6 +79,7 @@ for (const view of VIEWS) {
         "/app/admin/bugs",
         "/app/admin/usage",
         "/app/admin/usage?days=7",
+        "/app/admin/clickup",
         "/app/bugs",
       ])
         await expectAccessible(page, path);
@@ -116,7 +117,7 @@ for (const view of VIEWS) {
 
     test("meetings, hours and away days", async ({ page, request }) => {
       await signInAs(page, request, "mxp");
-      for (const path of ["/app/meetings", "/app/meetings?show=past", "/app/hours", "/app/away", "/app/meetings/new"]) await expectAccessible(page, path);
+      for (const path of ["/app/meetings", "/app/meetings?show=past", "/app/hours", "/app/hours/tasks", "/app/away", "/app/meetings/new"]) await expectAccessible(page, path);
       const tomorrow = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Beirut" }).format(Date.now() + 86_400_000);
       await page.getByLabel("Title", { exact: true }).fill(`Training, ${view.name}`);
       await page.getByLabel("Date", { exact: true }).fill(tomorrow);

@@ -11,7 +11,7 @@ test.beforeAll(async ({ request }) => {
   await syncFromGis(request);
 });
 
-test("a member says when they're away and logs hours", async ({ page, request }) => {
+test("a member says when they're away", async ({ page, request }) => {
   await signInAs(page, request, "newcomer");
   await page.goto("/app/away");
   await page.getByLabel("From", { exact: true }).fill(today);
@@ -20,15 +20,6 @@ test("a member says when they're away and logs hours", async ({ page, request })
   await page.getByLabel("Note", { exact: true }).fill("Final exam at 10");
   await page.getByRole("button", { name: "Add" }).click();
   await expect(page.getByRole("region", { name: "Coming up" })).toContainText("Exams. Final exam at 10");
-
-  await page.goto("/app/hours");
-  await page.getByLabel("Hours", { exact: true }).fill("2");
-  await page.getByLabel("What you did", { exact: true }).fill("Flyers for the info session");
-  await page.getByLabel("Kind of work", { exact: true }).selectOption({ label: "Event" });
-  await page.getByRole("button", { name: "Log hours" }).click();
-  const logged = page.getByRole("region", { name: "Logged" });
-  await expect(logged).toContainText("2 h, Flyers for the info session");
-  await expect(logged).toContainText("Waiting");
 });
 
 test("a leader plans a meeting, sees who is away and takes attendance", async ({ page, request }) => {
@@ -53,15 +44,9 @@ test("a leader plans a meeting, sees who is away and takes attendance", async ({
   await sheet.getByRole("button", { name: "Save attendance" }).click();
   await expect(page.getByText("Attendance saved.")).toBeVisible();
   await expect(sheet).toContainText("1 of 2 came");
-
-  await page.goto("/app/hours");
-  const toConfirm = page.getByRole("region", { name: "To confirm" });
-  await expect(toConfirm).toContainText("Nadia Haddad, 2 h");
-  await toConfirm.getByRole("button", { name: "Confirm 2 h for Nadia Haddad" }).click();
-  await expect(page.getByRole("region", { name: "To confirm" })).toHaveCount(0);
 });
 
-test("the member sees the meeting, their attendance and confirmed hours", async ({ page, request }) => {
+test("the member sees the meeting and their attendance", async ({ page, request }) => {
   await signInAs(page, request, "newcomer");
   const next = page.getByRole("region", { name: "Next meeting" });
   await expect(next).toContainText("General assembly");
@@ -72,10 +57,6 @@ test("the member sees the meeting, their attendance and confirmed hours", async 
   await next.getByRole("link", { name: "General assembly" }).click();
   await expect(page.getByText("Excused", { exact: true })).toBeVisible();
   await expect(page.getByRole("region", { name: "Attendance" })).toHaveCount(0);
-
-  await page.goto("/app/hours");
-  await expect(page.getByRole("region", { name: "Logged" })).toContainText("Confirmed by Rami Khoury");
-  await expect(page.getByText("2 h").first()).toBeVisible();
 });
 
 test("people outside the committee can't open its meetings", async ({ page, request }) => {

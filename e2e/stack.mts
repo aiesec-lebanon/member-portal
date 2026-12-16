@@ -17,7 +17,7 @@ await pg.exec(`INSERT INTO offices (id, name, kind, parent_id, updated_at) VALUE
 await new PGLiteSocketServer({ db: pg, port: PORTS.db, maxConnections: 20 }).start();
 
 // Office 9999 is a committee in another country.
-const NAMES: Record<number, string> = { 1002: "AIESEC in AUB" };
+const NAMES: Record<number, string> = { 1001: "AIESEC in LAU", 1002: "AIESEC in AUB" };
 const office = (id: number) =>
   id === 182 ? { id, name: "AIESEC in Lebanon", tag: "MC", parent: null } : { id, name: NAMES[id] ?? `Office ${id}`, tag: "LC", parent: { id: id === 9999 ? 500 : 182 } };
 type StubPerson = { id: number; name: string; officeId: number; title: string; role: string; fn: string; startsOn?: string; endsOn?: string };
@@ -48,6 +48,47 @@ const gisPosition = (p: StubPerson) => ({
 let scenario = "member";
 let sheetsDown = false;
 const applications: unknown[] = [];
+
+// A stand-in ClickUp list: Test Member's tasks, one of Lea's, and a guest nobody knows.
+const CLICKUP_TOKEN = "pk_e2e_TOKEN_123456";
+const msFromNow = (days: number) => String(Date.now() + days * 86_400_000);
+const assignee = { id: 7001, username: "Test Member", email: "Test.Member@example.com" };
+const lea = { id: 7002, username: "Lea", email: "lea@example.org" };
+const guest = { id: 7003, username: "Guest designer", email: "guest@example.org" };
+const clickupTask = (id: string, name: string, status: string, people: object[], extra: Record<string, unknown> = {}) => ({
+  id,
+  name,
+  status: { status, type: "custom" },
+  assignees: people,
+  date_done: null,
+  date_closed: null,
+  date_updated: msFromNow(-1),
+  due_date: null,
+  time_estimate: null,
+  ...extra,
+});
+const clickupTasks = [
+  clickupTask("e2eflyers", "Flyers for the info session", "complete", [assignee], { date_done: msFromNow(-2), due_date: msFromNow(-3) }),
+  clickupTask("e2eposts", "Instagram posts for recruitment week", "complete", [assignee, guest], { date_done: msFromNow(-5), time_estimate: 5_400_000 }),
+  clickupTask("e2edeck", "Sponsor deck", "in progress", [assignee], { due_date: msFromNow(5), time_estimate: 7_200_000 }),
+  clickupTask("e2ebooth", "Booth plan for the career fair", "to do", [assignee], { due_date: msFromNow(12) }),
+  clickupTask("e2ebudget", "Marketing budget review", "complete", [lea], { date_done: msFromNow(-1) }),
+];
+const clickupStatuses = [
+  { status: "to do", type: "open" },
+  { status: "in progress", type: "custom" },
+  { status: "in review", type: "custom" },
+  { status: "complete", type: "done" },
+  { status: "closed", type: "closed" },
+];
+
+function clickup(path: string, token: string | undefined, res: ServerResponse) {
+  if (token !== CLICKUP_TOKEN) return res.writeHead(401).end("{}");
+  if (path === "/user") return json(res, { user: { id: 7000, username: "AIESEC in Lebanon platforms", email: "platforms@example.org" } });
+  if (path === "/list/901") return json(res, { id: "901", name: "Marketing sprint", space: { name: "AIESEC in LAU" }, folder: { name: "Recruitment", hidden: false }, statuses: clickupStatuses });
+  if (path === "/list/901/task") return json(res, { tasks: clickupTasks, last_page: true });
+  return res.writeHead(404).end("{}");
+}
 
 function json(res: ServerResponse, body: unknown) {
   res.writeHead(200, { "content-type": "application/json" }).end(JSON.stringify(body));
@@ -116,6 +157,11 @@ createServer(async (req, res) => {
     const code = new URLSearchParams(await body(req)).get("code") ?? "";
     return json(res, { access_token: code.replace("code-", "token-") });
   }
+  if (url.pathname === "/__clickup") {
+    clickupTasks.splice(0, clickupTasks.length, ...JSON.parse(await body(req)));
+    return res.end("ok");
+  }
+  if (url.pathname.startsWith("/clickup/")) return clickup(url.pathname.slice("/clickup".length), req.headers.authorization, res);
   if (url.pathname === "/graphql") {
     const { operationName, variables } = JSON.parse(await body(req));
     return json(res, { data: graphql(operationName, req.headers.authorization ?? "", variables) });
@@ -141,6 +187,8 @@ const app = spawn(process.execPath, ["node_modules/next/dist/bin/next", "dev", "
     SESSION_SECRET: "e2e-session-secret-at-least-32-characters",
     CRON_SECRET: "e2e-cron-secret-at-least-32-characters-long",
     FORMS_WEBHOOK_SECRET: "e2e-forms-webhook-secret",
+    SECRETS_KEY: Buffer.from("e2e-secrets-key-exactly-32-bytes").toString("base64"),
+    CLICKUP_API_URL: `http://127.0.0.1:${PORTS.stub}/clickup`,
     VIEW_AS: "on",
     VERCEL_ENV: "",
   },

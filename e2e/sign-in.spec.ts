@@ -67,7 +67,7 @@ test("a member sees their home and can sign out", async ({ page, request }) => {
 
   await expect(page.getByRole("heading", { level: 1 })).toContainText(", Test");
   await expect(page.getByRole("region", { name: "Your roles" })).toContainText("Team Member");
-  await expect(page.getByRole("region", { name: "Your roles" })).toContainText("Marketing, AIESEC in Office 1001");
+  await expect(page.getByRole("region", { name: "Your roles" })).toContainText("Marketing, AIESEC in LAU");
 
   await page.getByRole("button", { name: "Sign out" }).click();
   await expect(page).toHaveURL(/\/signin$/);
