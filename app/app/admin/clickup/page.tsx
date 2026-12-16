@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 
-import { ActionForm, SaveButton, SelectField, TextField } from "@/components/app/forms";
+import { ActionForm, FormStateProvider, SaveButton, SelectField, TextField } from "@/components/app/forms";
 import { buttonClass } from "@/components/ui/Button";
 import { MC_OFFICE_ID } from "@/lib/access/offices";
 import { can } from "@/lib/access/policy";
@@ -235,14 +235,16 @@ export default async function ClickUpPage(props: PageProps<"/app/admin/clickup">
                   </div>
                   <div className={c.link}>
                     <form action={linkUserAction.bind(null, u.id)} className={c.link}>
-                      <SelectField
-                        name="personId"
-                        label={`Member for ${u.email ?? u.username ?? u.id}`}
-                        hideLabel
-                        value=""
-                        options={[{ value: "", label: "Pick a member" }, ...(u.linked ? [] : [{ value: "none", label: "Not a member" }])]}
-                        groups={memberGroups}
-                      />
+                      <FormStateProvider state={null}>
+                        <SelectField
+                          name="personId"
+                          label={`Member for ${u.email ?? u.username ?? u.id}`}
+                          hideLabel
+                          value=""
+                          options={[{ value: "", label: "Pick a member" }, ...(u.linked ? [] : [{ value: "none", label: "Not a member" }])]}
+                          groups={memberGroups}
+                        />
+                      </FormStateProvider>
                       <button type="submit" className={buttonClass({ variant: "secondary", size: "sm" })}>
                         Link
                       </button>

@@ -10,6 +10,9 @@ import { cn } from "@/lib/utils";
 
 const FormContext = createContext<{ state: FormState; prefix: string }>({ state: null, prefix: "f" });
 
+// Names can hold spaces (ClickUp statuses); ids can't.
+const fieldId = (prefix: string, name: string) => `${prefix}-${name.replace(/[^\w:-]/g, "_")}`;
+
 type FormAction = (state: FormState, formData: FormData) => Promise<FormState>;
 
 // Fields inside read their errors and typed values from here.
@@ -52,7 +55,7 @@ export function ErrorSummary({ title, labels }: { title: string; labels: Record<
             {fields.map((name, i) => (
               <span key={name}>
                 {i > 0 && (i === fields.length - 1 ? " and " : ", ")}
-                <a href={`#${prefix}-${name}`}>{labels[name].toLowerCase()}</a>
+                <a href={`#${fieldId(prefix, name)}`}>{labels[name].toLowerCase()}</a>
               </span>
             ))}
             . Your other answers are still here.
@@ -69,7 +72,7 @@ type FieldProps = { name: string; label: string; hint?: string; className?: stri
 
 function useField(name: string, hint?: string) {
   const { state, prefix } = use(FormContext);
-  const id = `${prefix}-${name}`;
+  const id = fieldId(prefix, name);
   const error = state?.errors[name];
   const describedBy = [hint && `${id}-hint`, error && `${id}-error`].filter(Boolean).join(" ") || undefined;
   return { id, error, typed: state?.values[name], describedBy };
