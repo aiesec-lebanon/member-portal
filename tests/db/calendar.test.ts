@@ -37,6 +37,12 @@ beforeAll(async () => {
   await meeting("Cancelled sync", "2026-12-18T16:00:00Z", { cancelledAt: now });
   await t.prisma.meeting.create({ data: { officeId: 1001, audience: "ALL", kind: "TEAM", title: "Someone else's", startsAt: new Date("2026-12-19T16:00:00Z"), endsAt: new Date("2026-12-19T17:00:00Z"), invites: { create: [{ personId: 2 }] } } });
   await t.prisma.awayPeriod.create({ data: { personId: 1, startsOn: new Date("2026-12-21"), endsOn: new Date("2026-12-23"), reason: "EXAMS" } });
+  await t.pg.exec(`INSERT INTO offices (id, name, kind, parent_id, updated_at) VALUES (1002, 'AIESEC in AUB', 'LC', 182, now())`);
+  const event = (officeId: number, title: string) =>
+    t.prisma.event.create({ data: { officeId, kind: "SOCIAL", title, startsAt: new Date("2026-12-20T16:00:00Z"), endsAt: new Date("2026-12-20T20:00:00Z"), place: "Byblos" } });
+  await event(182, "National conference");
+  await event(1001, "LAU social");
+  await event(1002, "AUB social");
 });
 
 afterAll(async () => {
@@ -61,6 +67,14 @@ describe("calendar link", () => {
     const cancelled = ics.slice(ics.indexOf("SUMMARY:Cancelled sync"));
     expect(cancelled.slice(0, cancelled.indexOf("END:VEVENT"))).toContain("STATUS:CANCELLED");
     expect(ics.match(/URL:/g)).toHaveLength(1);
+  });
+
+  it("carries the events of their LC and the MC, not another LC's", async () => {
+    const ics = (await calendarFeed(token((await calendarLink(member))!), now))!;
+    expect(ics).toContain("SUMMARY:National conference");
+    expect(ics).toContain("SUMMARY:LAU social");
+    expect(ics).not.toContain("AUB social");
+    expect(ics).toMatch(/UID:event-[0-9a-f-]{36}@/);
   });
 
   it("stops working when replaced, turned off, or not signed by us", async () => {

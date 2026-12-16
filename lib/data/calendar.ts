@@ -1,5 +1,6 @@
 import "server-only";
 
+import { MC_OFFICE_ID } from "@/lib/access/offices";
 import { type Actor, Forbidden } from "@/lib/access/policy";
 import { resolveAccess } from "@/lib/access/roles";
 import { recordAudit } from "@/lib/data/audit";
@@ -52,20 +53,32 @@ export async function calendarFeed(token: string, now = new Date()): Promise<str
   const feed = await db().calendarFeed.findUnique({ where: { key }, select: { personId: true, person: { select: { purgedAt: true } } } });
   if (!feed) return null;
   const [positions, rules] = await Promise.all([storedPositions(db(), feed.personId), db().roleRule.findMany({ where: { active: true } })]);
-  if (feed.person.purgedAt || resolveAccess(positions, rules, now).standing !== "current") return feedIcs([], [], now);
+  const access = resolveAccess(positions, rules, now);
+  if (feed.person.purgedAt || access.standing !== "current") return feedIcs([], [], now);
 
   const since = new Date(now.getTime() - PAST_DAYS * DAY);
-  const [invites, away] = await Promise.all([
+  const offices = [...new Set([MC_OFFICE_ID, ...access.grants.map((g) => g.officeId)])];
+  const [invites, events, away] = await Promise.all([
     db().meetingInvite.findMany({
       where: { personId: feed.personId, meeting: { endsAt: { gte: since } } },
       select: { meeting: { select: { id: true, title: true, startsAt: true, endsAt: true, place: true, link: true, agenda: true, cancelledAt: true } } },
       orderBy: { meeting: { startsAt: "desc" } },
       take: 500,
     }),
+    // Events of their committees and the MC, and any they took part in.
+    db().event.findMany({
+      where: { endsAt: { gte: since }, OR: [{ officeId: { in: offices } }, { attendees: { some: { personId: feed.personId } } }] },
+      select: { id: true, title: true, startsAt: true, endsAt: true, place: true, link: true, about: true, cancelledAt: true },
+      orderBy: { startsAt: "desc" },
+      take: 200,
+    }),
     db().awayPeriod.findMany({ where: { personId: feed.personId, endsOn: { gte: since } }, select: { id: true, startsOn: true, endsOn: true, reason: true } }),
   ]);
   return feedIcs(
-    invites.map(({ meeting: m }) => ({ ...m, link: m.cancelledAt ? null : m.link, cancelled: Boolean(m.cancelledAt) })),
+    [
+      ...invites.map(({ meeting: m }) => ({ ...m, link: m.cancelledAt ? null : m.link, cancelled: Boolean(m.cancelledAt) })),
+      ...events.map(({ about, ...e }) => ({ ...e, id: `event-${e.id}`, agenda: about, link: e.cancelledAt ? null : e.link, cancelled: Boolean(e.cancelledAt) })),
+    ],
     away.map((a) => ({ id: a.id, title: `Away: ${REASONS[a.reason].toLowerCase()}`, startsOn: a.startsOn, endsOn: a.endsOn })),
     now,
   );
