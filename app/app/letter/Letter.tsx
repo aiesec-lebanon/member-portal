@@ -2,7 +2,8 @@ import Image from "next/image";
 
 import type { LetterSnapshot } from "@/lib/data/letters";
 import { showCode } from "@/lib/engagement/letters";
-import { dayMonthUtc, shortDate } from "@/lib/format";
+import { PARTS } from "@/lib/events/defaults";
+import { dayMonthUtc, dayRange, shortDate } from "@/lib/format";
 
 import s from "../engagement.module.css";
 
@@ -56,6 +57,34 @@ export function Letter({ snapshot: l, code, issuedAt, verifyAt }: { snapshot: Le
         <p>
           Volunteer hours recorded in our member portal, meetings included: <strong>{l.hours.toLocaleString("en-GB")}</strong>.
         </p>
+      )}
+      {Boolean(l.events) && (
+        <p>
+          Events taken part in, recorded in our member portal: <strong>{l.events}</strong>.
+        </p>
+      )}
+      {l.led && l.led.length > 0 && (
+        <table>
+          <caption>Events organised or facilitated</caption>
+          <thead>
+            <tr>
+              <th scope="col">Event</th>
+              <th scope="col">Committee</th>
+              <th scope="col">Role</th>
+              <th scope="col">Dates</th>
+            </tr>
+          </thead>
+          <tbody>
+            {l.led.map((e, i) => (
+              <tr key={i}>
+                <td>{e.title}</td>
+                <td>{e.committee}</td>
+                <td>{PARTS[e.part]}</td>
+                <td>{dayRange(new Date(e.from), new Date(e.to))}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
       )}
       <footer>
         {code

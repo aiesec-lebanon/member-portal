@@ -4,6 +4,7 @@ import { type Actor, Forbidden } from "@/lib/access/policy";
 import { resolveRights } from "@/lib/access/rights";
 import type { Grant } from "@/lib/access/roles";
 import { addAttendees, cancelEvent, changeAttendees, createEvent, eventFacts, eventsOf, getEvent, homeEvents, listEvents, updateEvent } from "@/lib/data/events";
+import { letterPreview } from "@/lib/data/letters";
 import { exportMyData } from "@/lib/data/privacy";
 import type { EventInput } from "@/lib/events/inputs";
 import type { PrismaClient } from "@/lib/generated/prisma/client";
@@ -174,6 +175,15 @@ describe("the journey", () => {
     expect(tala.led.map((e) => [e.title, e.part])).toEqual([
       ["Winter social night", "ORGANISED"],
       ["National conference", "FACILITATED"],
+    ]);
+  });
+
+  it("puts the count and the events they led on the membership letter", async () => {
+    const letter = await letterPreview(lcvp, now);
+    expect(letter.events).toBe(2);
+    expect(letter.led?.map((e) => [e.title, e.committee, e.part])).toEqual([
+      ["Winter social night", "AIESEC in LAU", "ORGANISED"],
+      ["National conference", "Member Committee", "FACILITATED"],
     ]);
   });
 

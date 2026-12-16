@@ -62,6 +62,7 @@
 .letter table { width: 100%; border-collapse: collapse; font-size: 14.5px; }
 .letter th, .letter td { padding: 8px 10px 8px 0; border-bottom: 1px solid var(--border); text-align: left; vertical-align: top; }
 .letter th { font-size: 13px; color: var(--text-muted); font-weight: 600; }
+.letter caption { caption-side: top; padding-bottom: 6px; text-align: left; font-weight: 600; }
 .letter footer { padding-top: 14px; border-top: 1px solid var(--border); font-size: 13.5px; color: var(--text-muted); }
 .letter code { font-weight: 700; color: var(--text); letter-spacing: 0.04em; }
 

@@ -1,6 +1,7 @@
 import "server-only";
 
 import type { Actor } from "@/lib/access/policy";
+import { eventFacts } from "@/lib/data/events";
 import { lifetimeHours } from "@/lib/data/hours";
 import { db } from "@/lib/db";
 import { newLetterCode } from "@/lib/engagement/letters";
@@ -13,13 +14,18 @@ export type LetterSnapshot = {
   fullName: string;
   roles: { title: string; committee: string; from: string | null; to: string | null }[];
   hours: number;
+  // Letters issued before events were recorded have neither.
+  events?: number;
+  led?: { title: string; committee: string; from: string; to: string; part: "ORGANISED" | "FACILITATED" }[];
 };
+
+const LED_SHOWN = 10;
 
 const iso = (date: Date | null) => (date ? date.toISOString().slice(0, 10) : null);
 
 // Roles oldest first; a role still running has no end date.
 async function snapshotOf(personId: number, now: Date): Promise<LetterSnapshot> {
-  const [person, life] = await Promise.all([
+  const [person, life, events] = await Promise.all([
     db().person.findUniqueOrThrow({
       where: { id: personId },
       select: {
@@ -28,11 +34,14 @@ async function snapshotOf(personId: number, now: Date): Promise<LetterSnapshot> 
       },
     }),
     lifetimeHours(personId),
+    eventFacts(personId),
   ]);
   return {
     fullName: person.fullName,
     roles: person.positions.map((p) => ({ title: p.title, committee: officeLabel(p.office), from: iso(p.startsOn), to: p.endsOn && p.endsOn <= now ? iso(p.endsOn) : null })),
     hours: life.hours,
+    events: events.total,
+    led: events.led.slice(0, LED_SHOWN).map((e) => ({ title: e.title, committee: e.committee, from: e.startsAt.toISOString(), to: e.endsAt.toISOString(), part: e.part as "ORGANISED" | "FACILITATED" })),
   };
 }
 

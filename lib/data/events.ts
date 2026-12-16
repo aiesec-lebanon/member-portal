@@ -264,12 +264,12 @@ export async function eventsOf(viewer: Actor, personId: number) {
 export async function eventFacts(personId: number) {
   const rows = await db().eventAttendee.findMany({
     where: { personId, event: { cancelledAt: null } },
-    select: { part: true, event: { select: { title: true, startsAt: true, office: { select: { name: true, kind: true } } } } },
+    select: { part: true, event: { select: { title: true, startsAt: true, endsAt: true, office: { select: { name: true, kind: true } } } } },
     orderBy: { event: { startsAt: "desc" } },
   });
   const led = rows.filter((r) => r.part !== "ATTENDED");
   return {
     total: rows.length,
-    led: led.map((r) => ({ title: r.event.title, committee: officeLabel(r.event.office), startsAt: r.event.startsAt, part: r.part })),
+    led: led.map((r) => ({ title: r.event.title, committee: officeLabel(r.event.office), startsAt: r.event.startsAt, endsAt: r.event.endsAt, part: r.part })),
   };
 }
