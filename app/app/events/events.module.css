@@ -17,6 +17,9 @@
 .partSelect { width: auto; min-width: 140px; }
 
 @media (max-width: 560px) {
+  /* The name above, how they took part and the remove button beside each other below. */
+  ul.parts li { grid-template-columns: minmax(0, 1fr) auto; }
+  ul.parts li > :first-child { grid-column: 1 / -1; }
   .addForm { padding: 16px; }
   .pickList fieldset { grid-template-columns: 1fr; }
 }

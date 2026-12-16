@@ -174,7 +174,7 @@ export default async function EventPage(props: PageProps<"/app/events/[id]">) {
             {e.attendees.length > 0 &&
               (handled.length > 0 ? (
                 <form action={saveAttendeesAction.bind(null, e.id)}>
-                  <ul className={m.sheet}>
+                  <ul className={`${m.sheet} ${s.parts}`}>
                     {e.attendees.map((a) => (
                       <li key={a.personId}>
                         <Person name={a.fullName} committee={a.committee} />

@@ -15,7 +15,7 @@ export function EventHistory({ events, self }: { events: JourneyEvent[]; self: b
     <section className="card" aria-labelledby="events">
       <div className="card-head">
         <h2 id="events">Events</h2>
-        {events.length > 0 && <span className="t-sm t-muted">{events.length}</span>}
+        {events.length > 0 && <span className="t-sm t-muted">{events.length === 1 ? "1 event" : `${events.length} events`}</span>}
       </div>
       {events.length === 0 ? (
         <p className="card-pad t-muted">Events you take part in show here once a leader marks who took part.</p>

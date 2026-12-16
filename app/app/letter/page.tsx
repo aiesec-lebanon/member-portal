@@ -29,7 +29,7 @@ export default async function LetterPage() {
             <span aria-current="page">Membership letter</span>
           </nav>
           <h1 className="t-title">Membership letter</h1>
-          <p className="t-muted">For a job, a visa or a scholarship. It lists your roles from EXPA and the hours recorded here.</p>
+          <p className="t-muted">For a job, a visa or a scholarship. It lists your roles from EXPA, and the hours and events recorded here.</p>
         </div>
         <form action={issueLetterAction}>
           <button type="submit" className={buttonClass({})}>
