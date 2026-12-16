@@ -95,3 +95,35 @@ describe("recruitment rights", () => {
     expect(can(mcvp, { action: "recruit.setup", officeId: null })).toBe(false);
   });
 });
+
+describe("events rights", () => {
+  const EVENTS: RightRow[] = Object.entries({
+    mcp: "events event_attendance",
+    mcvp_mxp: "events event_attendance",
+    mcvp_other: "events",
+    lcp: "events event_attendance",
+    lcvp_mxp: "events event_attendance",
+    lcvp_other: "events",
+  }).flatMap(([role, rights]) => rights.split(" ").map((right) => ({ role, right })));
+
+  it("lets an LCVP MXP mark their LC's events and MC events, not another LC's", () => {
+    const lcvp = withRights([g("MEMBER", AUB, "Member Experience"), g("LCVP", AUB, "Member Experience")], EVENTS);
+    expect(can(lcvp, { action: "event.mark", officeId: AUB })).toBe(true);
+    expect(can(lcvp, { action: "event.mark", officeId: MC })).toBe(true);
+    expect(can(lcvp, { action: "event.mark", officeId: LAU })).toBe(false);
+    expect(can(lcvp, { action: "event.create", officeId: MC })).toBe(false);
+  });
+
+  it("lets other LCVPs create events but not mark them", () => {
+    const lcvp = withRights([g("MEMBER", LAU, "Marketing"), g("LCVP", LAU, "Marketing")], EVENTS);
+    expect(can(lcvp, { action: "event.create", officeId: LAU })).toBe(true);
+    expect(can(lcvp, { action: "event.mark", officeId: LAU })).toBe(false);
+    expect(can(lcvp, { action: "event.mark", officeId: MC })).toBe(false);
+  });
+
+  it("gives the MCVP MXP every committee", () => {
+    const mcvp = withRights([g("MCVP", MC, "Member Experience")], EVENTS);
+    expect(can(mcvp, { action: "event.mark", officeId: LAU })).toBe(true);
+    expect(can(mcvp, { action: "event.create", officeId: MC })).toBe(true);
+  });
+});

@@ -101,6 +101,21 @@ enum MeetingKind {
   OTHER
 }
 
+enum EventKind {
+  CONFERENCE
+  TRAINING
+  SOCIAL
+  INFO_SESSION
+  PARTNER
+  OTHER
+}
+
+enum EventPart {
+  ATTENDED
+  ORGANISED
+  FACILITATED
+}
+
 enum Audience {
   ALL
   TEAM
@@ -205,6 +220,9 @@ model Person {
   usage                UsageDay[]
   clickupUsers         ClickUpUser[]
   taskHoursSet         ClickUpAssignee[]
+  eventsMade           Event[]
+  eventsJoined         EventAttendee[]    @relation("EventPerson")
+  eventMarksGiven      EventAttendee[]    @relation("EventMarkedBy")
 
   @@map("people")
 }
@@ -227,6 +245,7 @@ model Office {
   journeySetup  JourneyTaskSetup[]
   journeys      Journey[]
   meetings      Meeting[]
+  events        Event[]
   hourLogs      HourLog[]
   clickupLists  ClickUpList[]
   clickupTasks  ClickUpTask[]
@@ -729,6 +748,45 @@ model MeetingInvite {
   @@id([meetingId, personId])
   @@index([personId])
   @@map("meeting_invites")
+}
+
+/// Something members take part in beyond committee meetings, hosted by an LC or the MC.
+model Event {
+  id          String          @id @default(uuid()) @db.Uuid
+  officeId    Int             @map("office_id")
+  office      Office          @relation(fields: [officeId], references: [id])
+  kind        EventKind
+  title       String
+  startsAt    DateTime        @map("starts_at")
+  endsAt      DateTime        @map("ends_at")
+  place       String?
+  link        String?
+  about       String?
+  createdById Int?            @map("created_by_id")
+  createdBy   Person?         @relation(fields: [createdById], references: [id], onDelete: SetNull)
+  cancelledAt DateTime?       @map("cancelled_at")
+  createdAt   DateTime        @default(now()) @map("created_at")
+  updatedAt   DateTime        @updatedAt @map("updated_at")
+  attendees   EventAttendee[]
+
+  @@index([officeId, startsAt])
+  @@map("events")
+}
+
+/// Someone who took part in an event. Only people who took part have a row.
+model EventAttendee {
+  eventId    String    @map("event_id") @db.Uuid
+  event      Event     @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  personId   Int       @map("person_id")
+  person     Person    @relation("EventPerson", fields: [personId], references: [id], onDelete: Cascade)
+  part       EventPart @default(ATTENDED)
+  markedById Int?      @map("marked_by_id")
+  markedBy   Person?   @relation("EventMarkedBy", fields: [markedById], references: [id], onDelete: SetNull)
+  markedAt   DateTime  @map("marked_at")
+
+  @@id([eventId, personId])
+  @@index([personId])
+  @@map("event_attendees")
 }
 
 /// Volunteer hours a member logs for work outside meetings. Meeting hours come from attendance.

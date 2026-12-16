@@ -70,13 +70,13 @@ describe("database schema", () => {
     const rights = await t.prisma.accessRight.findMany({ orderBy: [{ role: "asc" }, { right: "asc" }] });
     const byRole = Object.groupBy(rights, (r) => r.role);
     expect(Object.fromEntries(Object.entries(byRole).map(([role, rows]) => [role, rows!.map((r) => r.right).join(" ")]))).toEqual({
-      lcp: "announce attendance cases checkin interview meet move onboard onboard_setup policies reports review see setup talent targets",
-      lcvp_mxp: "announce attendance cases checkin interview meet move onboard onboard_setup policies reports review see setup talent",
-      lcvp_other: "announce interview meet reports",
+      lcp: "announce attendance cases checkin event_attendance events interview meet move onboard onboard_setup policies reports review see setup talent targets",
+      lcvp_mxp: "announce attendance cases checkin event_attendance events interview meet move onboard onboard_setup policies reports review see setup talent",
+      lcvp_other: "announce events interview meet reports",
       mcm_im: "admin",
-      mcp: "admin announce attendance cases checkin interview meet move onboard onboard_setup policies reports review rounds see setup talent targets",
-      mcvp_mxp: "admin announce attendance cases checkin interview meet move onboard onboard_setup policies reports review rounds see setup talent targets",
-      mcvp_other: "announce interview meet reports",
+      mcp: "admin announce attendance cases checkin event_attendance events interview meet move onboard onboard_setup policies reports review rounds see setup talent targets",
+      mcvp_mxp: "admin announce attendance cases checkin event_attendance events interview meet move onboard onboard_setup policies reports review rounds see setup talent targets",
+      mcvp_other: "announce events interview meet reports",
       member_mxp: "interview onboard see",
       tl_mxp: "announce attendance checkin interview meet move onboard see",
       tl_other: "announce interview meet",
@@ -138,6 +138,17 @@ describe("database schema", () => {
     await t.prisma.person.delete({ where: { id: 503 } });
     expect(await t.prisma.hourLog.count()).toBe(0);
     await t.pg.exec(`DELETE FROM offices WHERE id = 9003`);
+  });
+
+  it("refuses events that end first, run past 14 days or link without https", async () => {
+    await t.pg.exec(`INSERT INTO offices (id, name, kind, updated_at) VALUES (9008, 'AIESEC in Test', 'LC', now())`);
+    const event = (startsAt: string, endsAt: string, link: string | null = null) =>
+      t.prisma.event.create({ data: { officeId: 9008, kind: "SOCIAL", title: "Social", startsAt: new Date(startsAt), endsAt: new Date(endsAt), link } });
+    await expect(event("2026-12-17T16:00:00Z", "2026-12-17T15:00:00Z")).rejects.toThrow();
+    await expect(event("2026-12-17T16:00:00Z", "2026-12-31T17:00:00Z")).rejects.toThrow();
+    await expect(event("2026-12-17T16:00:00Z", "2026-12-17T18:00:00Z", "http://meet.example.org")).rejects.toThrow();
+    await event("2026-12-17T16:00:00Z", "2026-12-20T16:00:00Z");
+    await t.pg.exec(`DELETE FROM events; DELETE FROM offices WHERE id = 9008`);
   });
 
   it("refuses self-recognition, odd letter codes, long pulses and scores off the 1 to 5 scale", async () => {

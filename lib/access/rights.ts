@@ -13,6 +13,8 @@ export const RIGHTS = [
   { key: "onboard_setup", label: "Set up checklists", area: "Onboarding" },
   { key: "meet", label: "Run meetings", area: "Meetings" },
   { key: "attendance", label: "See attendance and hours", area: "Meetings" },
+  { key: "events", label: "Create events", area: "Events" },
+  { key: "event_attendance", label: "Mark who took part", area: "Events" },
   { key: "announce", label: "Post announcements", area: "Engagement" },
   { key: "checkin", label: "Check in with members", area: "Engagement" },
   { key: "review", label: "Review people", area: "Growth" },
@@ -115,6 +117,8 @@ export type Rights = {
   onboardSetup: Scope;
   meet: Scope;
   attendance: Scope;
+  events: Scope;
+  eventAttendance: Scope;
   announce: Scope;
   checkin: Scope;
   review: Scope;
@@ -125,7 +129,7 @@ export type Rights = {
   cases: Scope;
 };
 
-export const NO_RIGHTS: Rights = { admin: false, rounds: false, see: [], move: [], interview: [], setup: [], onboard: [], onboardSetup: [], meet: [], attendance: [], announce: [], checkin: [], review: [], talent: [], reports: [], targets: [], policies: [], cases: [] };
+export const NO_RIGHTS: Rights = { admin: false, rounds: false, see: [], move: [], interview: [], setup: [], onboard: [], onboardSetup: [], meet: [], attendance: [], events: [], eventAttendance: [], announce: [], checkin: [], review: [], talent: [], reports: [], targets: [], policies: [], cases: [] };
 
 export function resolveRights(grants: Grant[], matrix: RightRow[]): Rights {
   const held = heldRoles(grants);
@@ -148,6 +152,8 @@ export function resolveRights(grants: Grant[], matrix: RightRow[]): Rights {
     onboardSetup: scope("onboard_setup"),
     meet: scope("meet"),
     attendance: scope("attendance"),
+    events: scope("events"),
+    eventAttendance: scope("event_attendance"),
     announce: scope("announce"),
     checkin: scope("checkin"),
     review: scope("review"),

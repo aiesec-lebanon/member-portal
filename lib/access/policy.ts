@@ -1,5 +1,5 @@
 import { MC_OFFICE_ID } from "@/lib/access/offices";
-import { inScope, NO_RIGHTS, type Rights } from "@/lib/access/rights";
+import { hasAny, inScope, NO_RIGHTS, type Rights } from "@/lib/access/rights";
 import type { Access, Grant } from "@/lib/access/roles";
 import { leads, notAbove } from "@/lib/growth/rules";
 
@@ -16,6 +16,8 @@ export type Check =
   // A null office is an application no committee matched: national roles only.
   | { action: "recruit.see" | "recruit.move" | "recruit.interview" | "recruit.setup"; officeId: number | null }
   | { action: "onboard.manage" | "onboard.setup" | "meet.run" | "meet.attendance" | "announce.post" | "checkin.manage"; officeId: number }
+  // At an MC event, LC markers mark their own LC's members.
+  | { action: "event.create" | "event.mark"; officeId: number }
   // Logged hours go to the leaders of the member's function, the LCP, and people leads.
   | { action: "hours.confirm"; officeId: number; function: string | null }
   // person is the reviewee's highest role in the committee.
@@ -122,6 +124,12 @@ export function can(actor: Actor, check: Check): boolean {
       return inScope(rightsOf(actor).meet, check.officeId);
     case "meet.attendance":
       return inScope(rightsOf(actor).attendance, check.officeId);
+    case "event.create":
+      return inScope(rightsOf(actor).events, check.officeId);
+    case "event.mark": {
+      const scope = rightsOf(actor).eventAttendance;
+      return inScope(scope, check.officeId) || (check.officeId === MC_OFFICE_ID && hasAny(scope));
+    }
     case "announce.post":
       return inScope(rightsOf(actor).announce, check.officeId);
     case "checkin.manage":
