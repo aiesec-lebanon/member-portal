@@ -69,7 +69,7 @@ export default async function SyncPage(props: PageProps<"/app/admin/sync">) {
           {runs.length === 0 ? (
             <p className={s.empty}>No syncs yet.</p>
           ) : (
-            <div className={s.tableScroll}>
+            <div className={s.tableScroll} role="region" aria-labelledby="runs" tabIndex={0}>
               <table className="data-table">
                 <thead>
                   <tr>

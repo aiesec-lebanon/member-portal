@@ -69,7 +69,7 @@ export default async function PrivacyRequestsPage(props: PageProps<"/app/admin/p
         {requests.length === 0 ? (
           <p className={styles.empty}>{status === "OPEN" ? "No open requests." : "Nothing here yet."}</p>
         ) : (
-          <div className={styles.tableScroll}>
+          <div className={styles.tableScroll} role="region" aria-label="Privacy requests" tabIndex={0}>
             <table className="data-table">
               <thead>
                 <tr>

@@ -106,7 +106,7 @@ export default async function ClickUpPage(props: PageProps<"/app/admin/clickup">
             )}
           </div>
           {setup.lists.length > 0 && (
-            <div className={s.tableScroll}>
+            <div className={s.tableScroll} role="region" aria-labelledby="lists" tabIndex={0}>
               <table className="data-table">
                 <thead>
                   <tr>

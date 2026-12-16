@@ -96,7 +96,7 @@ export default async function UsagePage(props: PageProps<"/app/admin/usage">) {
           <div className="card-head">
             <h2 id="features">Features</h2>
           </div>
-          <div className={s.tableScroll}>
+          <div className={s.tableScroll} role="region" aria-labelledby="features" tabIndex={0}>
             <table className="data-table">
               <thead>
                 <tr>

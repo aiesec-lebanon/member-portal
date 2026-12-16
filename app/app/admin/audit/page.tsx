@@ -107,7 +107,7 @@ export default async function AuditLogPage(props: PageProps<"/app/admin/audit">)
         {events.length === 0 ? (
           <p className={styles.empty}>Nothing recorded {before ? "before this point" : "yet"}.</p>
         ) : (
-          <div className={styles.tableScroll}>
+          <div className={styles.tableScroll} role="region" aria-label="Audit log" tabIndex={0}>
             <table className="data-table">
               <thead>
                 <tr>
