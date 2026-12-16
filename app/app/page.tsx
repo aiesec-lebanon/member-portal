@@ -7,6 +7,7 @@ import { requireActor } from "@/lib/auth/server";
 import { myAnnouncements } from "@/lib/data/announcements";
 import { newBugCount } from "@/lib/data/bugs";
 import { newConcerns } from "@/lib/data/cases";
+import { deliveredWithoutHours } from "@/lib/data/clickup";
 import { detailsPrompt } from "@/lib/data/details";
 import { hasHandover } from "@/lib/data/handovers";
 import { hoursToConfirm } from "@/lib/data/hours";
@@ -33,13 +34,14 @@ export const metadata: Metadata = { title: "Home" };
 
 export default async function HomePage() {
   const actor = await requireActor();
-  const [me, prompt, journeys, handoverWritten, meeting, toConfirm, pulses, announcements, recognised, reviews, policies, concerns, bugs] = await Promise.all([
+  const [me, prompt, journeys, handoverWritten, meeting, toConfirm, toSet, pulses, announcements, recognised, reviews, policies, concerns, bugs] = await Promise.all([
     getMyProfile(actor),
     detailsPrompt(actor),
     myJourneys(actor),
     hasHandover(actor),
     nextMeeting(actor),
     hoursToConfirm(actor),
+    deliveredWithoutHours(actor),
     pulsesToAnswer(actor),
     myAnnouncements(actor),
     recentlyRecognised(actor),
@@ -86,7 +88,7 @@ export default async function HomePage() {
       <NewBugsCard count={bugs} />
       <PulseCards pulses={pulses} />
       <ReviewCards cards={reviews} />
-      <NextMeeting meeting={meeting} toConfirm={toConfirm.length} />
+      <NextMeeting meeting={meeting} toConfirm={toConfirm.length} toSet={toSet} />
       <AnnouncementsCard items={announcements} />
       <RecognisedCard items={recognised} />
 

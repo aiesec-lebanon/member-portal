@@ -44,17 +44,6 @@ export const meetingSchema = z
   });
 export type MeetingInput = z.output<typeof meetingSchema>;
 
-export const hoursSchema = z.object({
-  workedOn: z.iso.date("Use a full date."),
-  hours: z.coerce
-    .number({ error: "Use a number of hours." })
-    .min(0.5, "Use 0.5 to 12 hours.")
-    .max(12, "Use 0.5 to 12 hours.")
-    .refine((h) => Number.isInteger(h * 2), "Use whole or half hours."),
-  what: requiredText(300),
-  category: z.enum(["PROJECT", "EVENT", "TRAINING", "ADMIN", "OTHER"], { error: "Pick a kind of work." }),
-});
-
 export const awaySchema = z
   .object({
     startsOn: z.iso.date("Use a full date."),

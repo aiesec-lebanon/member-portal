@@ -7,10 +7,10 @@ import { z } from "zod";
 import { requireActor } from "@/lib/auth/server";
 import { addAway, deleteAway } from "@/lib/data/away";
 import { makeCalendarLink, removeCalendarLink } from "@/lib/data/calendar";
-import { decideHours, deleteHours, logHours } from "@/lib/data/hours";
+import { decideHours } from "@/lib/data/hours";
 import { addInvite, cancelMeeting, createMeeting, markAttendance, removeInvite, updateMeeting } from "@/lib/data/meetings";
 import { type FormState, parseForm } from "@/lib/forms";
-import { awaySchema, declineSchema, hoursSchema, meetingSchema } from "@/lib/meetings/inputs";
+import { awaySchema, declineSchema, meetingSchema } from "@/lib/meetings/inputs";
 
 // Bound arguments reach the browser, so they are checked again here.
 const uuid = z.uuid();
@@ -56,19 +56,6 @@ export async function addInviteAction(meetingId: string, formData: FormData): Pr
 
 export async function removeInviteAction(meetingId: string, personId: number): Promise<void> {
   await removeInvite(await requireActor(), uuid.parse(meetingId), id.parse(personId));
-  refresh();
-}
-
-export async function logHoursAction(_: FormState, formData: FormData): Promise<FormState> {
-  const parsed = parseForm(hoursSchema, formData);
-  if (parsed.state) return parsed.state;
-  await logHours(await requireActor(), parsed.data);
-  refresh();
-  return null;
-}
-
-export async function deleteHoursAction(logId: string): Promise<void> {
-  await deleteHours(await requireActor(), uuid.parse(logId));
   refresh();
 }
 

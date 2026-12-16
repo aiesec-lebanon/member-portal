@@ -4,7 +4,8 @@ import { type Actor, Forbidden } from "@/lib/access/policy";
 import { resolveRights } from "@/lib/access/rights";
 import type { Grant } from "@/lib/access/roles";
 import { addAway, deleteAway, myAway } from "@/lib/data/away";
-import { decideHours, deleteHours, hoursSummary, hoursToConfirm, logHours } from "@/lib/data/hours";
+import { decideHours, hoursSummary, hoursToConfirm } from "@/lib/data/hours";
+import type { HourCategory } from "@/lib/generated/prisma/enums";
 import {
   addInvite,
   awaySoon,
@@ -173,12 +174,16 @@ describe("attendance", () => {
   });
 });
 
+// Hours members logged before ClickUp: still counted, and waiting ones can still be decided.
+const logged = (who: Actor, workedOn: string, hours: number, what: string, category: HourCategory) =>
+  t.prisma.hourLog.create({ data: { personId: who.personId, officeId: who.grants[0].officeId, function: who.grants[0].function, workedOn: new Date(workedOn), minutes: hours * 60, what, category } });
+
 describe("hours", () => {
   it("counts meetings attended and confirmed logs", async () => {
-    await logHours(marketer, { workedOn: "2026-12-05", hours: 2.5, what: "Sponsor calls", category: "PROJECT" });
-    await logHours(marketer, { workedOn: "2026-12-06", hours: 1, what: "Flyers", category: "EVENT" });
+    await logged(marketer, "2026-12-05", 2.5, "Sponsor calls", "PROJECT");
+    await logged(marketer, "2026-12-06", 1, "Flyers", "EVENT");
     const summary = (await hoursSummary(5, "26.27", now))!;
-    expect(summary).toMatchObject({ total: 2, fromMeetings: 2, confirmed: 0, pending: 3.5, rate: 100 });
+    expect(summary).toMatchObject({ total: 2, fromMeetings: 2, fromTasks: 0, logged: 0, pending: 3.5, rate: 100 });
   });
 
   it("goes to the member's team leader, the VP of their function, the LCP and people leads", async () => {
@@ -196,22 +201,13 @@ describe("hours", () => {
     await decideHours(marketingTl, calls.id, true, "ignored", now);
     await decideHours(lcp, flyers.id, false, "That was the event team.", now);
     await expect(decideHours(lcp, flyers.id, true, null, now)).rejects.toThrow(Forbidden);
-    await logHours(marketingTl, { workedOn: "2026-12-07", hours: 3, what: "Planning", category: "ADMIN" });
+    await logged(marketingTl, "2026-12-07", 3, "Planning", "ADMIN");
     const own = (await hoursToConfirm(lcp)).find((l) => l.what === "Planning")!;
     await expect(decideHours(marketingTl, own.id, true, null, now)).rejects.toThrow(Forbidden);
     const summary = (await hoursSummary(5, "26.27", now))!;
-    expect(summary).toMatchObject({ total: 4.5, confirmed: 2.5, pending: 0 });
+    expect(summary).toMatchObject({ total: 4.5, logged: 2.5, pending: 0 });
     expect(summary.logs.find((l) => l.what === "Flyers")).toMatchObject({ status: "DECLINED", note: "That was the event team.", decidedBy: "Nour Khalil" });
     expect(summary.logs.find((l) => l.what === "Sponsor calls")?.note).toBeNull();
-  });
-
-  it("lets members delete only their own pending hours", async () => {
-    await logHours(financer, { workedOn: "2026-12-08", hours: 1, what: "Budget", category: "ADMIN" });
-    const [mine] = (await hoursSummary(6, "26.27", now))!.logs;
-    await expect(deleteHours(marketer, mine.id)).rejects.toThrow(Forbidden);
-    await deleteHours(financer, mine.id);
-    const [confirmed] = (await hoursSummary(5, "26.27", now))!.logs.filter((l) => l.status === "CONFIRMED");
-    await expect(deleteHours(marketer, confirmed.id)).rejects.toThrow(Forbidden);
   });
 });
 

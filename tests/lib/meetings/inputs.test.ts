@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { awaySchema, hoursSchema, meetingSchema } from "@/lib/meetings/inputs";
+import { awaySchema, meetingSchema } from "@/lib/meetings/inputs";
 
 const meeting = (overrides: Record<string, string> = {}) => ({
   title: "General assembly",
@@ -59,15 +59,6 @@ describe("meetingSchema", () => {
     expect(errors({ repeat: "WEEKLY", ends: "ON", until: "2026-12-17" })).toEqual(["until"]);
     expect(errors({ repeat: "WEEKLY", ends: "ON", until: "2027-07-01" })).toEqual(["until"]);
     expect(meetingSchema.parse(meeting({ repeat: "WEEKLY", ends: "AFTER", times: "26" })).repeats).toHaveLength(25);
-  });
-});
-
-describe("hoursSchema", () => {
-  it("takes whole or half hours from 0.5 to 12", () => {
-    expect(hoursSchema.parse({ workedOn: "2026-12-10", hours: "2.5", what: "Sponsor calls", category: "PROJECT" }).hours).toBe(2.5);
-    for (const hours of ["0", "0.25", "12.5", "x"]) {
-      expect(hoursSchema.safeParse({ workedOn: "2026-12-10", hours, what: "Calls", category: "PROJECT" }).success).toBe(false);
-    }
   });
 });
 

@@ -56,7 +56,7 @@ export default async function YourDataPage(props: PageProps<"/app/privacy">) {
             <dd>The meetings you were expected at and whether you came.</dd>
             <dt>Hours</dt>
             <dd>
-              Hours you logged and who confirmed them. <Link href="/app/hours">Open</Link>
+              Your ClickUp tasks and their hours, hours you logged before, and who set or confirmed them. <Link href="/app/hours">Open</Link>
             </dd>
             <dt>Away days</dt>
             <dd>
@@ -102,6 +102,8 @@ export default async function YourDataPage(props: PageProps<"/app/privacy">) {
             <dd>
               What you wrote, your screenshot and your browser. <Link href="/app/bugs">Open</Link>
             </dd>
+            <dt>ClickUp</dt>
+            <dd>The email and name your ClickUp account uses, so your tasks reach you.</dd>
             <dt>Portal use</dt>
             <dd>Which parts of the portal you opened each day. Admins see totals only. It&apos;s in your download.</dd>
             <dt>Sign-ins</dt>
@@ -128,8 +130,8 @@ export default async function YourDataPage(props: PageProps<"/app/privacy">) {
           </h2>
           <p>
             We delete your details, sign-ins, checklists, exit survey answers, attendance, hours, away days, recognition, letters, check-in notes, pulse answers, goals, reviews, learning,
-            next-term plans, policy acceptances, your calendar link, problems you reported and your portal use, and sign you out. Your name, past roles and handovers stay in AIESEC in Lebanon&apos;s history. What you did for others,
-            such as reviews you wrote, meetings you planned or hours you confirmed, stays without your name, as do concerns you sent. Cases that involve you stay, for the
+            next-term plans, policy acceptances, your calendar link, problems you reported, your portal use and your ClickUp link, and sign you out. Your name, past roles and handovers stay in AIESEC in Lebanon&apos;s history. What you did for others,
+            such as reviews you wrote, meetings you planned or hours you set or confirmed, stays without your name, as do concerns you sent. Cases that involve you stay, for the
             safety of others.
           </p>
           {erasure ? (

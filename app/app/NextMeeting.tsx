@@ -10,12 +10,12 @@ import s from "./meetings/meetings.module.css";
 const part = (date: Date, options: Intl.DateTimeFormatOptions) => new Intl.DateTimeFormat("en-GB", { ...options, timeZone: TIME_ZONE }).format(date);
 const time = (date: Date) => part(date, { hour: "2-digit", minute: "2-digit", hourCycle: "h23" });
 
-export function NextMeeting({ meeting, toConfirm }: { meeting: Awaited<ReturnType<typeof nextMeeting>>; toConfirm: number }) {
-  if (!meeting && toConfirm === 0) return null;
+export function NextMeeting({ meeting, toConfirm, toSet }: { meeting: Awaited<ReturnType<typeof nextMeeting>>; toConfirm: number; toSet: number }) {
+  if (!meeting && toConfirm === 0 && toSet === 0) return null;
   return (
     <section className={`card max-w-3xl ${s.homeCard}`} aria-labelledby="next-meeting">
       <div className="card-head">
-        <h2 id="next-meeting">{meeting ? "Next meeting" : "Hours to confirm"}</h2>
+        <h2 id="next-meeting">{meeting ? "Next meeting" : "Your team's hours"}</h2>
         <Link href="/app/meetings" className="t-sm">
           All meetings
         </Link>
@@ -48,6 +48,13 @@ export function NextMeeting({ meeting, toConfirm }: { meeting: Awaited<ReturnTyp
             </a>
           </div>
         </div>
+      )}
+      {toSet > 0 && (
+        <p className={s.homeFoot}>
+          <Link href="/app/hours/tasks">
+            Set hours for delivered tasks ({toSet} waiting)
+          </Link>
+        </p>
       )}
       {toConfirm > 0 && (
         <p className={s.homeFoot}>

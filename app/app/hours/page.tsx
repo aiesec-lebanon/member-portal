@@ -1,35 +1,52 @@
-import { CalendarCheck, Clock, Hourglass, Sigma, Trash2 } from "lucide-react";
+import { CalendarCheck, Hourglass, ListChecks, Sigma, SquareArrowOutUpRight } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 
-import { ActionForm, SaveButton, SelectField, TextField } from "@/components/app/forms";
-import { buttonClass } from "@/components/ui/Button";
+import { ButtonLink, buttonClass } from "@/components/ui/Button";
 import { requireActor } from "@/lib/auth/server";
+import { taskUrl } from "@/lib/clickup/rules";
+import { myClickUp, tasksForHours } from "@/lib/data/clickup";
 import { hoursToConfirm, myHours } from "@/lib/data/hours";
-import { beirutDay, dayMonth, dayMonthUtc } from "@/lib/format";
+import { dayMonth, dayMonthUtc } from "@/lib/format";
 import { CATEGORIES, MARKS } from "@/lib/meetings/defaults";
 
-import { confirmHoursAction, declineHoursAction, deleteHoursAction, logHoursAction } from "../meetings/actions";
+import { confirmHoursAction, declineHoursAction } from "../meetings/actions";
 import s from "../meetings/meetings.module.css";
 
 export const metadata: Metadata = { title: "Hours" };
 
-const h = (hours: number) => `${hours.toLocaleString("en-GB", { maximumFractionDigits: 1 })} h`;
+const h = (hours: number) => `${hours.toLocaleString("en-GB", { maximumFractionDigits: 2 })} h`;
+const tasks = (n: number) => `${n} ${n === 1 ? "task" : "tasks"}`;
 const STATUS = { PENDING: ["Waiting", "tag-neutral"], CONFIRMED: ["Confirmed", "tag-success"], DECLINED: ["Declined", "tag-danger"] } as const;
+
+function TaskLink({ id, name }: { id: string; name: string }) {
+  return (
+    <a href={taskUrl(id)} target="_blank" rel="noopener noreferrer" className={s.taskLink}>
+      <strong>{name}</strong>
+      <SquareArrowOutUpRight className="ic" aria-hidden />
+      <span className="sr-only"> (opens ClickUp)</span>
+    </a>
+  );
+}
 
 export default async function HoursPage() {
   const actor = await requireActor();
-  const [mine, toConfirm] = await Promise.all([myHours(actor), hoursToConfirm(actor)]);
+  const [mine, toConfirm, clickup, team] = await Promise.all([myHours(actor), hoursToConfirm(actor), myClickUp(actor), tasksForHours(actor)]);
   if (!mine) return null;
   const now = new Date();
-  const today = beirutDay(now).toISOString().slice(0, 10);
+  const fromTasks = mine.logs.filter((l) => l.taskId !== null);
+  const logged = mine.logs.filter((l) => l.taskId === null);
+  const delivered = [...fromTasks.map((l) => ({ id: l.taskId!, name: l.what, on: l.workedOn, hours: l.hours })), ...clickup.waiting.map((w) => ({ id: w.id, name: w.name, on: w.doneOn, hours: null }))].sort(
+    (a, b) => b.on.getTime() - a.on.getTime(),
+  );
+  const teamMissing = team.missing.filter((t) => t.doneOn !== null).length;
 
   return (
     <>
       <div className="page-head">
         <div>
           <h1 className="t-title">Hours</h1>
-          <p className="t-muted">Term {mine.term}. Meetings you attend count on their own; log the rest of your work for your leader to confirm.</p>
+          <p className="t-muted">Term {mine.term}. Meetings you attend{clickup.connected && " and ClickUp tasks you deliver"} count on their own.</p>
         </div>
       </div>
 
@@ -40,6 +57,7 @@ export default async function HoursPage() {
             This term
           </span>
           <span className="value">{h(mine.total)}</span>
+          {mine.logged > 0 && <span className="foot">Includes {h(mine.logged)} logged before ClickUp</span>}
         </div>
         <div className="card stat-card">
           <span className="label">
@@ -51,26 +69,42 @@ export default async function HoursPage() {
         </div>
         <div className="card stat-card">
           <span className="label">
-            <Clock className="ic" aria-hidden />
-            Logged and confirmed
+            <ListChecks className="ic" aria-hidden />
+            From tasks
           </span>
-          <span className="value">{h(mine.confirmed)}</span>
+          <span className="value">{h(mine.fromTasks)}</span>
+          {fromTasks.length > 0 && <span className="foot">{tasks(fromTasks.length)} delivered</span>}
         </div>
         <div className="card stat-card">
           <span className="label">
             <Hourglass className="ic" aria-hidden />
-            Waiting
+            Waiting for hours
           </span>
-          <span className="value">{h(mine.pending)}</span>
+          <span className="value">{tasks(clickup.waiting.length)}</span>
+          {mine.pending > 0 && <span className="foot">and {h(mine.pending)} logged</span>}
         </div>
       </div>
 
       <div className={s.hoursGrid}>
         <div className={s.side}>
+          {team.missing.length + team.set.length > 0 && (
+            <section className="card" aria-labelledby="team">
+              <div className="card-head">
+                <h2 id="team">Your team&apos;s tasks</h2>
+              </div>
+              <div className={s.teamBody}>
+                <p>{teamMissing === 0 ? "Every delivered task has its hours." : `${tasks(teamMissing)} delivered and waiting for you to set hours.`}</p>
+                <ButtonLink href="/app/hours/tasks" variant={teamMissing === 0 ? "secondary" : "primary"} size="sm">
+                  Set hours
+                </ButtonLink>
+              </div>
+            </section>
+          )}
+
           {toConfirm.length > 0 && (
             <section className="card" aria-labelledby="confirm">
               <div className="card-head">
-                <h2 id="confirm">To confirm</h2>
+                <h2 id="confirm">Logged hours to confirm</h2>
                 <span className="t-sm t-muted">{toConfirm.length}</span>
               </div>
               <ul className={s.entries}>
@@ -109,34 +143,43 @@ export default async function HoursPage() {
             </section>
           )}
 
-          <section className="card" aria-labelledby="log">
-            <div className="card-head">
-              <h2 id="log">Log hours</h2>
-            </div>
-            <ActionForm action={logHoursAction} className={s.cardBody}>
-              <div className={s.row2}>
-                <TextField name="workedOn" label="Day" type="date" required value={today} />
-                <TextField name="hours" label="Hours" type="number" inputMode="decimal" step="0.5" min="0.5" required value="1" />
+          {clickup.connected && (
+            <section className="card" aria-labelledby="tasks">
+              <div className="card-head">
+                <h2 id="tasks">Delivered tasks</h2>
               </div>
-              <TextField name="what" label="What you did" max={300} required value="" />
-              <SelectField name="category" label="Kind of work" value="PROJECT" options={Object.entries(CATEGORIES).map(([value, label]) => ({ value, label }))} />
-              <div>
-                <SaveButton>Log hours</SaveButton>
-              </div>
-            </ActionForm>
-          </section>
+              {!clickup.linked ? (
+                <p className={s.empty}>
+                  Your ClickUp tasks show here once ClickUp knows it&apos;s you. It looks for {clickup.email ? <strong>{clickup.email}</strong> : "the email on your profile"}, so use the same email in both, or ask an
+                  admin to link your ClickUp account. <Link href="/app/profile/details">Your details</Link>
+                </p>
+              ) : delivered.length === 0 ? (
+                <p className={s.empty}>No delivered tasks yet this term.</p>
+              ) : (
+                <ul className={s.entries}>
+                  {delivered.map((t) => (
+                    <li key={t.id}>
+                      <div>
+                        <TaskLink id={t.id} name={t.name} />
+                        <span>Delivered {dayMonthUtc(t.on)}</span>
+                      </div>
+                      {t.hours === null ? <span className="tag tag-neutral">Waiting for hours</span> : <span className="tag tag-success">{h(t.hours)}</span>}
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </section>
+          )}
         </div>
 
         <div className={s.side}>
-          <section className="card" aria-labelledby="logged">
-            <div className="card-head">
-              <h2 id="logged">Logged</h2>
-            </div>
-            {mine.logs.length === 0 ? (
-              <p className={s.empty}>Nothing logged this term.</p>
-            ) : (
+          {logged.length > 0 && (
+            <section className="card" aria-labelledby="logged">
+              <div className="card-head">
+                <h2 id="logged">Logged before ClickUp</h2>
+              </div>
               <ul className={s.entries}>
-                {mine.logs.map((l) => (
+                {logged.map((l) => (
                   <li key={l.id}>
                     <div>
                       <strong>
@@ -148,21 +191,12 @@ export default async function HoursPage() {
                         {l.note && `: ${l.note}`}
                       </span>
                     </div>
-                    {l.status === "PENDING" ? (
-                      <form action={deleteHoursAction.bind(null, l.id)} className={s.decide}>
-                        <span className="tag tag-neutral">Waiting</span>
-                        <button type="submit" className={buttonClass({ variant: "ghost", size: "sm", icon: true })} aria-label={`Delete: ${l.what}`} title="Delete">
-                          <Trash2 className="ic" aria-hidden />
-                        </button>
-                      </form>
-                    ) : (
-                      <span className={`tag ${STATUS[l.status][1]}`}>{STATUS[l.status][0]}</span>
-                    )}
+                    <span className={`tag ${STATUS[l.status][1]}`}>{STATUS[l.status][0]}</span>
                   </li>
                 ))}
               </ul>
-            )}
-          </section>
+            </section>
+          )}
 
           <section className="card" aria-labelledby="meetings">
             <div className="card-head">
@@ -186,7 +220,11 @@ export default async function HoursPage() {
                         {m.hours > 0 && ` · ${h(m.hours)}`}
                       </span>
                     </div>
-                    {m.mark ? <span className={`tag ${m.mark === "ABSENT" ? "tag-danger" : m.mark === "EXCUSED" ? "tag-neutral" : m.mark === "LATE" ? "tag-warning" : "tag-success"}`}>{MARKS[m.mark]}</span> : <span className="t-sm t-muted">{m.startsAt > now ? "Coming up" : "Not marked"}</span>}
+                    {m.mark ? (
+                      <span className={`tag ${m.mark === "ABSENT" ? "tag-danger" : m.mark === "EXCUSED" ? "tag-neutral" : m.mark === "LATE" ? "tag-warning" : "tag-success"}`}>{MARKS[m.mark]}</span>
+                    ) : (
+                      <span className="t-sm t-muted">{m.startsAt > now ? "Coming up" : "Not marked"}</span>
+                    )}
                   </li>
                 ))}
               </ul>

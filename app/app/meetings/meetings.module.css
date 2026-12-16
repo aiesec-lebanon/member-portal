@@ -68,6 +68,11 @@
 .decide { display: flex; align-items: flex-start; justify-content: flex-end; gap: 8px; }
 .decide details[open] { display: grid; justify-items: end; gap: 8px; }
 .decide input { width: 180px; }
+.taskLink { display: inline-flex; align-items: baseline; gap: 6px; color: var(--text); text-decoration: none; }
+.taskLink:hover strong { text-decoration: underline; }
+.taskLink .ic { flex: none; width: 14px; height: 14px; color: var(--text-muted); transform: translateY(2px); }
+.teamBody { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; padding: 4px 24px 20px; }
+.teamBody p { margin: 0; color: var(--text-muted); }
 
 @media (max-width: 960px) {
   .layout, .detailGrid, .hoursGrid { grid-template-columns: minmax(0, 1fr); }

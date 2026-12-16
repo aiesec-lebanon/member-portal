@@ -1,17 +1,13 @@
 import "server-only";
 
-import { MC_OFFICE_ID } from "@/lib/access/offices";
 import { type Actor, can, Forbidden } from "@/lib/access/policy";
 import { db } from "@/lib/db";
 import { termOf } from "@/lib/format";
-import type { HourCategory } from "@/lib/generated/prisma/enums";
 import { attendanceRate, attended, meetingHours, termBounds } from "@/lib/meetings/rules";
-
-export type HoursInput = { workedOn: string; hours: number; what: string; category: HourCategory };
 
 const round = (hours: number) => Math.round(hours * 10) / 10;
 
-// Meetings attended count their length; logged hours count once a leader confirms them.
+// Meetings attended count their length; delivered ClickUp tasks and logged hours count once confirmed.
 export async function hoursSummary(personId: number, term: string, now = new Date()) {
   const bounds = termBounds(term);
   if (!bounds) return null;
@@ -28,18 +24,21 @@ export async function hoursSummary(personId: number, term: string, now = new Dat
     }),
   ]);
   const meetingTotal = invites.filter((i) => attended(i.mark)).reduce((sum, i) => sum + meetingHours(i.meeting.startsAt, i.meeting.endsAt), 0);
-  const confirmed = logs.filter((l) => l.status === "CONFIRMED").reduce((sum, l) => sum + l.minutes / 60, 0);
-  const pending = logs.filter((l) => l.status === "PENDING").reduce((sum, l) => sum + l.minutes / 60, 0);
+  const sum = (rows: typeof logs) => rows.reduce((total, l) => total + l.minutes / 60, 0);
+  const confirmed = logs.filter((l) => l.status === "CONFIRMED");
+  const pending = sum(logs.filter((l) => l.status === "PENDING"));
   return {
     term,
-    total: round(meetingTotal + confirmed),
+    total: round(meetingTotal + sum(confirmed)),
     fromMeetings: round(meetingTotal),
-    confirmed: round(confirmed),
+    fromTasks: round(sum(confirmed.filter((l) => l.taskId !== null))),
+    logged: round(sum(confirmed.filter((l) => l.taskId === null))),
     pending: round(pending),
     rate: attendanceRate(invites.filter((i) => i.meeting.startsAt <= now).map((i) => i.mark)),
     meetings: invites.map((i) => ({ ...i.meeting, mark: i.mark, hours: attended(i.mark) ? meetingHours(i.meeting.startsAt, i.meeting.endsAt) : 0 })),
     logs: logs.map((l) => ({
       id: l.id,
+      taskId: l.taskId,
       workedOn: l.workedOn,
       hours: l.minutes / 60,
       what: l.what,
@@ -66,29 +65,6 @@ export async function lifetimeHours(personId: number) {
 
 export async function myHours(actor: Actor, now = new Date()) {
   return hoursSummary(actor.personId, termOf(now), now);
-}
-
-// Logged against the member's position now: an LC role before an MC one.
-export async function logHours(actor: Actor, input: HoursInput): Promise<void> {
-  if (actor.standing !== "current") throw new Forbidden();
-  const grant = actor.grants.find((g) => g.officeId !== MC_OFFICE_ID) ?? actor.grants[0];
-  if (!grant) throw new Forbidden();
-  await db().hourLog.create({
-    data: {
-      personId: actor.personId,
-      officeId: grant.officeId,
-      function: grant.function,
-      workedOn: new Date(input.workedOn),
-      minutes: Math.round(input.hours * 60),
-      what: input.what,
-      category: input.category,
-    },
-  });
-}
-
-export async function deleteHours(actor: Actor, id: string): Promise<void> {
-  const { count } = await db().hourLog.deleteMany({ where: { id, personId: actor.personId, status: "PENDING" } });
-  if (count === 0) throw new Forbidden();
 }
 
 // Hours waiting for this leader: their team, their function, or the whole committee for presidents and people leads.
