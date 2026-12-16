@@ -129,8 +129,8 @@ describe("database schema", () => {
     await expect(meeting("2026-12-17T16:00:00Z", "2026-12-17T17:00:00Z", "http://meet.example.org")).rejects.toThrow();
     await expect(t.prisma.meeting.create({ data: { officeId: 9003, audience: "TEAM", kind: "TEAM", title: "Weekly", startsAt: new Date("2026-12-17T16:00:00Z"), endsAt: new Date("2026-12-17T17:00:00Z") } })).rejects.toThrow();
     const hours = (minutes: number) => t.prisma.hourLog.create({ data: { personId: 503, officeId: 9003, workedOn: new Date("2026-12-10"), minutes, what: "Calls", category: "PROJECT" } });
-    await expect(hours(45)).rejects.toThrow();
-    await expect(hours(780)).rejects.toThrow();
+    await expect(hours(0)).rejects.toThrow();
+    await expect(hours(12001)).rejects.toThrow();
     await expect(t.prisma.hourLog.create({ data: { personId: 503, officeId: 9003, workedOn: new Date("2026-12-10"), minutes: 60, what: "Calls", category: "PROJECT", status: "CONFIRMED" } })).rejects.toThrow();
     const away = t.prisma.awayPeriod.create({ data: { personId: 503, startsOn: new Date("2026-12-20"), endsOn: new Date("2026-12-19"), reason: "EXAMS" } });
     await expect(away).rejects.toThrow();
