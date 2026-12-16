@@ -73,7 +73,7 @@ export default async function HoursPage() {
             From tasks
           </span>
           <span className="value">{h(mine.fromTasks)}</span>
-          {fromTasks.length > 0 && <span className="foot">{tasks(fromTasks.length)} delivered</span>}
+          {fromTasks.length > 0 && <span className="foot">{tasks(fromTasks.length)} with hours</span>}
         </div>
         <div className="card stat-card">
           <span className="label">
