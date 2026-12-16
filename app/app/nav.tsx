@@ -18,6 +18,7 @@ import {
   Inbox,
   KeyRound,
   LifeBuoy,
+  ListChecks,
   Megaphone,
   MessageSquareWarning,
   NotebookPen,
@@ -75,6 +76,7 @@ export function navFor(actor: Actor, { toScore = 0, newBugs = 0, viewAs = false 
   if (can(actor, { action: "access.edit" })) admin.push({ href: "/app/admin/access", label: "Access", icon: <KeyRound className="ic" aria-hidden /> });
   if (can(actor, { action: "platform.manage" })) {
     admin.push({ href: "/app/admin/sync", label: "Member sync", icon: <RefreshCw className="ic" aria-hidden /> });
+    admin.push({ href: "/app/admin/clickup", label: "ClickUp", icon: <ListChecks className="ic" aria-hidden /> });
     admin.push({ href: "/app/admin/bugs", label: "Bug reports", icon: <Bug className="ic" aria-hidden />, count: newBugs, counted: "new" });
     admin.push({ href: "/app/admin/usage", label: "Usage", icon: <Activity className="ic" aria-hidden /> });
   }

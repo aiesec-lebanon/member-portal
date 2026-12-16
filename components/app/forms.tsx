@@ -102,6 +102,7 @@ export function TextField({
   max,
   long,
   required,
+  hideLabel,
   type = "text",
   ...extra
 }: FieldProps & {
@@ -109,7 +110,9 @@ export function TextField({
   max?: number;
   long?: boolean;
   required?: boolean;
-  type?: "text" | "email" | "date" | "tel" | "url" | "datetime-local" | "time" | "number";
+  /** For a field whose row already names it, as in a table. */
+  hideLabel?: boolean;
+  type?: "text" | "email" | "date" | "tel" | "url" | "datetime-local" | "time" | "number" | "password";
   autoComplete?: string;
   inputMode?: "numeric" | "decimal" | "email" | "tel";
   placeholder?: string;
@@ -129,7 +132,9 @@ export function TextField({
   };
   return (
     <div className={cn("field", error && "is-error", className)}>
-      <label htmlFor={id}>{label}</label>
+      <label htmlFor={id} className={hideLabel ? "sr-only" : undefined}>
+        {label}
+      </label>
       {long ? <textarea className="textarea" rows={4} {...props} /> : <input className="input" type={type} {...props} />}
       <Message id={id} hint={hint} error={error} />
     </div>
@@ -145,17 +150,21 @@ export function SelectField({
   options,
   groups = [],
   required,
+  hideLabel,
 }: FieldProps & {
   value: string;
   options: { value: string; label: string }[];
   // Option groups follow the plain options.
   groups?: { label: string; options: { value: string; label: string }[] }[];
   required?: boolean;
+  hideLabel?: boolean;
 }) {
   const { id, error, typed, describedBy } = useField(name, hint);
   return (
     <div className={cn("field", error && "is-error", className)}>
-      <label htmlFor={id}>{label}</label>
+      <label htmlFor={id} className={hideLabel ? "sr-only" : undefined}>
+        {label}
+      </label>
       <select
         // React's form reset ignores a changed defaultValue on a select, so remount it.
         key={typed ?? value}

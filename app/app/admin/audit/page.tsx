@@ -64,6 +64,10 @@ const ACTIONS: Record<AuditAction, string> = {
   "calendar.unlink": "Turned off their calendar link",
   "sync.run": "Ran the member sync",
   "bug.status": "Changed a bug report's status",
+  "clickup.account": "Saved or removed a ClickUp token",
+  "clickup.list": "Connected, edited or removed a ClickUp list",
+  "clickup.link": "Linked a ClickUp person to a member",
+  "clickup.sync": "Ran the ClickUp sync",
 };
 const TARGETS: Record<string, string> = {
   person: "Person",

@@ -30,6 +30,7 @@ export const FEATURES = {
   "admin/audit": "Audit log",
   "admin/sync": "Member sync",
   "admin/bugs": "Bug reports",
+  "admin/clickup": "ClickUp",
   "admin/usage": "Usage",
 } as const;
 
