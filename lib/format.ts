@@ -107,3 +107,12 @@ export function birthdayWithAge(birthday: Date, today: Date): string {
     today.getUTCMonth() > birthday.getUTCMonth() || (today.getUTCMonth() === birthday.getUTCMonth() && today.getUTCDate() >= birthday.getUTCDate());
   return `${date} (${today.getUTCFullYear() - birthday.getUTCFullYear() - (hadBirthday ? 0 : 1)})`;
 }
+
+// Event days in Beirut: "5 Mar 2027", "5 to 7 Mar 2027" or "30 Mar to 2 Apr 2027".
+export function dayRange(start: Date, end: Date): string {
+  const f = (d: Date, options: Intl.DateTimeFormatOptions) => new Intl.DateTimeFormat("en-GB", { ...options, timeZone: TIME_ZONE }).format(d);
+  const full = (d: Date) => f(d, { day: "numeric", month: "short", year: "numeric" });
+  if (full(start) === full(end)) return full(start);
+  if (f(start, { month: "short", year: "numeric" }) === f(end, { month: "short", year: "numeric" })) return `${f(start, { day: "numeric" })} to ${full(end)}`;
+  return f(start, { year: "numeric" }) === f(end, { year: "numeric" }) ? `${f(start, { day: "numeric", month: "short" })} to ${full(end)}` : `${full(start)} to ${full(end)}`;
+}

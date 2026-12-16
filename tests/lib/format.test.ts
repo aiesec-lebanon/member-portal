@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { birthdayWithAge, dateAndTime, dayTime, firstName, functionName, greeting, initials, monthYear, officeLabel, publicOfficeLabel, roleDates, shortDate, shortDateTime, termOf, titleNamesTeam } from "@/lib/format";
+import { birthdayWithAge, dateAndTime, dayRange, dayTime, firstName, functionName, greeting, initials, monthYear, officeLabel, publicOfficeLabel, roleDates, shortDate, shortDateTime, termOf, titleNamesTeam } from "@/lib/format";
 
 describe("format", () => {
   it.each([
@@ -81,5 +81,15 @@ describe("format", () => {
     expect(birthdayWithAge(new Date("2005-03-14"), today)).toBe("14 March 2005 (21)");
     expect(birthdayWithAge(new Date("2005-12-11"), today)).toBe("11 December 2005 (21)");
     expect(birthdayWithAge(new Date("2005-12-12"), today)).toBe("12 December 2005 (20)");
+  });
+});
+
+describe("dayRange", () => {
+  it("names one day, days in a month, and days across months and years in Beirut", () => {
+    expect(dayRange(new Date("2027-03-05T14:00:00Z"), new Date("2027-03-05T19:00:00Z"))).toBe("5 Mar 2027");
+    expect(dayRange(new Date("2027-03-05T14:00:00Z"), new Date("2027-03-07T12:00:00Z"))).toBe("5 to 7 Mar 2027");
+    expect(dayRange(new Date("2027-03-30T14:00:00Z"), new Date("2027-04-02T12:00:00Z"))).toBe("30 Mar to 2 Apr 2027");
+    expect(dayRange(new Date("2026-12-30T14:00:00Z"), new Date("2027-01-02T12:00:00Z"))).toBe("30 Dec 2026 to 2 Jan 2027");
+    expect(dayRange(new Date("2027-03-05T22:30:00Z"), new Date("2027-03-05T23:30:00Z"))).toBe("6 Mar 2027");
   });
 });

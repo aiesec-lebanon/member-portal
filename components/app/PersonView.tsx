@@ -3,6 +3,7 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 
 import { Badges } from "@/components/app/Badges";
+import { EventHistory, type JourneyEvent } from "@/components/app/EventHistory";
 import { RoleHistory } from "@/components/app/RoleHistory";
 import { ButtonLink } from "@/components/ui/Button";
 import type { PersonDetailsView, PersonPrivate, PersonProfile } from "@/lib/data/profile";
@@ -128,6 +129,7 @@ export function PersonView({
   editable = false,
   saved = false,
   badges = [],
+  events = [],
   children,
 }: {
   person: PersonProfile;
@@ -136,6 +138,7 @@ export function PersonView({
   editable?: boolean;
   saved?: boolean;
   badges?: Badge[];
+  events?: JourneyEvent[];
   // More cards under the role history, such as recognition.
   children?: ReactNode;
 }) {
@@ -190,6 +193,7 @@ export function PersonView({
             </div>
             <RoleHistory positions={person.positions} />
           </section>
+          <EventHistory events={events} self={self} />
           <Badges badges={badges} share={self} />
           {children}
         </div>

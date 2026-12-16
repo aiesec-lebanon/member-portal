@@ -10,6 +10,7 @@ import { requireActor } from "@/lib/auth/server";
 import { badgesOf } from "@/lib/data/badges";
 import { personCases } from "@/lib/data/cases";
 import { personCheckIns } from "@/lib/data/checkins";
+import { eventsOf } from "@/lib/data/events";
 import { growthSummary } from "@/lib/data/growth-summary";
 import { personPolicies } from "@/lib/data/policies";
 import { getPersonProfile } from "@/lib/data/profile";
@@ -35,8 +36,9 @@ export default async function PersonPage(props: PageProps<"/app/people/[id]">) {
     throw error;
   });
   if (!person) notFound();
-  const [badges, recognition, groups, checkIns, growth, policies, cases] = await Promise.all([
+  const [badges, events, recognition, groups, checkIns, growth, policies, cases] = await Promise.all([
     badgesOf(personId),
+    eventsOf(actor, personId),
     personRecognition(actor, personId),
     recognisable(actor),
     personCheckIns(actor, personId),
@@ -55,7 +57,7 @@ export default async function PersonPage(props: PageProps<"/app/people/[id]">) {
     </nav>
   );
   return (
-    <PersonView person={person} crumbs={crumbs} badges={badges}>
+    <PersonView person={person} crumbs={crumbs} badges={badges} events={events}>
       {(recognition.length > 0 || canRecognise) && (
         <section className="card" aria-labelledby="recognition">
           <div className="card-head">
