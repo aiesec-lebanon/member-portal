@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 
-import { signInAs, syncFromGis } from "./helpers";
+import { expectAccessible, signInAs, syncFromGis } from "./helpers";
 
 test.describe.configure({ mode: "serial" });
 
@@ -36,6 +36,8 @@ test("an admin connects ClickUp and links who didn't match", async ({ page, requ
   await lea.getByRole("button", { name: "Link" }).click();
   await expect(people.getByLabel("Member for lea@example.org")).toHaveCount(0);
   await expect(people.getByText("Linked people (2)")).toBeVisible();
+  await expectAccessible(page, "/app/admin/clickup");
+  await expectAccessible(page, "/app/admin/clickup/901");
 });
 
 test("a team leader sets hours on their team's delivered tasks", async ({ page, request }) => {
@@ -57,6 +59,8 @@ test("a team leader sets hours on their team's delivered tasks", async ({ page, 
   const set = page.getByRole("region", { name: "Hours set" });
   await expect(set).toContainText("Instagram posts for recruitment week");
   await expect(page.getByLabel("Hours for Test Member, Flyers for the info session")).toHaveValue("2.5");
+  await expectAccessible(page, "/app/hours/tasks?show=set");
+  await expectAccessible(page, "/app/hours/tasks");
 });
 
 test("the member sees their delivered tasks and the hours they brought", async ({ page, request }) => {
@@ -68,4 +72,5 @@ test("the member sees their delivered tasks and the hours they brought", async (
   await expect(tasks).toContainText("1.5 h");
   await expect(page.getByText("4 h", { exact: true }).first()).toBeVisible();
   await expect(page.getByRole("link", { name: /Log hours/ })).toHaveCount(0);
+  await expectAccessible(page, "/app/hours");
 });

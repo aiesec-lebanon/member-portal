@@ -1,24 +1,13 @@
 import AxeBuilder from "@axe-core/playwright";
-import { expect, type Page, test } from "@playwright/test";
+import { expect, test } from "@playwright/test";
 
-import { application, deliver, signInAs, syncFromGis } from "./helpers";
+import { application, deliver, expectAccessible, signInAs, syncFromGis } from "./helpers";
 
 const VIEWS = [
   { name: "light", colorScheme: "light", viewport: { width: 1440, height: 900 } },
   { name: "dark", colorScheme: "dark", viewport: { width: 1440, height: 900 } },
   { name: "phone", colorScheme: "light", viewport: { width: 390, height: 844 } },
 ] as const;
-
-async function expectAccessible(page: Page, path: string) {
-  const response = await page.goto(path);
-  expect(response?.status(), `${path} failed`).toBeLessThan(500);
-  await page.waitForLoadState("networkidle");
-  const { violations } = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"]).analyze();
-  const found = violations.map((v) => `${path} ${v.id}: ${v.nodes.map((n) => n.target.join(" ")).join(" | ")}`);
-  expect(found).toEqual([]);
-  const width = await page.evaluate(() => document.documentElement.scrollWidth);
-  expect(width, `${path} scrolls sideways`).toBeLessThanOrEqual(page.viewportSize()!.width);
-}
 
 test.beforeAll(async ({ request }) => {
   await syncFromGis(request);
