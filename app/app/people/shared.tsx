@@ -7,7 +7,7 @@ export const toInt = (value: string | undefined) => (value && /^\d+$/.test(value
 
 export function ViewSwitch({ current }: { current: "teams" | "list" }) {
   return (
-    <nav className="pill-nav" aria-label="View">
+    <nav className="segmented" aria-label="View">
       <Link href="/app/people" aria-current={current === "teams" ? "page" : undefined}>
         Teams
       </Link>
