@@ -67,6 +67,17 @@ describe("person.read", () => {
     expect(can(actor(grant("MCVP", MC, "Finance")), read(aubMember))).toBe(false);
   });
 
+  it("lets other MCVPs open their MC team, team leaders and their teams included", () => {
+    const mcFinance: PersonScope = { personId: 5, positions: [{ officeId: MC, function: "Finance" }] };
+    const mcMarketer: PersonScope = { personId: 6, positions: [{ officeId: MC, function: "Marketing" }] };
+    const lauFinance: PersonScope = { personId: 7, positions: [{ officeId: LAU, function: "Finance" }] };
+    expect(can(actor(grant("MCVP", MC, "Finance")), read(mcFinance))).toBe(true);
+    expect(can(actor(grant("MCVP", MC, "Finance")), read(mcMarketer))).toBe(false);
+    expect(can(actor(grant("MCVP", MC, "Finance")), read(lauFinance))).toBe(false);
+    expect(can(actor(grant("MCVP", MC, "Finance")), { action: "person.signin", person: mcFinance })).toBe(true);
+    expect(can(actor(grant("MCVP", MC, "Finance")), { action: "person.private", person: mcFinance })).toBe(false);
+  });
+
   it("gives platform admins and the DPO no people data", () => {
     expect(can(actor(grant("PLATFORM_ADMIN", MC), grant("DPO", MC)), read(lauMarketer))).toBe(false);
   });

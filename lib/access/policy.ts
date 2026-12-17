@@ -67,13 +67,14 @@ export function memberOffices(actor: Actor): number[] {
 
 export const hasDirectory = (actor: Actor) => isDirectoryLeader(actor) || memberOffices(actor).length > 0;
 
+// VPs see their team and their team leaders' teams: their function in their committee.
 function canReadPerson(actor: Actor, person: PersonScope): boolean {
   if (person.personId === actor.personId) return true;
   return actor.grants.some((g) => {
-    if (g.tier === "MCVP") return isPeopleFunction(g.function);
+    if (g.tier === "MCVP" && isPeopleFunction(g.function)) return true;
     const inOffice = person.positions.filter((p) => p.officeId === g.officeId);
     if (g.tier === "LCP") return inOffice.length > 0;
-    if (g.tier === "LCVP") {
+    if (g.tier === "LCVP" || g.tier === "MCVP") {
       return inOffice.some((p) => isPeopleFunction(g.function) || (norm(g.function) !== "" && norm(p.function) === norm(g.function)));
     }
     return false;
