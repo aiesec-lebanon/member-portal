@@ -147,7 +147,10 @@ createServer(async (req, res) => {
     return res.end("ok");
   }
   if (url.pathname === "/oauth/authorize") {
-    const back = new URL(url.searchParams.get("redirect_uri") ?? "");
+    const redirect = url.searchParams.get("redirect_uri");
+    // The status page checks sign-in with a bare request, as a browser never would.
+    if (!redirect) return res.writeHead(400).end();
+    const back = new URL(redirect);
     back.searchParams.set("state", url.searchParams.get("state") ?? "");
     if (scenario === "cancel") back.searchParams.set("error", "access_denied");
     else back.searchParams.set("code", `code-${scenario}`);
