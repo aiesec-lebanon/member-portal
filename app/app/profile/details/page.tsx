@@ -46,12 +46,11 @@ export default async function DetailsPage() {
         <div>
           <h1 className="t-title">Your details</h1>
           <p className="sub">All optional. We filled in what EXPA has. Changes here don&apos;t update EXPA.</p>
+          <p className={styles.who}>
+            <ShieldCheck className="ic" aria-hidden />
+            Seen only by your LCP, the MCP, your team&apos;s VP and the MXP VPs.
+          </p>
         </div>
-      </div>
-
-      <div className={cn("card", styles.who)}>
-        <ShieldCheck className="ic" aria-hidden />
-        <p>Seen only by your LCP, the MCP, your team&apos;s VP and the MXP VPs.</p>
       </div>
 
       <section className="card card-pad" aria-label="Your details">
@@ -74,21 +73,19 @@ export default async function DetailsPage() {
             </div>
           </FormSection>
           <FormSection title="Studies">
-            <SelectField
-              name="university"
-              label="University"
-              value={university}
-              options={[
-                { value: "", label: "Choose your university" },
-                ...universities.map((u) => ({ value: u.id, label: u.note ? `${u.title} (${u.note})` : u.title })),
-                { value: OTHER_UNIVERSITY, label: "Other" },
-              ]}
-            />
-            <div className={styles.other}>
-              <TextField name="universityOther" label="University name" value={d?.universityOther ?? ""} max={120} />
-            </div>
-            <div className={styles.pair}>
-              <TextField name="fieldOfStudy" label="Field of study" value={d?.fieldOfStudy ?? ""} max={100} />
+            <div className={styles.three}>
+              <div className={styles.wide}>
+                <SelectField
+                  name="university"
+                  label="University"
+                  value={university}
+                  options={[
+                    { value: "", label: "Choose your university" },
+                    ...universities.map((u) => ({ value: u.id, label: u.note ? `${u.title} (${u.note})` : u.title })),
+                    { value: OTHER_UNIVERSITY, label: "Other" },
+                  ]}
+                />
+              </div>
               <SelectField
                 name="graduationYear"
                 label="Graduation year"
@@ -96,6 +93,12 @@ export default async function DetailsPage() {
                 hint="Expected, if still studying"
                 options={[{ value: "", label: "Choose a year" }, ...[...years].sort().map((y) => ({ value: String(y), label: String(y) }))]}
               />
+              <div className={cn(styles.wide, styles.other)}>
+                <TextField name="universityOther" label="University name" value={d?.universityOther ?? ""} max={120} />
+              </div>
+              <div className={styles.wide}>
+                <TextField name="fieldOfStudy" label="Field of study" value={d?.fieldOfStudy ?? ""} max={100} />
+              </div>
             </div>
           </FormSection>
           <FormSection title="Emergency contact" hint="Who we call if something happens at an AIESEC event. Let them know. Only presidents and MXP VPs see it.">

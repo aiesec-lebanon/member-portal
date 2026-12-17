@@ -1,10 +1,8 @@
-.who { display: flex; gap: 14px; align-items: center; padding: 14px 22px; margin-bottom: 16px; }
-.who > :global(.ic) { width: 22px; height: 22px; flex: none; color: var(--primary-text); }
-.who p { font-size: 15px; color: var(--text-muted); }
-.who strong { color: var(--text); }
+.who { display: flex; gap: 8px; align-items: center; margin-top: 8px; font-size: 14px; color: var(--text-muted); }
+.who > :global(.ic) { width: 18px; height: 18px; flex: none; color: var(--primary-text); }
 .form :global(.alert) { margin-bottom: 24px; }
-.pair { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
 .three { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+.wide { grid-column: span 2; display: grid; }
 /* The name box only matters once Other is picked. */
 .other { display: none; }
 .form:has(select[name="university"] option[value="other"]:checked) .other { display: grid; }
@@ -12,5 +10,6 @@
   .three { grid-template-columns: 1fr 1fr; }
 }
 @media (max-width: 640px) {
-  .pair, .three { grid-template-columns: 1fr; }
+  .three { grid-template-columns: 1fr; }
+  .wide { grid-column: auto; }
 }
