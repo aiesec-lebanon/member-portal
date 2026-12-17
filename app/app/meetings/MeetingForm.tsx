@@ -1,6 +1,7 @@
 "use client";
 
 import { Video } from "lucide-react";
+import Link from "next/link";
 import { useState } from "react";
 
 import { ActionForm, ChoiceField, FormSection, SaveButton, SelectField, TextField } from "@/components/app/forms";
@@ -34,9 +35,10 @@ type Props = {
   repeatable?: boolean;
   laterInSeries?: boolean;
   submit: string;
+  cancel: string;
 };
 
-export function MeetingForm({ action, values, teams, fixedAudience, repeatable, laterInSeries, submit }: Props) {
+export function MeetingForm({ action, values, teams, fixedAudience, repeatable, laterInSeries, submit, cancel }: Props) {
   const [audience, setAudience] = useState(values.audience);
   const [repeat, setRepeat] = useState("NONE");
   const [ends, setEnds] = useState("AFTER");
@@ -152,6 +154,9 @@ export function MeetingForm({ action, values, teams, fixedAudience, repeatable, 
       </FormSection>
       <div className="form-actions">
         <SaveButton>{submit}</SaveButton>
+        <Link href={cancel} className={buttonClass({ variant: "ghost" })}>
+          Cancel
+        </Link>
       </div>
     </ActionForm>
   );

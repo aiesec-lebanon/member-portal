@@ -39,6 +39,7 @@ export default async function EditMeetingPage(props: PageProps<"/app/meetings/[i
         fixedAudience={expected}
         laterInSeries={Boolean(meeting.series && meeting.series.number < meeting.series.of)}
         submit="Save changes"
+        cancel={`/app/meetings/${meeting.id}`}
       />
     </>
   );

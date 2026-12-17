@@ -31,7 +31,7 @@ export default async function EditEventPage(props: PageProps<"/app/events/[id]/e
           <h1 className="t-title">Edit event</h1>
         </div>
       </div>
-      <EventForm action={updateEventAction.bind(null, event.id)} values={formValues(event)} hosts={hosts} submit="Save changes" />
+      <EventForm action={updateEventAction.bind(null, event.id)} values={formValues(event)} hosts={hosts} submit="Save changes" cancel={`/app/events/${event.id}`} />
     </>
   );
 }

@@ -39,6 +39,7 @@ export default async function NewEventPage(props: PageProps<"/app/events/new">) 
         values={{ title: "", kind: "SOCIAL", officeId: String(host.id), date: "", from: "18:00", endDate: "", to: "21:00", place: "", link: "", about: "" }}
         hosts={hosts}
         submit="Add event"
+        cancel="/app/events"
       />
     </>
   );

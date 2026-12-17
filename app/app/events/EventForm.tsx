@@ -1,6 +1,7 @@
 "use client";
 
 import { Video } from "lucide-react";
+import Link from "next/link";
 
 import { ActionForm, FormSection, SaveButton, SelectField, TextField } from "@/components/app/forms";
 import { buttonClass } from "@/components/ui/Button";
@@ -16,9 +17,10 @@ type Props = {
   values: EventValues;
   hosts: { id: number; label: string }[];
   submit: string;
+  cancel: string;
 };
 
-export function EventForm({ action, values, hosts, submit }: Props) {
+export function EventForm({ action, values, hosts, submit, cancel }: Props) {
   return (
     <ActionForm action={action} className="card card-pad">
       <FormSection title="What">
@@ -60,6 +62,9 @@ export function EventForm({ action, values, hosts, submit }: Props) {
       </FormSection>
       <div className="form-actions">
         <SaveButton>{submit}</SaveButton>
+        <Link href={cancel} className={buttonClass({ variant: "ghost" })}>
+          Cancel
+        </Link>
       </div>
     </ActionForm>
   );
