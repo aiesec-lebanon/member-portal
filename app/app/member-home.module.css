@@ -6,5 +6,5 @@
 .nudge form { display: flex; gap: 8px; }
 @media (max-width: 640px) {
   .nudge { flex-wrap: wrap; }
-  .nudge form { margin-left: 46px; }
+  .nudge > :global(.ic) { display: none; }
 }
