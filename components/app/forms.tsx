@@ -248,6 +248,20 @@ export function PublishButtons() {
   );
 }
 
+// A group of fields, named on the left with an optional hint.
+export function FormSection({ title, hint, children }: { title: string; hint?: string; children: ReactNode }) {
+  const id = useId();
+  return (
+    <div className="form-section" role="group" aria-labelledby={id}>
+      <div>
+        <h2 id={id}>{title}</h2>
+        {hint && <p>{hint}</p>}
+      </div>
+      <div className="fields">{children}</div>
+    </div>
+  );
+}
+
 export function SaveButton({ children, busy, size = "md" }: { children: ReactNode; busy?: ReactNode; size?: "md" | "lg" }) {
   const { pending } = useFormStatus();
   return (
