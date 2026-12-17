@@ -5,6 +5,7 @@
 .tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
 .facts { margin: 0; padding: 14px 24px 20px; display: grid; gap: 14px; }
 .facts div { display: grid; gap: 2px; }
+.row { grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); }
 .facts dt { font-size: 13px; color: var(--text-subtle); }
 .facts dd { margin: 0; font-size: 15px; font-weight: 500; overflow-wrap: anywhere; }
 .none { padding: 14px 24px 20px; font-size: 15px; }
@@ -14,7 +15,7 @@
   .profile { gap: 16px; align-items: flex-start; }
   .profile :global(.avatar-xl) { --s: 64px; }
 }
-.badges { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 10px; margin: 0; padding: 6px 24px 22px; list-style: none; }
+.badges { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 10px; margin: 0; padding: 6px 24px 22px; list-style: none; }
 .badges li { display: grid; grid-template-columns: 36px minmax(0, 1fr); gap: 0 10px; align-items: center; }
 .badges li > span { grid-row: span 2; display: grid; place-items: center; width: 36px; height: 36px; border-radius: var(--radius-full); background: var(--teal-soft); color: var(--teal-text); }
 .badges li > span :global(.ic) { width: 18px; height: 18px; }

@@ -20,7 +20,7 @@ export function Growth({ personId, firstName, data }: { personId: number; firstN
         )}
       </div>
       <div className={s.part}>
-        <dl>
+        <dl className={s.summary}>
           {data.goals && (
             <div>
               <dt>Goals for {termOf(new Date())}</dt>

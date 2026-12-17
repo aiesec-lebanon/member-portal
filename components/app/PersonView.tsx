@@ -99,7 +99,7 @@ function Activity({ activity }: { activity: NonNullable<PersonProfile["activity"
       <div className="card-head">
         <h2 id="activity">Term {activity.term}</h2>
       </div>
-      <dl className={styles.facts}>
+      <dl className={`${styles.facts} ${styles.row}`}>
         <Fact label="Hours">
           {activity.total.toLocaleString("en-GB")} h{activity.pending > 0 && `, ${activity.pending.toLocaleString("en-GB")} h waiting`}
         </Fact>
@@ -185,12 +185,12 @@ export function PersonView({
           </section>
           <EventHistory events={events} self={self} />
           <Badges badges={badges} share={self} />
+          {person.activity && <Activity activity={person.activity} />}
           {children}
         </div>
         <div className="stack">
           <Details details={person.details} signIn={person.signIn} now={now} />
           {person.private && <Private data={person.private} />}
-          {person.activity && <Activity activity={person.activity} />}
           {person.checklists.length > 0 && <Checklists checklists={person.checklists} />}
           {aside}
         </div>

@@ -29,7 +29,7 @@ export function CheckIns({ personId, firstName, data }: { personId: number; firs
           <TextField
             name="note"
             label={data.canLog.length > 1 ? `Log a check-in for ${o.label}` : "Log a check-in"}
-            hint={`What you talked about with ${firstName}. Seen by people who check in with this committee, and by ${firstName} if they download their data.`}
+            hint={`What you talked about. Seen by people who check in with this committee, and by ${firstName} in their data download.`}
             long
             max={500}
             required
