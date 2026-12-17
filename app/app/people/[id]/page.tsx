@@ -1,10 +1,9 @@
-import { ChevronRight, HandHeart } from "lucide-react";
+import { ChevronRight } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 
 import { PersonView } from "@/components/app/PersonView";
-import { ButtonLink } from "@/components/ui/Button";
 import { Forbidden, isDirectoryLeader } from "@/lib/access/policy";
 import { requireActor } from "@/lib/auth/server";
 import { badgesOf } from "@/lib/data/badges";
@@ -74,10 +73,9 @@ export default async function PersonPage(props: PageProps<"/app/people/[id]">) {
           <div className="card-head">
             <h2 id="recognition">Recognition</h2>
             {canRecognise && (
-              <ButtonLink href={`/app/recognition?to=${personId}`} variant="ghost" size="sm">
-                <HandHeart className="ic" aria-hidden />
+              <Link href={`/app/recognition?to=${personId}`} className="t-sm">
                 Recognise {name}
-              </ButtonLink>
+              </Link>
             )}
           </div>
           <Wall items={recognition} empty={`Nobody has recognised ${name} yet.`} />
