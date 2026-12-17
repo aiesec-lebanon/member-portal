@@ -74,7 +74,7 @@ export default async function DetailsPage() {
           </FormSection>
           <FormSection title="Studies">
             <div className={styles.three}>
-              <div className={styles.wide}>
+              <div className={styles.full}>
                 <SelectField
                   name="university"
                   label="University"
@@ -86,6 +86,12 @@ export default async function DetailsPage() {
                   ]}
                 />
               </div>
+              <div className={cn(styles.full, styles.other)}>
+                <TextField name="universityOther" label="University name" value={d?.universityOther ?? ""} max={120} />
+              </div>
+              <div className={styles.wide}>
+                <TextField name="fieldOfStudy" label="Field of study" value={d?.fieldOfStudy ?? ""} max={100} />
+              </div>
               <SelectField
                 name="graduationYear"
                 label="Graduation year"
@@ -93,12 +99,6 @@ export default async function DetailsPage() {
                 hint="Expected, if still studying"
                 options={[{ value: "", label: "Choose a year" }, ...[...years].sort().map((y) => ({ value: String(y), label: String(y) }))]}
               />
-              <div className={cn(styles.wide, styles.other)}>
-                <TextField name="universityOther" label="University name" value={d?.universityOther ?? ""} max={120} />
-              </div>
-              <div className={styles.wide}>
-                <TextField name="fieldOfStudy" label="Field of study" value={d?.fieldOfStudy ?? ""} max={100} />
-              </div>
             </div>
           </FormSection>
           <FormSection title="Emergency contact" hint="Who we call if something happens at an AIESEC event. Let them know. Only presidents and MXP VPs see it.">
