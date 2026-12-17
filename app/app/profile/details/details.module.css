@@ -1,5 +1,5 @@
-.who { display: flex; gap: 8px; align-items: center; margin-top: 8px; font-size: 14px; color: var(--text-muted); }
-.who > :global(.ic) { width: 18px; height: 18px; flex: none; color: var(--primary-text); }
+.who { display: flex; gap: 8px; align-items: flex-start; margin-top: 8px; font-size: 14px; line-height: 1.45; color: var(--text-muted); }
+.who > :global(.ic) { width: 18px; height: 18px; flex: none; margin-top: 1px; color: var(--primary-text); }
 .form :global(.alert) { margin-bottom: 24px; }
 .three { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
 .wide { grid-column: span 2; display: grid; }
