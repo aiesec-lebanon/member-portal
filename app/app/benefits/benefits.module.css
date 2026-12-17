@@ -1,6 +1,6 @@
 .filters { margin-bottom: 20px; flex-wrap: wrap; }
 .count { font-size: 13px; color: inherit; opacity: 0.75; }
-.notice { margin-bottom: 20px; max-width: 760px; }
+.notice { margin-bottom: 20px; }
 .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 16px; align-items: start; }
 .offer { overflow: hidden; display: flex; flex-direction: column; }
 .art { position: relative; aspect-ratio: 16 / 7; display: grid; place-items: center; background: var(--tile, var(--fill)); color: var(--tile-ink, var(--text-muted)); }
@@ -28,18 +28,14 @@
 .ended h2 { margin-bottom: 6px; }
 .ended > p { color: var(--text-muted); margin-bottom: 16px; }
 .ended .offer { opacity: 0.85; }
-.empty { padding: 40px 24px; text-align: center; display: grid; justify-items: center; gap: 12px; max-width: 560px; }
+.empty { padding: 40px 24px; text-align: center; display: grid; justify-items: center; gap: 12px; }
 .empty > :global(.ic) { width: 36px; height: 36px; color: var(--primary-text); }
 .empty p { color: var(--text-muted); }
-.formCard { padding: 28px; max-width: 720px; }
-.formGrid { display: grid; gap: 20px; }
 .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
-.actions { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; border-top: 1px solid var(--border); padding-top: 18px; }
 .danger { margin-left: auto; color: var(--danger-text); }
-.confirm { display: grid; gap: 14px; margin-bottom: 16px; max-width: 720px; }
+.confirm { display: grid; gap: 14px; margin-bottom: 16px; }
 .confirm form { display: flex; flex-wrap: wrap; gap: 10px; }
 @media (max-width: 640px) {
   .grid { grid-template-columns: 1fr; }
-  .formCard { padding: 20px; }
   .pair { grid-template-columns: 1fr; }
 }

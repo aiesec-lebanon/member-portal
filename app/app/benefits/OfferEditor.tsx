@@ -2,7 +2,7 @@ import { ChevronRight } from "lucide-react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 
-import { ActionForm, SaveButton, SelectField, TextField } from "@/components/app/forms";
+import { ActionForm, FormSection, SaveButton, SelectField, TextField } from "@/components/app/forms";
 import { buttonClass } from "@/components/ui/Button";
 import { can } from "@/lib/access/policy";
 import { requireActor } from "@/lib/auth/server";
@@ -52,41 +52,45 @@ export async function OfferEditor({ id, confirmDelete = false }: { id: string | 
         </div>
       )}
 
-      <section className={cn("card", styles.formCard)} aria-label={title}>
-        <ActionForm action={saveOfferAction.bind(null, offer?.id ?? null)} className={styles.formGrid}>
-          <div className={styles.pair}>
-            <TextField name="partner" label="Partner" value={offer?.partner ?? ""} max={60} required />
-            <SelectField
-              name="category"
-              label="Category"
-              value={offer?.category ?? ""}
-              required
-              options={[{ value: "", label: "Choose a category" }, ...CATEGORY_KEYS.map((key) => ({ value: key, label: CATEGORIES[key].label }))]}
-            />
-          </div>
-          <TextField name="title" label="Offer" hint="What members get, such as 15% off every drink." value={offer?.title ?? ""} max={80} required />
-          <TextField name="details" label="Details" hint={`${OPTIONAL} Conditions, such as weekdays only.`} value={offer?.details ?? ""} max={400} long />
-          <TextField name="howToRedeem" label="How to use it" hint="Such as: show this page at the counter before you pay." value={offer?.howToRedeem ?? ""} max={300} long required />
-          <div className={styles.pair}>
-            <TextField name="code" label="Code" hint={`${OPTIONAL} What members type or show.`} value={offer?.code ?? ""} max={40} />
-            <TextField name="link" label="Website" hint={`${OPTIONAL} Starts with https://`} value={offer?.link ?? ""} max={300} placeholder="https://" />
-          </div>
-          <div className={styles.pair}>
-            <SelectField
-              name="officeId"
-              label="For"
-              value={offer?.officeId ? String(offer.officeId) : ""}
-              options={[{ value: "", label: "Every committee" }, ...offices.map((o) => ({ value: String(o.id), label: `${officeLabel(o)} only` }))]}
-            />
-            <TextField
-              name="expiresOn"
-              label="Last day"
-              hint={`${OPTIONAL} Members stop seeing it after this day.`}
-              type="date"
-              value={offer?.expiresOn ? offer.expiresOn.toISOString().slice(0, 10) : ""}
-            />
-          </div>
-          <div className={styles.actions}>
+      <section className="card card-pad" aria-label={title}>
+        <ActionForm action={saveOfferAction.bind(null, offer?.id ?? null)}>
+          <FormSection title="About the offer">
+            <div className={styles.pair}>
+              <TextField name="partner" label="Partner" value={offer?.partner ?? ""} max={60} required />
+              <SelectField
+                name="category"
+                label="Category"
+                value={offer?.category ?? ""}
+                required
+                options={[{ value: "", label: "Choose a category" }, ...CATEGORY_KEYS.map((key) => ({ value: key, label: CATEGORIES[key].label }))]}
+              />
+            </div>
+            <TextField name="title" label="Offer" hint="What members get, such as 15% off every drink." value={offer?.title ?? ""} max={80} required />
+            <TextField name="details" label="Details" hint={`${OPTIONAL} Conditions, such as weekdays only.`} value={offer?.details ?? ""} max={400} long />
+            <TextField name="howToRedeem" label="How to use it" hint="Such as: show this page at the counter before you pay." value={offer?.howToRedeem ?? ""} max={300} long required />
+            <div className={styles.pair}>
+              <TextField name="code" label="Code" hint={`${OPTIONAL} What members type or show.`} value={offer?.code ?? ""} max={40} />
+              <TextField name="link" label="Website" hint={`${OPTIONAL} Starts with https://`} value={offer?.link ?? ""} max={300} placeholder="https://" />
+            </div>
+          </FormSection>
+          <FormSection title="Who and until when">
+            <div className={styles.pair}>
+              <SelectField
+                name="officeId"
+                label="For"
+                value={offer?.officeId ? String(offer.officeId) : ""}
+                options={[{ value: "", label: "Every committee" }, ...offices.map((o) => ({ value: String(o.id), label: `${officeLabel(o)} only` }))]}
+              />
+              <TextField
+                name="expiresOn"
+                label="Last day"
+                hint={`${OPTIONAL} Members stop seeing it after this day.`}
+                type="date"
+                value={offer?.expiresOn ? offer.expiresOn.toISOString().slice(0, 10) : ""}
+              />
+            </div>
+          </FormSection>
+          <div className="form-actions">
             <SaveButton>Save offer</SaveButton>
             <Link href="/app/benefits" className={buttonClass({ variant: "ghost" })}>
               Cancel
