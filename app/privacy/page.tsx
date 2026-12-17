@@ -128,7 +128,7 @@ const WHO_SEES = [
   ],
   [
     "Your full record, with your details and when you last signed in",
-    "Your LC president, the LC vice president for your function and the LC vice president for member experience. Nationally, the national president and the board member for member experience.",
+    "Your LC president, the LC vice president for your function and the LC vice president for member experience. Nationally, the national president and the board member for member experience. On the national board, also the board member for your function.",
   ],
   [
     "Your emergency contact",
