@@ -339,9 +339,6 @@ a.card:hover { transform: translateY(-3px); box-shadow: var(--shadow-md); }
 .split { display: grid; grid-template-columns: minmax(0, 1fr) 360px; gap: 20px; align-items: start; }
 .split > :empty { display: none; }
 .split:has(> :empty, > :only-child) { grid-template-columns: minmax(0, 1fr); }
-/* One card a side: both as tall as the taller. */
-.split:not(:has(> .stack > :nth-child(2))) { align-items: stretch; }
-.split:not(:has(> .stack > :nth-child(2))) > .stack { align-content: stretch; }
 .stack { display: grid; gap: 20px; align-content: start; min-width: 0; }
 .form-section { display: grid; grid-template-columns: 200px minmax(0, 1fr); gap: 12px 40px; padding-bottom: 24px; }
 .form-section + .form-section { padding-top: 24px; border-top: 1px solid var(--border); }
