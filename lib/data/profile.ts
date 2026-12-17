@@ -30,7 +30,7 @@ export type PersonDetailsView = {
 };
 
 // Only for the person, their president and people leads.
-export type PersonPrivate = { emergency: { name: string; relation: string | null; phone: string | null } | null; lastSignIn: Date | null };
+export type PersonPrivate = { emergency: { name: string; relation: string | null; phone: string | null } | null };
 
 export type ChecklistView = { id: string; kind: JourneyKind; startsOn: Date; finished: boolean; done: number; total: number };
 
@@ -42,6 +42,7 @@ export type PersonProfile = {
   positions: RolePosition[];
   details: PersonDetailsView | null;
   private: PersonPrivate | null;
+  signIn: { last: Date | null } | null;
   checklists: ChecklistView[];
   activity: ActivityView | null;
 };
@@ -92,11 +93,9 @@ export async function getPersonProfile(actor: Actor, personId: number, now = new
       updatedAt: d.updatedAt,
     },
     private: can(actor, { action: "person.private", person: scope })
-      ? {
-          emergency: d?.emergencyName ? { name: d.emergencyName, relation: d.emergencyRelation, phone: d.emergencyPhone } : null,
-          lastSignIn: person.lastActiveAt,
-        }
+      ? { emergency: d?.emergencyName ? { name: d.emergencyName, relation: d.emergencyRelation, phone: d.emergencyPhone } : null }
       : null,
+    signIn: personId !== actor.personId && can(actor, { action: "person.signin", person: scope }) ? { last: person.lastActiveAt } : null,
     // For the people who run onboarding in that committee.
     checklists: person.journeys
       .filter((j) => personId !== actor.personId && can(actor, { action: "onboard.manage", officeId: j.officeId }))

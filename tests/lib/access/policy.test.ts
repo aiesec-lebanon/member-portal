@@ -92,6 +92,21 @@ describe("person.private", () => {
   });
 });
 
+describe("person.signin", () => {
+  const signin = (person: PersonScope) => ({ action: "person.signin" as const, person });
+
+  it("is for presidents and VPs who can open the record", () => {
+    expect(can(actor(grant("LCP", LAU)), signin(lauMarketer))).toBe(true);
+    expect(can(actor(grant("LCVP", LAU, "Marketing")), signin(lauMarketer))).toBe(true);
+    expect(can(actor(grant("LCVP", LAU, "Member Experience")), signin(lauMarketer))).toBe(true);
+    expect(can(actor(grant("LCVP", LAU, "Finance")), signin(lauMarketer))).toBe(false);
+    expect(can(actor(grant("LCVP", AUB, "Marketing")), signin(lauMarketer))).toBe(false);
+    expect(can(actor(grant("MCVP", MC, "Presidency")), signin(aubMember))).toBe(true);
+    expect(can(actor(grant("MCVP", MC, "Member Experience")), signin(aubMember))).toBe(true);
+    expect(can(actor(member(), grant("TEAM_LEADER", LAU, "Marketing")), signin(lauMarketer))).toBe(false);
+  });
+});
+
 describe("admin actions", () => {
   const admin = actor(grant("PLATFORM_ADMIN", MC));
   const dpo = actor(grant("DPO", MC));

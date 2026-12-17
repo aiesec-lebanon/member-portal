@@ -10,8 +10,8 @@ export type Actor = { personId: number; standing: Exclude<Access["standing"], "n
 export type PersonScope = { personId: number; positions: { officeId: number; function: string | null }[] };
 
 export type Check =
-  // person.private covers the emergency contact and last sign-in.
-  | { action: "person.read" | "person.private"; person: PersonScope }
+  // person.private is the emergency contact; person.signin the last sign-in.
+  | { action: "person.read" | "person.private" | "person.signin"; person: PersonScope }
   | { action: "content.edit" | "access.edit" | "platform.manage" | "audit.read" | "privacy.manage" | "benefits.manage" | "recruit.rounds" }
   // A null office is an application no committee matched: national roles only.
   | { action: "recruit.see" | "recruit.move" | "recruit.interview" | "recruit.setup"; officeId: number | null }
@@ -97,6 +97,9 @@ export function can(actor: Actor, check: Check): boolean {
       return canReadPerson(actor, check.person);
     case "person.private":
       return canSeePrivate(actor, check.person);
+    // Presidents and VPs who can open the record, people leads included.
+    case "person.signin":
+      return canReadPerson(actor, check.person);
     case "content.edit":
     case "access.edit":
     case "platform.manage":

@@ -32,7 +32,7 @@ function studies(d: PersonDetailsView, thisYear: number): string | null {
   return [d.fieldOfStudy, d.university, year].filter(Boolean).join(", ") || null;
 }
 
-function Details({ details: d, now }: { details: PersonDetailsView | null; now: Date }) {
+function Details({ details: d, signIn, now }: { details: PersonDetailsView | null; signIn: PersonProfile["signIn"]; now: Date }) {
   return (
     <section className="card" aria-labelledby="details">
       <div className="card-head">
@@ -43,6 +43,7 @@ function Details({ details: d, now }: { details: PersonDetailsView | null; now: 
         <Fact label="Email">{d?.email && <a href={`mailto:${d.email}`}>{d.email}</a>}</Fact>
         <Fact label="Studies">{d && studies(d, now.getUTCFullYear())}</Fact>
         <Fact label="Birthday">{d?.birthday && birthdayWithAge(d.birthday, now)}</Fact>
+        {signIn && <Fact label="Last signed in">{signIn.last ? shortDate(signIn.last) : "Not signed in yet"}</Fact>}
       </dl>
     </section>
   );
@@ -55,36 +56,23 @@ const lock = (
   </span>
 );
 
-function Private({ data, self }: { data: PersonPrivate; self: boolean }) {
+function Private({ data }: { data: PersonPrivate }) {
   const e = data.emergency;
   return (
-    <>
-      <section className="card" aria-labelledby="emergency">
-        <div className="card-head">
-          <h2 id="emergency">Emergency contact</h2>
-          {lock}
-        </div>
-        {e ? (
-          <dl className={styles.facts}>
-            <Fact label="Name">{e.relation ? `${e.name}, ${e.relation}` : e.name}</Fact>
-            <Fact label="Phone">{phoneLink(e.phone)}</Fact>
-          </dl>
-        ) : (
-          <p className={styles.none}>{missing}</p>
-        )}
-      </section>
-      {!self && (
-        <section className="card" aria-labelledby="activity">
-          <div className="card-head">
-            <h2 id="activity">Activity</h2>
-            {lock}
-          </div>
-          <dl className={styles.facts}>
-            <Fact label="Last signed in">{data.lastSignIn ? shortDate(data.lastSignIn) : "Not signed in yet"}</Fact>
-          </dl>
-        </section>
+    <section className="card" aria-labelledby="emergency">
+      <div className="card-head">
+        <h2 id="emergency">Emergency contact</h2>
+        {lock}
+      </div>
+      {e ? (
+        <dl className={styles.facts}>
+          <Fact label="Name">{e.relation ? `${e.name}, ${e.relation}` : e.name}</Fact>
+          <Fact label="Phone">{phoneLink(e.phone)}</Fact>
+        </dl>
+      ) : (
+        <p className={styles.none}>{missing}</p>
       )}
-    </>
+    </section>
   );
 }
 
@@ -198,8 +186,8 @@ export function PersonView({
           {children}
         </div>
         <div className={styles.side}>
-          <Details details={person.details} now={now} />
-          {person.private && <Private data={person.private} self={self} />}
+          <Details details={person.details} signIn={person.signIn} now={now} />
+          {person.private && <Private data={person.private} />}
           {person.activity && <Activity activity={person.activity} />}
           {person.checklists.length > 0 && <Checklists checklists={person.checklists} />}
         </div>

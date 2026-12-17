@@ -33,7 +33,7 @@ test("a member checks what EXPA filled in and adds an emergency contact that lea
   await leader.goto("/app/people/42");
   await expect(leader.getByRole("region", { name: "Details" })).toContainText("+961 71 234 567");
   await expect(leader.getByRole("region", { name: "Emergency contact" })).toHaveCount(0);
-  await expect(leader.getByRole("region", { name: "Activity" })).toHaveCount(0);
+  await expect(leader.getByRole("region", { name: "Details" })).toContainText("Last signed in");
 });
 
 test("a member with nothing from EXPA can put the card off", async ({ page, request }) => {

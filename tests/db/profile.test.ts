@@ -62,7 +62,7 @@ describe("getPersonProfile", () => {
     await expect(getPersonProfile(otherLc, 42, now)).rejects.toBeInstanceOf(Forbidden);
   });
 
-  it("shows details to anyone who may open the record, and the emergency contact only to people leads", async () => {
+  it("shows details and last sign-in to anyone who may open the record, and the emergency contact only to people leads", async () => {
     const aub = await t.prisma.contentItem.findFirstOrThrow({ where: { note: "AUB" } });
     await t.prisma.person.update({ where: { id: 42 }, data: { lastActiveAt: now } });
     await t.prisma.person.create({ data: { id: 70, fullName: "Hadi Mansour" } });
@@ -75,13 +75,17 @@ describe("getPersonProfile", () => {
 
     const lead = await getPersonProfile(lcvpTm, 70, now);
     expect(lead?.details).toMatchObject({ phone: "+96171234567", university: "American University of Beirut (AUB)" });
-    expect(lead?.private).toEqual({ emergency: { name: "Mona Mansour", relation: "Mother", phone: "+9613123456" }, lastSignIn: null });
+    expect(lead?.private).toEqual({ emergency: { name: "Mona Mansour", relation: "Mother", phone: "+9613123456" } });
+    expect(lead?.signIn).toEqual({ last: null });
 
     const ownFunction = await getPersonProfile(lcvpMkt, 70, now);
     expect(ownFunction?.details?.phone).toBe("+96171234567");
     expect(ownFunction?.private).toBeNull();
+    expect(ownFunction?.signIn).toEqual({ last: null });
+    expect((await getPersonProfile(lcvpTm, 42, now))?.signIn).toEqual({ last: now });
 
-    expect((await getPersonProfile(maya, 42, now))?.private).toEqual({ emergency: null, lastSignIn: now });
+    expect((await getPersonProfile(maya, 42, now))?.private).toEqual({ emergency: null });
+    expect((await getPersonProfile(maya, 42, now))?.signIn).toBeNull();
     expect((await getPersonProfile(maya, 42, now))?.details).toBeNull();
   });
 
