@@ -119,6 +119,7 @@ export function PersonView({
   badges = [],
   events = [],
   children,
+  aside,
 }: {
   person: PersonProfile;
   crumbs?: ReactNode;
@@ -127,8 +128,9 @@ export function PersonView({
   saved?: boolean;
   badges?: Badge[];
   events?: JourneyEvent[];
-  // More cards under the role history, such as recognition.
+  // More cards under the role history, such as recognition, and under the details, such as check-ins.
   children?: ReactNode;
+  aside?: ReactNode;
 }) {
   const now = new Date();
   const lead = person.positions.find((p) => p.current);
@@ -173,8 +175,8 @@ export function PersonView({
         )}
       </div>
 
-      <div className={styles.grid}>
-        <div className={styles.main}>
+      <div className="split">
+        <div className="stack">
           <section className="card" aria-labelledby="history">
             <div className="card-head">
               <h2 id="history">Role history</h2>
@@ -185,11 +187,12 @@ export function PersonView({
           <Badges badges={badges} share={self} />
           {children}
         </div>
-        <div className={styles.side}>
+        <div className="stack">
           <Details details={person.details} signIn={person.signIn} now={now} />
           {person.private && <Private data={person.private} />}
           {person.activity && <Activity activity={person.activity} />}
           {person.checklists.length > 0 && <Checklists checklists={person.checklists} />}
+          {aside}
         </div>
       </div>
     </>

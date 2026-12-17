@@ -9,7 +9,7 @@ import s from "../engagement.module.css";
 import { deleteRecognitionAction } from "./actions";
 
 export function Wall({ items, empty }: { items: Awaited<ReturnType<typeof recognitionWall>>; empty: string }) {
-  if (items.length === 0) return <p className={s.empty}>{empty}</p>;
+  if (items.length === 0) return <p className={s.wallEmpty}>{empty}</p>;
   return (
     <ul className={s.wall}>
       {items.map((r) => (

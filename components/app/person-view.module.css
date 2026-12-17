@@ -1,10 +1,8 @@
 .profile { display: flex; gap: 24px; align-items: center; }
 .profile h1 { font: 600 clamp(26px, 2.6vw, 34px)/1.1 var(--font-display); letter-spacing: -0.03em; }
 .meta { margin-top: 8px; color: var(--text-muted); }
-.notice { margin-bottom: 20px; max-width: 760px; }
+.notice { margin-bottom: 20px; }
 .tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
-.grid { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); gap: 16px; align-items: start; }
-.side { display: grid; gap: 16px; }
 .facts { margin: 0; padding: 14px 24px 20px; display: grid; gap: 14px; }
 .facts div { display: grid; gap: 2px; }
 .facts dt { font-size: 13px; color: var(--text-subtle); }
@@ -13,11 +11,9 @@
 .lock { display: inline-grid; place-items: center; color: var(--text-subtle); }
 .lock :global(.ic) { width: 16px; height: 16px; }
 @media (max-width: 1023px) {
-  .grid { grid-template-columns: 1fr; }
   .profile { gap: 16px; align-items: flex-start; }
   .profile :global(.avatar-xl) { --s: 64px; }
 }
-.main { display: grid; gap: 16px; }
 .badges { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 10px; margin: 0; padding: 6px 24px 22px; list-style: none; }
 .badges li { display: grid; grid-template-columns: 36px minmax(0, 1fr); gap: 0 10px; align-items: center; }
 .badges li > span { grid-row: span 2; display: grid; place-items: center; width: 36px; height: 36px; border-radius: var(--radius-full); background: var(--teal-soft); color: var(--teal-text); }

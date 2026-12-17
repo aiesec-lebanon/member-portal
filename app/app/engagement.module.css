@@ -15,6 +15,7 @@
 .past { opacity: 0.75; }
 
 .wall { display: grid; padding: 0; margin: 0; list-style: none; }
+.wallEmpty { padding: 4px 24px 20px; color: var(--text-muted); }
 .wall li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 6px 12px; padding: 16px 24px; border-top: 1px solid var(--border); }
 .wall li:first-child { border-top: 0; }
 .wall blockquote { grid-column: 1; margin: 0; overflow-wrap: anywhere; white-space: pre-wrap; }

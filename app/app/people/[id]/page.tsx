@@ -57,7 +57,18 @@ export default async function PersonPage(props: PageProps<"/app/people/[id]">) {
     </nav>
   );
   return (
-    <PersonView person={person} crumbs={crumbs} badges={badges} events={events}>
+    <PersonView
+      person={person}
+      crumbs={crumbs}
+      badges={badges}
+      events={events}
+      aside={
+        <>
+          {checkIns && <CheckIns personId={personId} firstName={name} data={checkIns} />}
+          {policies && <Policies data={policies} />}
+        </>
+      }
+    >
       {(recognition.length > 0 || canRecognise) && (
         <section className="card" aria-labelledby="recognition">
           <div className="card-head">
@@ -73,8 +84,6 @@ export default async function PersonPage(props: PageProps<"/app/people/[id]">) {
         </section>
       )}
       <Growth personId={personId} firstName={name} data={growth} />
-      {checkIns && <CheckIns personId={personId} firstName={name} data={checkIns} />}
-      {policies && <Policies data={policies} />}
       {cases && <Cases data={cases} />}
     </PersonView>
   );
