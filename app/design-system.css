@@ -334,14 +334,18 @@ a.card:hover { transform: translateY(-3px); box-shadow: var(--shadow-md); }
 .account-actions { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 .page-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 24px; margin-bottom: 28px; flex-wrap: wrap; }
 .page-head .sub { margin-top: 8px; color: var(--text-muted); }
+.page-head h1 + p { margin-top: 8px; }
 /* Page layouts: main content with a side column, and a form in sections. One column on narrow pages. */
-.split { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 20px; align-items: start; }
+.split { display: grid; grid-template-columns: minmax(0, 1fr) 360px; gap: 20px; align-items: start; }
 .split > :empty { display: none; }
 .split:has(> :empty, > :only-child) { grid-template-columns: minmax(0, 1fr); }
+/* One card a side: both as tall as the taller. */
+.split:not(:has(> .stack > :nth-child(2))) { align-items: stretch; }
+.split:not(:has(> .stack > :nth-child(2))) > .stack { align-content: stretch; }
 .stack { display: grid; gap: 20px; align-content: start; min-width: 0; }
 .form-section { display: grid; grid-template-columns: 200px minmax(0, 1fr); gap: 12px 40px; padding-bottom: 24px; }
 .form-section + .form-section { padding-top: 24px; border-top: 1px solid var(--border); }
-.form-section h2 { font: 700 16px/1.35 var(--font-sans); }
+.form-section h2 { font: 700 17px/1.35 var(--font-sans); }
 .form-section h2 + p { margin-top: 4px; font-size: 14px; color: var(--text-muted); }
 .form-section .fields { display: grid; gap: 16px; align-content: start; min-width: 0; }
 .form-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 24px 0 0 240px; border-top: 1px solid var(--border); }
@@ -381,6 +385,7 @@ a.card:hover { transform: translateY(-3px); box-shadow: var(--shadow-md); }
 .role .lvl { width: 34px; height: 34px; border-radius: 10px; display: grid; place-items: center; flex: none; background: var(--fill-strong); color: var(--text-muted); }
 .role.now .lvl { background: var(--primary); color: var(--on-primary); }
 .role .lvl .ic { width: 18px; height: 18px; }
+.role > div { flex: 1 1 12ch; min-width: 0; }
 .role strong { display: block; font-size: 15px; }
 .role strong a { color: var(--text); text-underline-offset: 3px; }
 .role p { font-size: 13.5px; color: var(--text-muted); }
