@@ -14,6 +14,12 @@ export async function signInAs(page: Page, request: APIRequestContext, who: "mem
   await page.getByRole("button", { name: "Reject all" }).click();
 }
 
+// Personal pages and admin tools sit in the menu on your name at the foot of the sidebar.
+export async function openAccount(page: Page, name: string) {
+  await page.locator(".me-menu > summary").click();
+  await page.getByRole("navigation", { name: "Account" }).getByRole("link", { name }).click();
+}
+
 export async function syncFromGis(request: APIRequestContext) {
   const sync = await request.get("/api/cron/nightly", { headers: { authorization: `Bearer ${CRON_SECRET}` } });
   expect(sync.status()).toBe(200);

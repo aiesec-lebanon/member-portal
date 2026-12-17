@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 
-import { signInAs, syncFromGis } from "./helpers";
+import { openAccount, signInAs, syncFromGis } from "./helpers";
 
 test.beforeAll(async ({ request }) => {
   await syncFromGis(request);
@@ -54,7 +54,7 @@ test("an MC member adds an offer, members use it, and every change is audited", 
   await member.reload();
   await expect(member.getByText("No offers right now")).toBeVisible();
 
-  await mc.getByRole("link", { name: "Audit log" }).click();
+  await openAccount(mc, "Audit log");
   for (const what of ["Added a partner offer", "Edited a partner offer", "Deleted a partner offer"]) {
     await expect(mc.getByRole("row", { name: new RegExp(`Ada Admin.*${what}`) })).toBeVisible();
   }

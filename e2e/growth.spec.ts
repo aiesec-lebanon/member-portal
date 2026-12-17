@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 
-import { signInAs, syncFromGis } from "./helpers";
+import { openAccount, signInAs, syncFromGis } from "./helpers";
 
 test.describe.configure({ mode: "serial" });
 
@@ -10,7 +10,7 @@ test.beforeAll(async ({ request }) => {
 
 test("a member sets a goal, records learning and says what they'd like next term", async ({ page, request }) => {
   await signInAs(page, request, "newcomer");
-  await page.getByRole("link", { name: "Your growth" }).first().click();
+  await openAccount(page, "Your growth");
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Your growth");
   await page.getByText("Add a goal", { exact: true }).click();
   await page.getByLabel("Goal", { exact: true }).fill("Bring 5 friends to the info session");

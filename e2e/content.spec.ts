@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 
-import { signInAs } from "./helpers";
+import { openAccount, signInAs } from "./helpers";
 
 const EDITOR = "/app/admin/content";
 
@@ -12,7 +12,7 @@ test("a team member can't open the content editor", async ({ page, request }) =>
 
 test("the platform admin edits a question and is told what to fix", async ({ page, request }) => {
   await signInAs(page, request, "admin");
-  await page.getByRole("navigation", { name: "Main" }).getByRole("link", { name: "Public site" }).click();
+  await openAccount(page, "Public site");
   await page.getByRole("navigation", { name: "Content types" }).getByRole("link", { name: /Questions/ }).click();
 
   const editor = page.getByRole("region", { name: "Edit question" });

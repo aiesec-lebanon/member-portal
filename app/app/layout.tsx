@@ -1,4 +1,4 @@
-import { Ellipsis, Eye, LogOut } from "lucide-react";
+import { ChevronUp, Ellipsis, Eye, LogOut } from "lucide-react";
 import type { Metadata } from "next";
 
 import { NavLink } from "@/components/app/NavLink";
@@ -33,6 +33,25 @@ function SignOutButton({ withLabel = false }: { withLabel?: boolean }) {
   );
 }
 
+// Your own pages, then admin tools: under your name in the sidebar, under the avatar on a phone.
+function AccountLinks({ nav }: { nav: ReturnType<typeof navFor> }) {
+  return (
+    <nav className="account-links" aria-label="Account">
+      {nav.account.map((item) => (
+        <NavLink key={item.href} href={item.href} icon={item.icon} exact={item.exact} also={item.also}>
+          {item.label}
+        </NavLink>
+      ))}
+      {nav.admin.length > 0 && <h2>Admin</h2>}
+      {nav.admin.map((item) => (
+        <NavLink key={item.href} href={item.href} icon={item.icon} exact={item.exact} also={item.also} count={item.count} counted={item.counted}>
+          {item.label}
+        </NavLink>
+      ))}
+    </nav>
+  );
+}
+
 export default async function AppLayout({ children }: LayoutProps<"/app">) {
   const actor = await requireActor();
   const me = await getMyProfile(actor);
@@ -63,13 +82,7 @@ export default async function AppLayout({ children }: LayoutProps<"/app">) {
               <strong>{me.fullName}</strong>
               {role}
             </p>
-            <nav className="account-links" aria-label="Account">
-              {[...nav.account, ...nav.admin].map((item) => (
-                <NavLink key={item.href} href={item.href} icon={item.icon} exact={item.exact} also={item.also} count={item.count} counted={item.counted}>
-                  {item.label}
-                </NavLink>
-              ))}
-            </nav>
+            <AccountLinks nav={nav} />
             <div className="account-actions">
               <ThemeToggle />
               <SignOutButton withLabel />
@@ -96,31 +109,22 @@ export default async function AppLayout({ children }: LayoutProps<"/app">) {
               </NavLink>
             ))}
           </div>
-          <div className="nav-group">
-            {nav.account.map((item) => (
-              <NavLink key={item.href} href={item.href} icon={item.icon} exact={item.exact} also={item.also}>
-                {item.label}
-              </NavLink>
-            ))}
-          </div>
-          {nav.admin.length > 0 && (
-            <div className="nav-group">
-              <h2>Admin</h2>
-              {nav.admin.map((item) => (
-                <NavLink key={item.href} href={item.href} icon={item.icon} exact={item.exact} also={item.also} count={item.count} counted={item.counted}>
-                  {item.label}
-                </NavLink>
-              ))}
-            </div>
-          )}
           <div className="me">
-            <span className="avatar avatar-blue" aria-hidden="true">
-              {avatar}
-            </span>
-            <p>
-              <strong>{me.fullName}</strong>
-              {role}
-            </p>
+            <details className="me-menu">
+              <summary>
+                <span className="avatar avatar-blue" aria-hidden="true">
+                  {avatar}
+                </span>
+                <span className="me-name">
+                  <strong>{me.fullName}</strong>
+                  {role}
+                </span>
+                <ChevronUp className="ic" aria-hidden />
+              </summary>
+              <div className="card me-links">
+                <AccountLinks nav={nav} />
+              </div>
+            </details>
             <SignOutButton />
           </div>
         </nav>

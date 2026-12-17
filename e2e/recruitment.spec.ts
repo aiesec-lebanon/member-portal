@@ -2,7 +2,7 @@ import { randomUUID } from "node:crypto";
 
 import { expect, test } from "@playwright/test";
 
-import { application, deliver, signInAs } from "./helpers";
+import { application, deliver, openAccount, signInAs } from "./helpers";
 
 test.describe.configure({ mode: "serial" });
 
@@ -68,7 +68,7 @@ test("the MCVP MXP sees every LC, adds a round and sees the form is connected", 
   await page.getByRole("button", { name: "Add round" }).click();
   await expect(page.getByRole("listitem").filter({ hasText: "Spring 2027" })).toBeVisible();
 
-  await page.getByRole("navigation", { name: "Main" }).getByRole("link", { name: "Access" }).click();
+  await openAccount(page, "Access");
   await expect(page.getByRole("checkbox", { name: "MCM IM: Admin" })).toBeDisabled();
   await page.getByRole("checkbox", { name: "Other LCVPs: Interview" }).uncheck();
   await page.getByRole("button", { name: "Save" }).click();
