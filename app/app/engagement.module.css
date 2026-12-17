@@ -1,5 +1,4 @@
 .headActions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-.layout { display: grid; grid-template-columns: minmax(0, 1fr) 360px; gap: 20px; align-items: start; max-width: 1180px; }
 .empty { padding: 32px 24px; color: var(--text-muted); }
 .body { display: grid; gap: 12px; padding: 14px 24px 24px; }
 .form { display: grid; gap: 16px; max-width: 720px; }
@@ -66,15 +65,11 @@
 .letter footer { padding-top: 14px; border-top: 1px solid var(--border); font-size: 13.5px; color: var(--text-muted); }
 .letter code { font-weight: 700; color: var(--text); letter-spacing: 0.04em; }
 
-.homeCard { margin-bottom: 16px; }
 .homeList { display: grid; padding: 12px 24px 20px; margin: 0; list-style: none; gap: 14px; }
 .homeList li { display: grid; gap: 4px; }
 .homeList h3 { font: 600 16px/1.4 var(--font-sans); }
 .homeList p { font-size: 15px; white-space: pre-wrap; overflow-wrap: anywhere; }
 
-@media (max-width: 960px) {
-  .layout { grid-template-columns: minmax(0, 1fr); }
-}
 @media (max-width: 560px) {
   .row2 { grid-template-columns: 1fr; }
   .letter { padding: 28px 20px; }

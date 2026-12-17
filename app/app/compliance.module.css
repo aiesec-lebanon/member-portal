@@ -1,6 +1,4 @@
 .tabs { margin-bottom: 16px; }
-.layout { display: grid; grid-template-columns: minmax(0, 1fr) 360px; gap: 20px; align-items: start; max-width: 1180px; }
-.stack { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; min-width: 0; max-width: 760px; }
 .narrow { display: grid; gap: 16px; max-width: 760px; }
 .empty { padding: 4px 24px 24px; color: var(--text-muted); }
 .body { display: grid; gap: 14px; padding: 14px 24px 24px; }
@@ -53,6 +51,3 @@
 .more > summary { width: fit-content; }
 .more[open] > summary { margin-bottom: 12px; }
 
-@media (max-width: 1023px) {
-  .layout { grid-template-columns: minmax(0, 1fr); }
-}

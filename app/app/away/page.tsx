@@ -33,7 +33,7 @@ export default async function AwayPage() {
         </div>
       </div>
 
-      <div className={s.hoursGrid}>
+      <div className="split">
         <section className="card" aria-labelledby="coming">
           <div className="card-head">
             <h2 id="coming">Coming up</h2>

@@ -162,8 +162,8 @@ export async function Learning({ viewer, personId }: { viewer: Actor; personId: 
   const { added, trainings, canAdd } = await learningRecord(viewer, personId);
   const today = new Date().toISOString().slice(0, 10);
   return (
-    <div className={s.layout}>
-      <div className={s.stack}>
+    <div className="split">
+      <div className="stack">
         <section className="card" aria-labelledby="added">
           <div className="card-head">
             <h2 id="added">Conferences, courses and workshops</h2>

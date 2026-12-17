@@ -39,7 +39,7 @@ export default async function LetterPage() {
         </form>
       </div>
 
-      <div className={s.layout}>
+      <div className="split">
         <Letter snapshot={preview} code={null} issuedAt={new Date()} verifyAt={`${h.get("host")}/verify`} />
         {letters.length > 0 && (
           <section className="card" aria-labelledby="issued">

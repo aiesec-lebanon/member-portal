@@ -41,7 +41,7 @@ export default async function RecognitionPage(props: PageProps<"/app/recognition
         </div>
       )}
 
-      <div className={s.layout}>
+      <div className="split">
         <section className="card" aria-labelledby="recent">
           <div className="card-head">
             <h2 id="recent">Recent</h2>

@@ -26,7 +26,7 @@ async function Members({ officeId }: { officeId: number }) {
   const actor = await requireActor();
   const { flagged, recent } = await driftList(actor, officeId);
   return (
-    <div className={s.layout}>
+    <div className="split">
       <section className="card" aria-labelledby="drift">
         <div className="card-head">
           <h2 id="drift">Might need a check-in</h2>

@@ -116,8 +116,8 @@ export default async function ReviewPage(props: PageProps<"/app/reviews/[id]">) 
           </p>
         </div>
       </div>
-      <div className={s.layout}>
-        <div className={s.stack}>
+      <div className="split">
+        <div className="stack">
           <section className="card" aria-labelledby="self-part">
             <div className="card-head">
               <h2 id="self-part">{self ? "Your part" : `${name}'s part`}</h2>
@@ -143,7 +143,7 @@ export default async function ReviewPage(props: PageProps<"/app/reviews/[id]">) 
             )}
           </section>
         </div>
-        <div className={s.stack}>
+        <div className="stack">
           <section className="card" aria-labelledby="stands">
             <div className="card-head">
               <h2 id="stands">Where it stands</h2>

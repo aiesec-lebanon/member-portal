@@ -1,6 +1,4 @@
 .tabs { margin-bottom: 16px; }
-.layout { display: grid; grid-template-columns: minmax(0, 1fr) 360px; gap: 20px; align-items: start; max-width: 1180px; }
-.stack { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; min-width: 0; max-width: 760px; }
 .empty { padding: 4px 24px 24px; color: var(--text-muted); }
 .body { display: grid; gap: 14px; padding: 14px 24px 24px; }
 .row2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
@@ -35,9 +33,6 @@
 .scroll { overflow-x: auto; padding: 8px 24px 20px; }
 .why { margin-top: 2px; color: var(--text-muted); font-size: 13.5px; white-space: pre-wrap; overflow-wrap: break-word; }
 
-@media (max-width: 1023px) {
-  .layout { grid-template-columns: minmax(0, 1fr); }
-}
 @media (max-width: 560px) {
   .row2 { grid-template-columns: minmax(0, 1fr); }
   .wide { min-width: 600px; }

@@ -71,7 +71,7 @@ export default async function MeetingsPage(props: PageProps<"/app/meetings">) {
         </Link>
       </nav>
 
-      <div className={seesAll ? s.layout : undefined}>
+      <div className={seesAll ? "split" : undefined}>
         <section className="card" aria-label={past ? "Past meetings" : "Upcoming meetings"}>
           {meetings.length === 0 ? (
             <p className={s.empty}>{past ? "No past meetings." : office.runs ? "Nothing planned. Plan the next meeting so people can add it to their calendar." : "Nothing planned for you yet."}</p>
@@ -110,7 +110,7 @@ export default async function MeetingsPage(props: PageProps<"/app/meetings">) {
         </section>
 
         {seesAll && (
-          <aside className={s.side}>
+          <aside className="stack">
             <section className="card" aria-labelledby="away">
               <div className="card-head">
                 <h2 id="away">Away in the next 30 days</h2>

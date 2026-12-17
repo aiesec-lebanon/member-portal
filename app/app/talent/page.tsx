@@ -35,8 +35,8 @@ export default async function TalentPage(props: PageProps<"/app/talent">) {
         </div>
         {offices.length > 1 && <SelectNav label="Committee" value={`/app/talent?lc=${office.id}`} options={offices.map((o) => ({ href: `/app/talent?lc=${o.id}`, label: o.label }))} />}
       </div>
-      <div className={s.layout}>
-        <div className={s.stack}>
+      <div className="split">
+        <div className="stack">
           <section className="card" aria-labelledby="lead">
             <div className="card-head">
               <h2 id="lead">Want to lead</h2>
@@ -100,7 +100,7 @@ export default async function TalentPage(props: PageProps<"/app/talent">) {
             )}
           </section>
         </div>
-        <div className={s.stack}>
+        <div className="stack">
           <section className="card" aria-labelledby="stepping">
             <div className="card-head">
               <h2 id="stepping">Stepping back</h2>

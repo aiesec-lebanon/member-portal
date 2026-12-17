@@ -85,8 +85,8 @@ export default async function HoursPage() {
         </div>
       </div>
 
-      <div className={s.hoursGrid}>
-        <div className={s.side}>
+      <div className="split">
+        <div className="stack">
           {team.missing.length + team.set.length > 0 && (
             <section className="card" aria-labelledby="team">
               <div className="card-head">
@@ -178,7 +178,7 @@ export default async function HoursPage() {
           )}
         </div>
 
-        <div className={s.side}>
+        <div className="stack">
           {logged.length > 0 && (
             <section className="card" aria-labelledby="logged">
               <div className="card-head">

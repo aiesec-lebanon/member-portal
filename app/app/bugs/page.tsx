@@ -28,8 +28,8 @@ export default async function BugsPage(props: PageProps<"/app/bugs">) {
           <p className="t-muted">Something in the portal broken or confusing? Tell the admins what happened.</p>
         </div>
       </div>
-      <div className={s.layout}>
-        <div className={s.stack}>
+      <div className="split">
+        <div className="stack">
           {sent && (
             <div className="alert alert-success" role="status">
               <CircleCheck className="ic" aria-hidden />

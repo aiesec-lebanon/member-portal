@@ -30,8 +30,8 @@ export default async function ConcernsPage(props: PageProps<"/app/concerns">) {
           <p className="t-muted">Something about how people are treated, safety, money or personal data that worries you. Only the people who handle cases read it. If someone is in danger right now, call the police on 112 or the Red Cross on 140.</p>
         </div>
       </div>
-      <div className={s.layout}>
-        <div className={s.stack}>
+      <div className="split">
+        <div className="stack">
           {just && (
             <div className="alert alert-success" role="status">
               <CircleCheck className="ic" aria-hidden />

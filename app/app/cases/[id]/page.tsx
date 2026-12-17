@@ -69,8 +69,8 @@ export default async function CasePage(props: PageProps<"/app/cases/[id]">) {
           </p>
         </div>
       </div>
-      <div className={s.layout}>
-        <div className={s.stack}>
+      <div className="split">
+        <div className="stack">
           <section className="card" aria-labelledby="raised">
             <div className="card-head">
               <h2 id="raised">What they wrote</h2>
@@ -122,7 +122,7 @@ export default async function CasePage(props: PageProps<"/app/cases/[id]">) {
             </ActionForm>
           </section>
         </div>
-        <div className={s.stack}>
+        <div className="stack">
           <section className="card" aria-labelledby="stands">
             <div className="card-head">
               <h2 id="stands">Where it stands</h2>
