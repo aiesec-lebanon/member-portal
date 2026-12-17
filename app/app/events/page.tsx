@@ -53,16 +53,17 @@ export default async function EventsPage(props: PageProps<"/app/events">) {
         </div>
       </div>
 
-      <nav className={`pill-nav ${s.filters}`} aria-label="When">
-        <Link href={href(office?.id, false)} aria-current={past ? undefined : "page"}>
-          Upcoming
-        </Link>
-        <Link href={href(office?.id, true)} aria-current={past ? "page" : undefined}>
-          Past
-        </Link>
-      </nav>
-
       <section className="card" aria-label={past ? "Past events" : "Upcoming events"}>
+        <div className={`card-head ${s.tabs}`}>
+          <nav className="pill-nav" aria-label="When">
+            <Link href={href(office?.id, false)} aria-current={past ? undefined : "page"}>
+              Upcoming
+            </Link>
+            <Link href={href(office?.id, true)} aria-current={past ? "page" : undefined}>
+              Past
+            </Link>
+          </nav>
+        </div>
         {events.length === 0 ? (
           <p className={s.empty}>
             {past ? "No past events." : hosts.length > 0 ? "Nothing planned. Add the next event so members can put it in their calendar." : "No events planned yet."}

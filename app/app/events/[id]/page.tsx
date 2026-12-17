@@ -56,7 +56,7 @@ export default async function EventPage(props: PageProps<"/app/events/[id]">) {
           </p>
         </div>
         <div className={m.tools}>
-          {!e.cancelledAt && (
+          {!e.cancelledAt && e.endsAt > new Date() && (
             <a href={`/app/events/${e.id}/ics`} className={buttonClass({ variant: "secondary" })}>
               <CalendarPlus className="ic" aria-hidden />
               Add to calendar
@@ -120,16 +120,15 @@ export default async function EventPage(props: PageProps<"/app/events/[id]">) {
             <h2 id="details">Details</h2>
           </div>
           <div className={s.overview}>
-            {e.about && <p className={m.text}>{e.about}</p>}
-            <dl className={m.facts}>
+            <dl className={s.strip}>
               {e.place && (
-                <>
+                <div>
                   <dt>Where</dt>
                   <dd>{e.place}</dd>
-                </>
+                </div>
               )}
               {e.link && !e.cancelledAt && (
-                <>
+                <div>
                   <dt>Online</dt>
                   <dd>
                     <a href={e.link} target="_blank" rel="noopener noreferrer">
@@ -137,31 +136,34 @@ export default async function EventPage(props: PageProps<"/app/events/[id]">) {
                       <span className="sr-only"> (opens in a new tab)</span>
                     </a>
                   </dd>
-                </>
+                </div>
               )}
-              <dt>Hosted by</dt>
-              <dd>{e.host}</dd>
+              <div>
+                <dt>Hosted by</dt>
+                <dd>{e.host}</dd>
+              </div>
               {e.myPart && (
-                <>
+                <div>
                   <dt>You</dt>
                   <dd>
                     <span className="tag tag-success">{PARTS[e.myPart]}</span>
                   </dd>
-                </>
+                </div>
               )}
               {!e.seesList && e.took > 0 && (
-                <>
+                <div>
                   <dt>Took part</dt>
                   <dd>{people(e.took)}</dd>
-                </>
+                </div>
               )}
               {e.createdBy && (
-                <>
+                <div>
                   <dt>Added by</dt>
                   <dd>{e.createdBy}</dd>
-                </>
+                </div>
               )}
             </dl>
+            {e.about && <p className={m.text}>{e.about}</p>}
           </div>
         </section>
         {e.seesList && (
