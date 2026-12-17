@@ -58,7 +58,7 @@ export default async function DetailsPage() {
         <ActionForm action={saveDetailsAction} className={styles.form}>
           <ErrorSummary title="Some answers need a fix before saving." labels={LABELS} />
           <FormSection title="About you">
-            <div className={styles.pair}>
+            <div className={styles.three}>
               <TextField
                 name="phone"
                 label="Phone"
@@ -70,28 +70,25 @@ export default async function DetailsPage() {
                 max={30}
               />
               <TextField name="email" label="Email" type="email" autoComplete="email" value={d?.email ?? ""} max={200} />
-            </div>
-            <div className={styles.pair}>
-              <TextField
-                name="birthday"
-                label="Birthday"
-                type="date"
-                value={d?.birthday?.toISOString().slice(0, 10) ?? ""}
-              />
+              <TextField name="birthday" label="Birthday" type="date" value={d?.birthday?.toISOString().slice(0, 10) ?? ""} />
             </div>
           </FormSection>
           <FormSection title="Studies">
+            <SelectField
+              name="university"
+              label="University"
+              value={university}
+              options={[
+                { value: "", label: "Choose your university" },
+                ...universities.map((u) => ({ value: u.id, label: u.note ? `${u.title} (${u.note})` : u.title })),
+                { value: OTHER_UNIVERSITY, label: "Other" },
+              ]}
+            />
+            <div className={styles.other}>
+              <TextField name="universityOther" label="University name" value={d?.universityOther ?? ""} max={120} />
+            </div>
             <div className={styles.pair}>
-              <SelectField
-                name="university"
-                label="University"
-                value={university}
-                options={[
-                  { value: "", label: "Choose your university" },
-                  ...universities.map((u) => ({ value: u.id, label: u.note ? `${u.title} (${u.note})` : u.title })),
-                  { value: OTHER_UNIVERSITY, label: "Other" },
-                ]}
-              />
+              <TextField name="fieldOfStudy" label="Field of study" value={d?.fieldOfStudy ?? ""} max={100} />
               <SelectField
                 name="graduationYear"
                 label="Graduation year"
@@ -100,19 +97,11 @@ export default async function DetailsPage() {
                 options={[{ value: "", label: "Choose a year" }, ...[...years].sort().map((y) => ({ value: String(y), label: String(y) }))]}
               />
             </div>
-            <div className={cn(styles.pair, styles.other)}>
-              <TextField name="universityOther" label="University name" value={d?.universityOther ?? ""} max={120} />
-            </div>
-            <div className={styles.pair}>
-              <TextField name="fieldOfStudy" label="Field of study" value={d?.fieldOfStudy ?? ""} max={100} />
-            </div>
           </FormSection>
           <FormSection title="Emergency contact" hint="Who we call if something happens at an AIESEC event. Let them know. Only presidents and MXP VPs see it.">
-            <div className={styles.pair}>
+            <div className={styles.three}>
               <TextField name="emergencyName" label="Contact's name" autoComplete="off" value={d?.emergencyName ?? ""} max={100} />
               <TextField name="emergencyRelation" label="Relationship" value={d?.emergencyRelation ?? ""} placeholder="Such as parent or sibling" max={40} />
-            </div>
-            <div className={styles.pair}>
               <TextField
                 name="emergencyPhone"
                 label="Their phone"

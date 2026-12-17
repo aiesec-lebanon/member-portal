@@ -4,9 +4,13 @@
 .who strong { color: var(--text); }
 .form :global(.alert) { margin-bottom: 24px; }
 .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.three { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
 /* The name box only matters once Other is picked. */
 .other { display: none; }
 .form:has(select[name="university"] option[value="other"]:checked) .other { display: grid; }
+@container main (max-width: 900px) {
+  .three { grid-template-columns: 1fr 1fr; }
+}
 @media (max-width: 640px) {
-  .pair { grid-template-columns: 1fr; }
+  .pair, .three { grid-template-columns: 1fr; }
 }
