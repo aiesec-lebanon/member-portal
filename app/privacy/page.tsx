@@ -16,7 +16,7 @@ export const metadata: Metadata = {
 };
 
 // From the AIESEC in Lebanon Privacy & Cookie Policy (M2), Sections 1-11 and Annex I. Change both together.
-const LAST_UPDATED = "16 December 2026";
+const LAST_UPDATED = "17 December 2026";
 
 const SECTIONS = [
   { id: "who", label: "Who is responsible" },
@@ -127,11 +127,11 @@ const WHO_SEES = [
     "Members: their own LC and the national board, this term. LC leaders: their LC, every term. National board members: every committee, every term.",
   ],
   [
-    "Your full record, with your details",
+    "Your full record, with your details and when you last signed in",
     "Your LC president, the LC vice president for your function and the LC vice president for member experience. Nationally, the national president and the board member for member experience.",
   ],
   [
-    "Your emergency contact and last sign-in",
+    "Your emergency contact",
     "Your LC president, the LC vice president for member experience, the national president and the board member for member experience.",
   ],
   ["Check-in notes about you", "The people who check in with your committee's members: your LC president, the LC vice president for member experience and member experience team leaders, and nationally the president and the board member for member experience."],
