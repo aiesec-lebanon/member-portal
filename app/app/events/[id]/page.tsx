@@ -114,7 +114,107 @@ export default async function EventPage(props: PageProps<"/app/events/[id]">) {
         </div>
       )}
 
-      <div className={e.seesList ? m.detailGrid : "max-w-3xl"}>
+      <div className="split">
+        <div className="stack">
+          {e.about && (
+            <section className="card" aria-labelledby="about">
+              <div className="card-head">
+                <h2 id="about">About</h2>
+              </div>
+              <div className={m.cardBody}>
+                <p className={m.text}>{e.about}</p>
+              </div>
+            </section>
+          )}
+          {e.seesList && (
+            <section className="card" aria-labelledby="took-part-title" id="took-part">
+              <div className="card-head">
+                <h2 id="took-part-title">Who took part</h2>
+                <span className="t-sm t-muted">{e.took ? `${people(e.took)}` : "Nobody marked yet"}</span>
+              </div>
+              {e.attendees.length > 0 &&
+                (handled.length > 0 ? (
+                  <form action={saveAttendeesAction.bind(null, e.id)}>
+                    <ul className={`${m.sheet} ${s.parts}`}>
+                      {e.attendees.map((a) => (
+                        <li key={a.personId}>
+                          <Person name={a.fullName} committee={a.committee} />
+                          {a.handled ? (
+                            <label>
+                              <span className="sr-only">How {a.fullName} took part</span>
+                              <select name={`part_${a.personId}`} className={`select ${s.partSelect}`} defaultValue={a.part}>
+                                {partOptions.map(([value, label]) => (
+                                  <option key={value} value={value}>
+                                    {label}
+                                  </option>
+                                ))}
+                              </select>
+                            </label>
+                          ) : (
+                            <span className="tag tag-neutral">{PARTS[a.part]}</span>
+                          )}
+                          {a.handled ? (
+                            <button
+                              type="submit"
+                              formAction={removeAttendeeAction.bind(null, e.id, a.personId)}
+                              className={buttonClass({ variant: "ghost", size: "sm", icon: true })}
+                              aria-label={`Take ${a.fullName} off the list`}
+                              title="Take off the list"
+                            >
+                              <X className="ic" aria-hidden />
+                            </button>
+                          ) : (
+                            <span />
+                          )}
+                        </li>
+                      ))}
+                    </ul>
+                    <div className={m.sheetFoot}>
+                      <span />
+                      <button type="submit" className={buttonClass({ variant: "secondary" })}>
+                        Save changes
+                      </button>
+                    </div>
+                  </form>
+                ) : (
+                  <ul className={m.sheet}>
+                    {e.attendees.map((a) => (
+                      <li key={a.personId}>
+                        <Person name={a.fullName} committee={a.committee} />
+                        <span className="tag tag-neutral">{PARTS[a.part]}</span>
+                        <span />
+                      </li>
+                    ))}
+                  </ul>
+                ))}
+              {e.markOpen && e.addable.length > 0 && (
+                <form action={addAttendeesAction.bind(null, e.id)} className={s.addForm}>
+                  <h3>Add who took part</h3>
+                  <PeoplePicker people={e.addable} />
+                  <div className={s.addRow}>
+                    <div className="field">
+                      <label htmlFor="part">Took part as</label>
+                      <select id="part" name="part" className="select" defaultValue="ATTENDED">
+                        {partOptions.map(([value, label]) => (
+                          <option key={value} value={value}>
+                            {label}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+                    <button type="submit" className={buttonClass({})}>
+                      Add
+                    </button>
+                  </div>
+                </form>
+              )}
+              {!e.canMark && !e.cancelledAt && e.took === 0 && <p className={`t-sm t-muted ${m.sheetFoot}`}>A president or MXP VP marks who took part.</p>}
+              {e.canMark && !e.markOpen && !e.cancelledAt && (
+                <p className={`t-sm t-muted ${m.sheetFoot}`}>You can mark who took part from the start until {MARK_UNTIL_DAYS} days after it ends.</p>
+              )}
+            </section>
+          )}
+        </div>
         <section className="card" aria-labelledby="details">
           <div className="card-head">
             <h2 id="details">Details</h2>
@@ -161,98 +261,8 @@ export default async function EventPage(props: PageProps<"/app/events/[id]">) {
                 </>
               )}
             </dl>
-            {e.about && <p className={m.text}>{e.about}</p>}
           </div>
         </section>
-
-        {e.seesList && (
-          <section className="card" aria-labelledby="took-part-title" id="took-part">
-            <div className="card-head">
-              <h2 id="took-part-title">Who took part</h2>
-              <span className="t-sm t-muted">{e.took ? `${people(e.took)}` : "Nobody marked yet"}</span>
-            </div>
-            {e.attendees.length > 0 &&
-              (handled.length > 0 ? (
-                <form action={saveAttendeesAction.bind(null, e.id)}>
-                  <ul className={`${m.sheet} ${s.parts}`}>
-                    {e.attendees.map((a) => (
-                      <li key={a.personId}>
-                        <Person name={a.fullName} committee={a.committee} />
-                        {a.handled ? (
-                          <label>
-                            <span className="sr-only">How {a.fullName} took part</span>
-                            <select name={`part_${a.personId}`} className={`select ${s.partSelect}`} defaultValue={a.part}>
-                              {partOptions.map(([value, label]) => (
-                                <option key={value} value={value}>
-                                  {label}
-                                </option>
-                              ))}
-                            </select>
-                          </label>
-                        ) : (
-                          <span className="tag tag-neutral">{PARTS[a.part]}</span>
-                        )}
-                        {a.handled ? (
-                          <button
-                            type="submit"
-                            formAction={removeAttendeeAction.bind(null, e.id, a.personId)}
-                            className={buttonClass({ variant: "ghost", size: "sm", icon: true })}
-                            aria-label={`Take ${a.fullName} off the list`}
-                            title="Take off the list"
-                          >
-                            <X className="ic" aria-hidden />
-                          </button>
-                        ) : (
-                          <span />
-                        )}
-                      </li>
-                    ))}
-                  </ul>
-                  <div className={m.sheetFoot}>
-                    <span />
-                    <button type="submit" className={buttonClass({ variant: "secondary" })}>
-                      Save changes
-                    </button>
-                  </div>
-                </form>
-              ) : (
-                <ul className={m.sheet}>
-                  {e.attendees.map((a) => (
-                    <li key={a.personId}>
-                      <Person name={a.fullName} committee={a.committee} />
-                      <span className="tag tag-neutral">{PARTS[a.part]}</span>
-                      <span />
-                    </li>
-                  ))}
-                </ul>
-              ))}
-            {e.markOpen && e.addable.length > 0 && (
-              <form action={addAttendeesAction.bind(null, e.id)} className={s.addForm}>
-                <h3>Add who took part</h3>
-                <PeoplePicker people={e.addable} />
-                <div className={s.addRow}>
-                  <div className="field">
-                    <label htmlFor="part">Took part as</label>
-                    <select id="part" name="part" className="select" defaultValue="ATTENDED">
-                      {partOptions.map(([value, label]) => (
-                        <option key={value} value={value}>
-                          {label}
-                        </option>
-                      ))}
-                    </select>
-                  </div>
-                  <button type="submit" className={buttonClass({})}>
-                    Add
-                  </button>
-                </div>
-              </form>
-            )}
-            {!e.canMark && !e.cancelledAt && e.took === 0 && <p className={`t-sm t-muted ${m.sheetFoot}`}>A president or MXP VP marks who took part.</p>}
-            {e.canMark && !e.markOpen && !e.cancelledAt && (
-              <p className={`t-sm t-muted ${m.sheetFoot}`}>You can mark who took part from the start until {MARK_UNTIL_DAYS} days after it ends.</p>
-            )}
-          </section>
-        )}
       </div>
     </>
   );

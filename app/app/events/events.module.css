@@ -1,3 +1,14 @@
+/* Event rows: the event, when, where and your part as columns; stacked beside the date on narrow pages. */
+ul.rows li { grid-template-columns: 56px minmax(0, 1.4fr) minmax(0, 1.2fr) minmax(0, 1fr) 132px; }
+ul.rows li > :last-child { justify-self: end; }
+.cell { font-size: 14px; color: var(--text-muted); }
+@container main (max-width: 760px) {
+  ul.rows li { grid-template-columns: 56px minmax(0, 1fr); row-gap: 4px; }
+  ul.rows li > :first-child { grid-row: span 4; align-self: start; }
+  ul.rows li > :not(:first-child) { grid-column: 2; justify-self: start; }
+  ul.rows li > :empty { display: none; }
+}
+
 .picker { display: grid; gap: 10px; }
 .pickList { display: grid; gap: 14px; max-height: 320px; overflow-y: auto; padding: 12px 14px; border: 1px solid var(--border-strong); border-radius: var(--radius-md); }
 .pickList fieldset { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 4px 12px; margin: 0; padding: 0; border: 0; }

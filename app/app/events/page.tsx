@@ -11,6 +11,7 @@ import { KINDS, PARTS } from "@/lib/events/defaults";
 
 import s from "../meetings/meetings.module.css";
 import { first, toInt } from "../people/shared";
+import ev from "./events.module.css";
 import { dayNumber, monthShort, when } from "./shared";
 
 export const metadata: Metadata = { title: "Events" };
@@ -61,13 +62,13 @@ export default async function EventsPage(props: PageProps<"/app/events">) {
         </Link>
       </nav>
 
-      <section className="card max-w-3xl" aria-label={past ? "Past events" : "Upcoming events"}>
+      <section className="card" aria-label={past ? "Past events" : "Upcoming events"}>
         {events.length === 0 ? (
           <p className={s.empty}>
             {past ? "No past events." : hosts.length > 0 ? "Nothing planned. Add the next event so members can put it in their calendar." : "No events planned yet."}
           </p>
         ) : (
-          <ul className={s.list}>
+          <ul className={`${s.list} ${ev.rows}`}>
             {events.map((e) => (
               <li key={e.id} className={e.cancelledAt ? s.cancelled : undefined}>
                 <span className={s.date} aria-hidden="true">
@@ -77,20 +78,20 @@ export default async function EventsPage(props: PageProps<"/app/events">) {
                 <div className={s.what}>
                   <Link href={`/app/events/${e.id}`}>{e.title}</Link>
                   <span className={s.meta}>
-                    <span>{when(e.startsAt, e.endsAt)}</span>
-                    {e.place && <span>{e.place}</span>}
-                    <span>
-                      {KINDS[e.kind]}, {e.host}
-                    </span>
+                    {KINDS[e.kind]}, {e.host}
                   </span>
                 </div>
+                <span className={ev.cell}>{when(e.startsAt, e.endsAt)}</span>
+                <span className={ev.cell}>{e.place}</span>
                 {e.cancelledAt ? (
                   <span className="tag tag-warning">Cancelled</span>
                 ) : e.mine ? (
                   <span className="tag tag-success">{PARTS[e.mine]}</span>
                 ) : past ? (
                   <span className={s.count}>{e.took ? `${e.took} took part` : "Nobody marked yet"}</span>
-                ) : null}
+                ) : (
+                  <span />
+                )}
               </li>
             ))}
           </ul>
