@@ -106,12 +106,10 @@ export async function TeamsView({ actor, params }: { actor: Actor; params: Param
             <You m={m} />
           </div>
         ))}
-        <div className={styles.teams}>
+        <div className={cn("card", styles.teams)}>
           {t.teams.map((team) => (
-            <article key={team.fn} className="card" aria-label={`${functionName(team.fn)} team`}>
-              <div className="card-head">
-                <h3>{functionName(team.fn)}</h3>
-              </div>
+            <article key={team.fn} className={styles.team} aria-label={`${functionName(team.fn)} team`}>
+              <h3>{functionName(team.fn)}</h3>
               <ul className={styles.members}>
                 {team.people.map((m) => (
                   <li key={m.id} className={cn(m.lead && styles.lead)}>
