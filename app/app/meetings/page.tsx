@@ -62,52 +62,53 @@ export default async function MeetingsPage(props: PageProps<"/app/meetings">) {
         </div>
       </div>
 
-      <nav className={`pill-nav ${s.filters}`} aria-label="When">
-        <Link href={href(pick, false)} aria-current={past ? undefined : "page"}>
-          Upcoming
-        </Link>
-        <Link href={href(pick, true)} aria-current={past ? "page" : undefined}>
-          Past
-        </Link>
-      </nav>
-
       <div className={seesAll ? "split" : undefined}>
-        <section className="card" aria-label={past ? "Past meetings" : "Upcoming meetings"}>
-          {meetings.length === 0 ? (
-            <p className={s.empty}>{past ? "No past meetings." : office.runs ? "Nothing planned. Plan the next meeting so people can add it to their calendar." : "Nothing planned for you yet."}</p>
-          ) : (
-            <ul className={s.list}>
-              {meetings.map((m) => (
-                <li key={m.id} className={m.cancelledAt ? s.cancelled : undefined}>
-                  <span className={s.date} aria-hidden="true">
-                    <strong>{part(m.startsAt, { day: "numeric" })}</strong>
-                    <span>{part(m.startsAt, { month: "short" })}</span>
-                  </span>
-                  <div className={s.what}>
-                    <Link href={`/app/meetings/${m.id}`}>{m.title}</Link>
-                    <span className={s.meta}>
-                      <span>
-                        {part(m.startsAt, { weekday: "short", day: "numeric", month: "short" })}, {time(m.startsAt)} to {time(m.endsAt)}
-                      </span>
-                      {m.place && <span>{m.place}</span>}
-                      {m.audience === "TEAM" && <span className="tag tag-neutral">{m.team} team</span>}
-                      {m.audience === "LEADERS" && <span className="tag tag-neutral">Leaders</span>}
+        <div className="stack">
+          <nav className="pill-nav" aria-label="When">
+            <Link href={href(pick, false)} aria-current={past ? undefined : "page"}>
+              Upcoming
+            </Link>
+            <Link href={href(pick, true)} aria-current={past ? "page" : undefined}>
+              Past
+            </Link>
+          </nav>
+          <section className="card" aria-label={past ? "Past meetings" : "Upcoming meetings"}>
+            {meetings.length === 0 ? (
+              <p className={s.empty}>{past ? "No past meetings." : office.runs ? "Nothing planned. Plan the next meeting so people can add it to their calendar." : "Nothing planned for you yet."}</p>
+            ) : (
+              <ul className={s.list}>
+                {meetings.map((m) => (
+                  <li key={m.id} className={m.cancelledAt ? s.cancelled : undefined}>
+                    <span className={s.date} aria-hidden="true">
+                      <strong>{part(m.startsAt, { day: "numeric" })}</strong>
+                      <span>{part(m.startsAt, { month: "short" })}</span>
                     </span>
-                  </div>
-                  {m.cancelledAt ? (
-                    <span className="tag tag-warning">Cancelled</span>
-                  ) : past && seesAll ? (
-                    <span className={s.count}>{m.marked ? `${m.present} of ${m.expected} came` : "Attendance not taken"}</span>
-                  ) : past && m.mine && m.mine !== "expected" ? (
-                    <span className={`tag ${m.mine === "ABSENT" ? "tag-danger" : m.mine === "PRESENT" ? "tag-success" : "tag-neutral"}`}>{MARKS[m.mine]}</span>
-                  ) : seesAll ? (
-                    <span className={s.count}>{m.expected} expected</span>
-                  ) : null}
-                </li>
-              ))}
-            </ul>
-          )}
-        </section>
+                    <div className={s.what}>
+                      <Link href={`/app/meetings/${m.id}`}>{m.title}</Link>
+                      <span className={s.meta}>
+                        <span>
+                          {part(m.startsAt, { weekday: "short", day: "numeric", month: "short" })}, {time(m.startsAt)} to {time(m.endsAt)}
+                        </span>
+                        {m.place && <span>{m.place}</span>}
+                        {m.audience === "TEAM" && <span className="tag tag-neutral">{m.team} team</span>}
+                        {m.audience === "LEADERS" && <span className="tag tag-neutral">Leaders</span>}
+                      </span>
+                    </div>
+                    {m.cancelledAt ? (
+                      <span className="tag tag-warning">Cancelled</span>
+                    ) : past && seesAll ? (
+                      <span className={s.count}>{m.marked ? `${m.present} of ${m.expected} came` : "Attendance not taken"}</span>
+                    ) : past && m.mine && m.mine !== "expected" ? (
+                      <span className={`tag ${m.mine === "ABSENT" ? "tag-danger" : m.mine === "PRESENT" ? "tag-success" : "tag-neutral"}`}>{MARKS[m.mine]}</span>
+                    ) : seesAll ? (
+                      <span className={s.count}>{m.expected} expected</span>
+                    ) : null}
+                  </li>
+                ))}
+              </ul>
+            )}
+          </section>
+        </div>
 
         {seesAll && (
           <aside className="stack">
@@ -117,7 +118,7 @@ export default async function MeetingsPage(props: PageProps<"/app/meetings">) {
               </div>
               <div className={s.cardBody}>
                 {away.length === 0 ? (
-                  <p className="t-sm t-muted">No one has said they&apos;re away.</p>
+                  <p className="t-muted">No one has said they&apos;re away.</p>
                 ) : (
                   <ul className={s.away}>
                     {away.map((a) => (
