@@ -295,7 +295,7 @@ a.card:hover { transform: translateY(-3px); box-shadow: var(--shadow-md); }
 
 /* App shell */
 .app { display: grid; grid-template-columns: 272px minmax(0, 1fr); min-height: 100vh; background: linear-gradient(to right, var(--bg-subtle) 271px, var(--border) 271px 272px, transparent 272px); }
-.side-nav { position: sticky; top: 0; height: 100vh; display: flex; flex-direction: column; gap: 20px; padding: 20px 16px 0; overflow-y: auto; }
+.side-nav { position: sticky; top: 0; height: 100vh; display: flex; flex-direction: column; gap: 16px; padding: 20px 16px 0; overflow-y: auto; }
 .side-top { display: flex; align-items: center; justify-content: space-between; }
 .side-nav .brand { --logo-h: 18px; padding: 6px 8px 2px; }
 .scope { display: flex; align-items: center; gap: 10px; width: 100%; padding: 10px 12px; border-radius: var(--radius-md); border: 1px solid var(--border); background: var(--surface); font: 600 14px/1.3 var(--font-sans); color: var(--text); text-align: left; }
@@ -306,13 +306,15 @@ a.card:hover { transform: translateY(-3px); box-shadow: var(--shadow-md); }
 .cmdk kbd { margin-left: auto; font: 600 12px/1 var(--font-sans); padding: 4px 6px; border-radius: 6px; background: var(--surface); border: 1px solid var(--border); color: var(--text-muted); }
 .nav-group { display: grid; gap: 2px; }
 .nav-group h2 { font: 700 13px/1 var(--font-sans); color: var(--text-muted); padding: 8px 12px; }
-.nav-group a { display: flex; align-items: center; gap: 12px; height: 40px; padding: 0 12px; border-radius: var(--radius-full); color: var(--text-muted); text-decoration: none; font-weight: 500; font-size: 15px; }
+.nav-group a { display: flex; align-items: center; gap: 12px; height: 36px; padding: 0 12px; border-radius: var(--radius-full); color: var(--text-muted); text-decoration: none; font-weight: 500; font-size: 15px; }
 .nav-group a .ic { width: 19px; height: 19px; }
 .nav-group a:hover { background: var(--fill); color: var(--text); }
 .nav-group a[aria-current='page'] { background: var(--current-bg); color: var(--current-fg); font-weight: 600; }
 .nav-group a .count { margin-left: auto; min-width: 22px; height: 22px; padding: 0 7px; border-radius: 99px; display: grid; place-items: center; font: 700 12px/1 var(--font-sans); background: color-mix(in srgb, var(--primary) 16%, var(--surface)); color: var(--primary-text); }
 .nav-group a[aria-current='page'] .count { background: rgb(255 255 255 / 0.18); color: var(--current-fg); }
 .me { position: sticky; bottom: 0; margin-top: auto; display: flex; align-items: center; gap: 10px; padding: 10px 8px 16px; border-top: 1px solid var(--border); background: var(--bg-subtle); }
+/* Fades the list into the account row, so a list that runs on shows it scrolls. */
+.me::before { content: ""; position: absolute; inset: auto 0 calc(100% + 1px); height: 28px; background: linear-gradient(transparent, var(--bg-subtle)); pointer-events: none; }
 .me p { font-size: 13px; color: var(--text-muted); line-height: 1.35; min-width: 0; }
 .me strong { display: block; font-size: 14.5px; color: var(--text); }
 .me p { flex: 1; }
@@ -332,7 +334,7 @@ a.card:hover { transform: translateY(-3px); box-shadow: var(--shadow-md); }
 .account-links a { display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 0 10px; border-radius: var(--radius-sm); color: var(--text); font-weight: 600; text-decoration: none; }
 .account-links a:hover, .account-links a[aria-current='page'] { background: var(--fill); }
 .account-actions { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
-.page-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 24px; margin-bottom: 28px; flex-wrap: wrap; }
+.page-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 24px; margin-bottom: 28px; flex-wrap: wrap; }
 .page-head .sub { margin-top: 8px; color: var(--text-muted); }
 .page-head h1 + p { margin-top: 8px; }
 /* Page layouts: main content with a side column, and a form in sections. One column on narrow pages. */
