@@ -19,7 +19,7 @@ export function ReviewCards({ cards }: { cards: Cards }) {
   return (
     <>
       {mine.map((r) => (
-        <section key={r.id} className={`card max-w-3xl ${s.homeCard}`} aria-labelledby={`review-${r.id}`}>
+        <section key={r.id} className="card" aria-labelledby={`review-${r.id}`}>
           <div className="card-head">
             <h2 id={`review-${r.id}`}>Your {REVIEW_KIND[r.kind].toLowerCase()}</h2>
           </div>
@@ -34,7 +34,7 @@ export function ReviewCards({ cards }: { cards: Cards }) {
         </section>
       ))}
       {cards.toFinish.length > 0 && (
-        <section className={`card max-w-3xl ${s.homeCard}`} aria-labelledby="to-finish">
+        <section className="card" aria-labelledby="to-finish">
           <div className="card-head">
             <h2 id="to-finish">Reviews to finish</h2>
             <Link href="/app/reviews" className="t-sm">

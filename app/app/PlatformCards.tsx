@@ -5,7 +5,7 @@ import s from "./engagement.module.css";
 export function NewBugsCard({ count }: { count: number }) {
   if (count === 0) return null;
   return (
-    <section className={`card max-w-3xl ${s.homeCard}`} aria-labelledby="new-bugs">
+    <section className="card" aria-labelledby="new-bugs">
       <div className="card-head">
         <h2 id="new-bugs">{count === 1 ? "A new bug report" : `${count} new bug reports`}</h2>
         <Link href="/app/admin/bugs" className="t-sm">

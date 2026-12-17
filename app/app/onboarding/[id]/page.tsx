@@ -211,9 +211,9 @@ export default async function JourneyPage(props: PageProps<"/app/onboarding/[id]
           </span>
         </div>
       </div>
-      <div className={s.journeyGrid}>
+      <div className="split">
         <Tasks journey={journey} />
-        <div className={s.side}>
+        <div className="stack">
           {leaving ? (
             <>
               {(journey.isSelf || journey.canManage) && <Survey journey={journey} />}

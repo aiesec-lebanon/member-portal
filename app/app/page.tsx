@@ -68,7 +68,7 @@ export default async function HomePage() {
       </div>
 
       {nudge && (
-        <section className={cn("card max-w-3xl", styles.nudge)} aria-labelledby="nudge">
+        <section className={cn("card", styles.nudge)} aria-labelledby="nudge">
           <ClipboardList className="ic" aria-hidden />
           <div>
             <h2 id="nudge">{prompt === "check" ? "Check your details" : "Add your details"}</h2>
@@ -85,23 +85,28 @@ export default async function HomePage() {
         </section>
       )}
 
-      <JourneyCards journeys={journeys} handoverWritten={handoverWritten} />
-      <PoliciesCard items={policies} />
-      <NewConcernsCard count={concerns} />
-      <NewBugsCard count={bugs} />
-      <PulseCards pulses={pulses} />
-      <ReviewCards cards={reviews} />
-      <NextMeeting meeting={meeting} toConfirm={toConfirm.length} toSet={toSet} />
-      <UpcomingEvents events={events} />
-      <AnnouncementsCard items={announcements} />
-      <RecognisedCard items={recognised} />
-
-      <section className="card max-w-3xl" aria-labelledby="roles">
-        <div className="card-head">
-          <h2 id="roles">Your roles</h2>
+      <div className="split">
+        <div className="stack">
+          <JourneyCards journeys={journeys} handoverWritten={handoverWritten} />
+          <PoliciesCard items={policies} />
+          <NewConcernsCard count={concerns} />
+          <NewBugsCard count={bugs} />
+          <PulseCards pulses={pulses} />
+          <ReviewCards cards={reviews} />
+          <NextMeeting meeting={meeting} toConfirm={toConfirm.length} toSet={toSet} />
+          <UpcomingEvents events={events} />
+          <AnnouncementsCard items={announcements} />
         </div>
-        <RoleHistory positions={me.positions} />
-      </section>
+        <div className="stack">
+          <RecognisedCard items={recognised} />
+          <section className="card" aria-labelledby="roles">
+            <div className="card-head">
+              <h2 id="roles">Your roles</h2>
+            </div>
+            <RoleHistory positions={me.positions} />
+          </section>
+        </div>
+      </div>
     </>
   );
 }

@@ -29,7 +29,7 @@ export function JourneyCards({ journeys, handoverWritten }: { journeys: Journeys
       {journeys.own.map((j) => {
         const leaving = j.kind === "OFFBOARDING";
         return (
-          <section key={j.id} className={`card max-w-3xl ${s.homeCard}`} aria-labelledby={`journey-${j.id}`}>
+          <section key={j.id} className={`card ${s.homeCard}`} aria-labelledby={`journey-${j.id}`}>
             <div className={s.homeHead}>
               <h2 id={`journey-${j.id}`}>{leaving ? "Before you go" : "Your first weeks"}</h2>
               {j.buddy && <span className="t-sm t-muted">Your buddy is {j.buddy}</span>}
@@ -74,7 +74,7 @@ export function JourneyCards({ journeys, handoverWritten }: { journeys: Journeys
         );
       })}
       {journeys.buddying.map((j) => (
-        <section key={j.id} className={`card max-w-3xl ${s.homeCard}`} aria-labelledby={`buddy-${j.id}`}>
+        <section key={j.id} className={`card ${s.homeCard}`} aria-labelledby={`buddy-${j.id}`}>
           <div className={s.homeHead}>
             <h2 id={`buddy-${j.id}`}>You&apos;re {firstName(j.fullName)}&apos;s buddy</h2>
           </div>

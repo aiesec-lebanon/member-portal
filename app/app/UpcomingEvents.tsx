@@ -8,7 +8,7 @@ import s from "./meetings/meetings.module.css";
 export function UpcomingEvents({ events: { next, toMark } }: { events: Awaited<ReturnType<typeof homeEvents>> }) {
   if (next.length === 0 && toMark === 0) return null;
   return (
-    <section className={`card max-w-3xl ${s.homeCard}`} aria-labelledby="upcoming-events">
+    <section className="card" aria-labelledby="upcoming-events">
       <div className="card-head">
         <h2 id="upcoming-events">{next.length ? "Upcoming events" : "Events"}</h2>
         <Link href="/app/events" className="t-sm">

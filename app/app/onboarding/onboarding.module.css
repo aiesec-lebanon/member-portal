@@ -14,8 +14,6 @@
 .journeyHead > div:nth-child(2) { flex: 1; min-width: 220px; }
 .journeyHead p { color: var(--text-muted); font-size: 15px; }
 .journeyProgress { display: grid; gap: 8px; min-width: 200px; font-size: 14px; color: var(--text-muted); font-variant-numeric: tabular-nums; }
-.journeyGrid { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: 20px; align-items: start; max-width: 1120px; }
-.side { display: grid; gap: 20px; align-content: start; }
 
 .tasks { display: grid; padding: 8px 0 8px; list-style: none; }
 .tasks li { display: grid; grid-template-columns: 40px minmax(0, 1fr) auto; gap: 4px 12px; align-items: start; padding: 12px 24px 12px 16px; border-top: 1px solid var(--border); }
@@ -52,7 +50,7 @@
 .scale input:focus-visible + span { box-shadow: var(--focus); }
 .scaleEnds { display: flex; justify-content: space-between; width: min(100%, 482px); margin-top: 6px; font-size: 13px; color: var(--text-muted); }
 
-.setupGrid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; align-items: start; max-width: 1240px; }
+.setupGrid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; align-items: start; }
 .setupList { display: grid; gap: 8px; margin-top: 16px; padding: 0; list-style: none; }
 .setupItem { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: start; gap: 8px; padding: 4px 8px 4px 16px; border: 1px solid var(--border); border-radius: var(--radius-md); }
 .setupItem summary { display: grid; gap: 2px; padding: 10px 0; cursor: pointer; list-style: none; }
@@ -78,7 +76,7 @@
 .before summary span { color: var(--text-muted); font-weight: 500; font-size: 14px; }
 .before details .text { padding: 0 16px 16px; }
 
-.homeCard { display: grid; gap: 14px; padding: 20px 24px; margin-bottom: 16px; }
+.homeCard { display: grid; gap: 14px; padding: 20px 24px; }
 .homeHead { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
 .homeHead h2 { font: 700 17px/1.35 var(--font-sans); }
 .homeProgress { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 12px; font-size: 14px; color: var(--text-muted); font-variant-numeric: tabular-nums; }
@@ -90,7 +88,7 @@
 .homeLinks { display: flex; flex-wrap: wrap; gap: 8px; }
 
 @media (max-width: 860px) {
-  .journeyGrid, .setupGrid { grid-template-columns: minmax(0, 1fr); }
+  .setupGrid { grid-template-columns: minmax(0, 1fr); }
 }
 @media (max-width: 520px) {
   .tasks li { grid-template-columns: 40px minmax(0, 1fr); padding-right: 16px; }

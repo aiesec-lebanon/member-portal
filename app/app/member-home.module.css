@@ -1,4 +1,4 @@
-.nudge { display: flex; align-items: center; gap: 18px; padding: 20px 24px; margin-bottom: 16px; background: var(--primary-soft); border-color: transparent; }
+.nudge { display: flex; align-items: center; gap: 18px; padding: 20px 24px; margin-bottom: 20px; background: var(--primary-soft); border-color: transparent; }
 .nudge > :global(.ic) { width: 28px; height: 28px; color: var(--primary-text); flex: none; }
 .nudge > div { flex: 1; }
 .nudge h2 { font: 700 17px/1.35 var(--font-sans); }

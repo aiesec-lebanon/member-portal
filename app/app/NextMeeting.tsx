@@ -13,7 +13,7 @@ const time = (date: Date) => part(date, { hour: "2-digit", minute: "2-digit", ho
 export function NextMeeting({ meeting, toConfirm, toSet }: { meeting: Awaited<ReturnType<typeof nextMeeting>>; toConfirm: number; toSet: number }) {
   if (!meeting && toConfirm === 0 && toSet === 0) return null;
   return (
-    <section className={`card max-w-3xl ${s.homeCard}`} aria-labelledby="next-meeting">
+    <section className="card" aria-labelledby="next-meeting">
       <div className="card-head">
         <h2 id="next-meeting">{meeting ? "Next meeting" : "Your team's hours"}</h2>
         {meeting && (

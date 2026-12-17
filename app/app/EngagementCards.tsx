@@ -14,7 +14,7 @@ const SCALE = PULSE_SCALE.map((label, i) => ({ value: String(i + 1), label }));
 
 export function PulseCards({ pulses }: { pulses: Awaited<ReturnType<typeof pulsesToAnswer>> }) {
   return pulses.map((p) => (
-    <section key={p.id} className={`card max-w-3xl ${s.homeCard}`} aria-labelledby={`pulse-${p.id}`}>
+    <section key={p.id} className="card" aria-labelledby={`pulse-${p.id}`}>
       <div className="card-head">
         <h2 id={`pulse-${p.id}`}>A quick check-in from {p.committee}</h2>
       </div>
@@ -32,7 +32,7 @@ export function PulseCards({ pulses }: { pulses: Awaited<ReturnType<typeof pulse
 export function AnnouncementsCard({ items }: { items: Awaited<ReturnType<typeof myAnnouncements>> }) {
   if (items.length === 0) return null;
   return (
-    <section className={`card max-w-3xl ${s.homeCard}`} aria-labelledby="announcements">
+    <section className="card" aria-labelledby="announcements">
       <div className="card-head">
         <h2 id="announcements">Announcements</h2>
         <Link href="/app/announcements" className="t-sm">
@@ -65,7 +65,7 @@ export function AnnouncementsCard({ items }: { items: Awaited<ReturnType<typeof 
 export function RecognisedCard({ items }: { items: Awaited<ReturnType<typeof recentlyRecognised>> }) {
   if (items.length === 0) return null;
   return (
-    <section className={`card max-w-3xl ${s.homeCard}`} aria-labelledby="recognised">
+    <section className="card" aria-labelledby="recognised">
       <div className="card-head">
         <h2 id="recognised">You were recognised</h2>
         <Link href="/app/recognition" className="t-sm">

@@ -8,7 +8,7 @@ import s from "./engagement.module.css";
 export function PoliciesCard({ items }: { items: Awaited<ReturnType<typeof policiesToAccept>> }) {
   if (items.length === 0) return null;
   return (
-    <section className={`card max-w-3xl ${s.homeCard}`} aria-labelledby="policies">
+    <section className="card" aria-labelledby="policies">
       <div className="card-head">
         <h2 id="policies">{items.length === 1 ? "A policy to accept" : `${items.length} policies to accept`}</h2>
       </div>
@@ -25,7 +25,7 @@ export function PoliciesCard({ items }: { items: Awaited<ReturnType<typeof polic
 export function NewConcernsCard({ count }: { count: number }) {
   if (count === 0) return null;
   return (
-    <section className={`card max-w-3xl ${s.homeCard}`} aria-labelledby="new-concerns">
+    <section className="card" aria-labelledby="new-concerns">
       <div className="card-head">
         <h2 id="new-concerns">{count === 1 ? "A new concern" : `${count} new concerns`}</h2>
         <Link href="/app/cases" className="t-sm">
