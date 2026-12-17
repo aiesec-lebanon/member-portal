@@ -15,7 +15,8 @@ import s from "../meetings/meetings.module.css";
 
 export const metadata: Metadata = { title: "Hours" };
 
-const h = (hours: number) => `${hours.toLocaleString("en-GB", { maximumFractionDigits: 2 })} h`;
+const n2 = (n: number) => n.toLocaleString("en-GB", { maximumFractionDigits: 2 });
+const h = (hours: number) => `${n2(hours)} h`;
 const tasks = (n: number) => `${n} ${n === 1 ? "task" : "tasks"}`;
 const STATUS = { PENDING: ["Waiting", "tag-neutral"], CONFIRMED: ["Confirmed", "tag-success"], DECLINED: ["Declined", "tag-danger"] } as const;
 
@@ -51,12 +52,12 @@ export default async function HoursPage() {
       </div>
 
       <div className={s.stats}>
-        <div className="card stat-card">
+        <div className={`card stat-card ${s.total}`}>
           <span className="label">
             <Sigma className="ic" aria-hidden />
             This term
           </span>
-          <span className="value">{h(mine.total)}</span>
+          <span className="value">{n2(mine.total)}<small> hours</small></span>
           {mine.logged > 0 && <span className="foot">Includes {h(mine.logged)} logged before ClickUp</span>}
         </div>
         <div className="card stat-card">
@@ -64,7 +65,7 @@ export default async function HoursPage() {
             <CalendarCheck className="ic" aria-hidden />
             In meetings
           </span>
-          <span className="value">{h(mine.fromMeetings)}</span>
+          <span className="value">{n2(mine.fromMeetings)}<small> hours</small></span>
           {mine.rate !== null && <span className="foot">{mine.rate}% attendance</span>}
         </div>
         <div className="card stat-card">
@@ -72,7 +73,7 @@ export default async function HoursPage() {
             <ListChecks className="ic" aria-hidden />
             From tasks
           </span>
-          <span className="value">{h(mine.fromTasks)}</span>
+          <span className="value">{n2(mine.fromTasks)}<small> hours</small></span>
           {fromTasks.length > 0 && <span className="foot">{tasks(fromTasks.length)} with hours</span>}
         </div>
         <div className="card stat-card">
@@ -80,7 +81,7 @@ export default async function HoursPage() {
             <Hourglass className="ic" aria-hidden />
             Waiting for hours
           </span>
-          <span className="value">{tasks(clickup.waiting.length)}</span>
+          <span className="value">{clickup.waiting.length}<small> {clickup.waiting.length === 1 ? "task" : "tasks"}</small></span>
           {mine.pending > 0 && <span className="foot">and {h(mine.pending)} logged</span>}
         </div>
       </div>

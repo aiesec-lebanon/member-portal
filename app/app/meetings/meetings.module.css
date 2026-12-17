@@ -58,7 +58,9 @@
 .addForm { display: flex; align-items: flex-end; gap: 8px; padding: 0 24px 20px; }
 .addForm :global(.field) { flex: 1; }
 
-.stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; margin-bottom: 20px; max-width: 1180px; }
+.stats { display: grid; grid-template-columns: minmax(0, 1.5fr) repeat(3, minmax(0, 1fr)); gap: 16px; margin-bottom: 20px; }
+.total { background: var(--primary-soft); border-color: transparent; }
+.total :global(.value) { font-size: 44px; }
 .entries { display: grid; padding: 0; list-style: none; }
 .entries li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 12px; align-items: center; padding: 12px 24px; border-top: 1px solid var(--border); font-size: 15px; }
 .entries li:first-child { border-top: 0; }
@@ -75,9 +77,12 @@
 
 @media (max-width: 960px) {
   .detailGrid { grid-template-columns: minmax(0, 1fr); }
-  .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .stats { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .total { grid-column: 1 / -1; }
 }
 @media (max-width: 560px) {
+  .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .stats > :last-child { grid-column: 1 / -1; }
   .list li { grid-template-columns: 48px minmax(0, 1fr); padding: 14px 16px; }
   .list li > .count, .list li > :global(.tag) { grid-column: 2; justify-self: start; }
   .date { width: 48px; height: 52px; }

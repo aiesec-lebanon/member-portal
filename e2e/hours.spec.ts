@@ -70,7 +70,7 @@ test("the member sees their delivered tasks and the hours they brought", async (
   await expect(tasks).toContainText("Flyers for the info session");
   await expect(tasks).toContainText("2.5 h");
   await expect(tasks).toContainText("1.5 h");
-  await expect(page.getByText("4 h", { exact: true }).first()).toBeVisible();
+  await expect(page.locator(".stat-card", { hasText: "From tasks" })).toContainText("4 hours");
   await expect(page.getByRole("link", { name: /Log hours/ })).toHaveCount(0);
   await expectAccessible(page, "/app/hours");
 });
