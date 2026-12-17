@@ -44,7 +44,7 @@ export default async function TargetsPage(props: PageProps<"/app/reports/targets
           <SelectNav label="Term" value={href(office.id, term)} options={terms.map((t, i) => ({ href: href(office.id, t), label: i === 0 ? `${t}, this term` : `${t}, next term` }))} />
         </div>
       </div>
-      <section className="card max-w-3xl" aria-labelledby="targets">
+      <section className="card" aria-labelledby="targets">
         <div className="card-head">
           <h2 id="targets">Targets for {term}</h2>
         </div>

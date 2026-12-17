@@ -85,8 +85,11 @@
 .impactGrid dd small { display: block; margin-top: 4px; font: 500 13.5px/1.4 var(--font-sans); color: var(--text-muted); letter-spacing: 0; }
 .impactNote { font-size: 13.5px; color: var(--text-muted); }
 
-.targets { display: grid; gap: 16px; padding: 14px 24px 24px; max-width: 640px; }
-.targetFields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 16px; }
+.targets { display: grid; gap: 16px; padding: 14px 24px 24px; }
+.targetFields { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px 16px; }
+@container main (max-width: 760px) {
+  .targetFields { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
 .formEnd { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 
 @media (max-width: 1279px) {
