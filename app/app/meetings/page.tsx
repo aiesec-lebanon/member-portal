@@ -64,15 +64,17 @@ export default async function MeetingsPage(props: PageProps<"/app/meetings">) {
 
       <div className={seesAll ? "split" : undefined}>
         <div className="stack">
-          <nav className="pill-nav" aria-label="When">
-            <Link href={href(pick, false)} aria-current={past ? undefined : "page"}>
-              Upcoming
-            </Link>
-            <Link href={href(pick, true)} aria-current={past ? "page" : undefined}>
-              Past
-            </Link>
-          </nav>
           <section className="card" aria-label={past ? "Past meetings" : "Upcoming meetings"}>
+            <div className={`card-head ${s.tabs}`}>
+              <nav className="pill-nav" aria-label="When">
+                <Link href={href(pick, false)} aria-current={past ? undefined : "page"}>
+                  Upcoming
+                </Link>
+                <Link href={href(pick, true)} aria-current={past ? "page" : undefined}>
+                  Past
+                </Link>
+              </nav>
+            </div>
             {meetings.length === 0 ? (
               <p className={s.empty}>{past ? "No past meetings." : office.runs ? "Nothing planned. Plan the next meeting so people can add it to their calendar." : "Nothing planned for you yet."}</p>
             ) : (

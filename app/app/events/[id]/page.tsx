@@ -43,16 +43,16 @@ export default async function EventPage(props: PageProps<"/app/events/[id]">) {
 
   return (
     <>
+      <nav className="crumbs" aria-label="Breadcrumb">
+        <Link href="/app/events">Events</Link>
+        <ChevronRight className="ic" aria-hidden />
+        <span aria-current="page">{e.title}</span>
+      </nav>
       <div className={m.detailHead}>
         <div>
-          <nav className="crumbs" aria-label="Breadcrumb">
-            <Link href="/app/events">Events</Link>
-            <ChevronRight className="ic" aria-hidden />
-            <span aria-current="page">{KINDS[e.kind]}</span>
-          </nav>
           <h1 className="t-title">{e.title}</h1>
           <p>
-            {when(e.startsAt, e.endsAt, "long")} · {e.host}
+            {KINDS[e.kind]}, {when(e.startsAt, e.endsAt, "long")}
           </p>
         </div>
         <div className={m.tools}>

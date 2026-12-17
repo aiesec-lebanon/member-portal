@@ -38,16 +38,16 @@ export default async function MeetingPage(props: PageProps<"/app/meetings/[id]">
 
   return (
     <>
+      <nav className="crumbs" aria-label="Breadcrumb">
+        <Link href={`/app/meetings?lc=${m.officeId}`}>Meetings</Link>
+        <ChevronRight className="ic" aria-hidden />
+        <span aria-current="page">{m.title}</span>
+      </nav>
       <div className={s.detailHead}>
         <div>
-          <nav className="crumbs" aria-label="Breadcrumb">
-            <Link href={`/app/meetings?lc=${m.officeId}`}>Meetings</Link>
-            <ChevronRight className="ic" aria-hidden />
-            <span aria-current="page">{KINDS[m.kind]}</span>
-          </nav>
           <h1 className="t-title">{m.title}</h1>
           <p>
-            {when(m.startsAt, m.endsAt)} · {m.office}
+            {KINDS[m.kind]}, {when(m.startsAt, m.endsAt)} · {m.office}
           </p>
         </div>
         <div className={s.tools}>
