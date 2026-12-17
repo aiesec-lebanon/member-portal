@@ -1121,10 +1121,13 @@ model ReviewPart {
   wentWell         String       @map("went_well")
   workOn           String       @map("work_on")
   nextSteps        String?      @map("next_steps")
-  selfAware        QualityLevel @map("self_aware")
-  solutionOriented QualityLevel @map("solution_oriented")
-  empoweringOthers QualityLevel @map("empowering_others")
-  worldCitizen     QualityLevel @map("world_citizen")
+  /// The LDM's six leadership qualities; empty on parts saved before them.
+  activatingLeadership   QualityLevel? @map("activating_leadership")
+  demonstratingIntegrity QualityLevel? @map("demonstrating_integrity")
+  enjoyingParticipation  QualityLevel? @map("enjoying_participation")
+  livingDiversity        QualityLevel? @map("living_diversity")
+  strivingForExcellence  QualityLevel? @map("striving_for_excellence")
+  actingSustainably      QualityLevel? @map("acting_sustainably")
   updatedAt        DateTime     @updatedAt @map("updated_at")
 
   @@unique([reviewId, side])

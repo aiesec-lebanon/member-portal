@@ -76,10 +76,12 @@ const part: ReviewPartInput = {
   wentWell: "Ran two info sessions.",
   workOn: "Asking for help sooner.",
   nextSteps: "Lead a recruitment drive.",
-  selfAware: "GROWING",
-  solutionOriented: "STRENGTH",
-  empoweringOthers: "FOCUS",
-  worldCitizen: "GROWING",
+  activatingLeadership: "GROWING",
+  demonstratingIntegrity: "STRENGTH",
+  enjoyingParticipation: "FOCUS",
+  livingDiversity: "GROWING",
+  strivingForExcellence: "STRENGTH",
+  actingSustainably: "GROWING",
 };
 
 describe("who reviews whom", () => {

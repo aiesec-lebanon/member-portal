@@ -101,7 +101,7 @@ export async function exportMyData(actor: Actor) {
         discussedAt: true,
         office: { select: { name: true } },
         parts: {
-          select: { side: true, wentWell: true, workOn: true, nextSteps: true, selfAware: true, solutionOriented: true, empoweringOthers: true, worldCitizen: true, updatedAt: true, author: { select: { fullName: true } } },
+          select: { side: true, wentWell: true, workOn: true, nextSteps: true, activatingLeadership: true, demonstratingIntegrity: true, enjoyingParticipation: true, livingDiversity: true, strivingForExcellence: true, actingSustainably: true, updatedAt: true, author: { select: { fullName: true } } },
         },
       },
       orderBy: { startedAt: "desc" },

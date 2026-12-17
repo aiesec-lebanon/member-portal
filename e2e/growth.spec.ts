@@ -43,10 +43,12 @@ test("their leader starts a review, writes their part and sees next-term plans",
   await mine.getByLabel("What went well").fill("Came to every meeting and brought energy.");
   await mine.getByLabel("What to work on").fill("Speaking up in team meetings.");
   for (const [quality, level] of [
-    ["Self-aware", "Growing"],
-    ["Solution-oriented", "Strength"],
-    ["Empowering others", "Growing"],
-    ["World citizen", "Focus next"],
+    ["Activating leadership", "Growing"],
+    ["Demonstrating integrity", "Strength"],
+    ["Enjoying participation", "Growing"],
+    ["Living diversity", "Growing"],
+    ["Striving for excellence", "Strength"],
+    ["Acting sustainably", "Focus next"],
   ])
     await mine.getByRole("group", { name: quality }).getByRole("radio", { name: level }).check();
   await mine.getByLabel("Next steps").fill("Run one team meeting in January.");
@@ -70,7 +72,7 @@ test("the member reads it, writes their part and they mark it discussed", async 
   await expect(page.getByRole("main").getByRole("alert").first()).toBeVisible();
   await mine.getByLabel("What went well").fill("Met the team and joined the info session.");
   await mine.getByLabel("What to work on").fill("Time between exams and AIESEC.");
-  for (const quality of ["Self-aware", "Solution-oriented", "Empowering others", "World citizen"]) await mine.getByRole("group", { name: quality }).getByRole("radio", { name: "Growing" }).check();
+  for (const quality of ["Activating leadership", "Demonstrating integrity", "Enjoying participation", "Living diversity", "Striving for excellence", "Acting sustainably"]) await mine.getByRole("group", { name: quality }).getByRole("radio", { name: "Growing" }).check();
   await mine.getByRole("button", { name: "Save" }).click();
   await page.getByRole("button", { name: "Mark as discussed" }).click();
   await expect(page.getByRole("region", { name: "Where it stands" })).toContainText("Discussed on");

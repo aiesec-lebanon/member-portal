@@ -69,10 +69,10 @@ describe("inputs", () => {
   });
 
   it("drops next steps from a member's own part", () => {
-    const part = { wentWell: "Info sessions", workOn: "Saying no", nextSteps: "Lead a team", selfAware: "STRENGTH", solutionOriented: "GROWING", empoweringOthers: "FOCUS", worldCitizen: "GROWING" };
+    const part = { wentWell: "Info sessions", workOn: "Saying no", nextSteps: "Lead a team", activatingLeadership: "STRENGTH", demonstratingIntegrity: "GROWING", enjoyingParticipation: "FOCUS", livingDiversity: "GROWING", strivingForExcellence: "STRENGTH", actingSustainably: "GROWING" };
     expect(reviewPartSchema(false).parse(part).nextSteps).toBeNull();
     expect(reviewPartSchema(true).parse(part).nextSteps).toBe("Lead a team");
-    expect(reviewPartSchema(true).safeParse({ ...part, worldCitizen: "" }).success).toBe(false);
+    expect(reviewPartSchema(true).safeParse({ ...part, actingSustainably: "" }).success).toBe(false);
   });
 
   it("records learning only after it happened", () => {

@@ -31,7 +31,7 @@ function PartForm({ id, side, part, seenBy }: { id: string; side: "SELF" | "LEAD
       <TextField name="workOn" label="What to work on" value={part?.workOn ?? ""} long max={1000} required />
       <div className={s.qualityFields}>
         {QUALITIES.map((q) => (
-          <ChoiceField key={q.key} name={q.key} label={q.label} hint={q.hint} className="chips" value={part?.[q.key]} options={LEVELS} />
+          <ChoiceField key={q.key} name={q.key} label={q.label} hint={q.hint} className="chips" value={part?.[q.key] ?? undefined} options={LEVELS} />
         ))}
       </div>
       {side === "LEADER" && <TextField name="nextSteps" label="Next steps" hint="Optional. What you agree to do before the next review." value={part?.nextSteps ?? ""} long max={1000} />}
@@ -58,12 +58,15 @@ function PartView({ part }: { part: Part }) {
           <dt>Leadership qualities</dt>
           <dd>
             <ul className={s.qualities}>
-              {QUALITIES.map((q) => (
-                <li key={q.key}>
-                  <span>{q.label}</span>
-                  <span className={`tag ${LEVEL_TAG[part[q.key]]}`}>{QUALITY_LEVEL[part[q.key]]}</span>
-                </li>
-              ))}
+              {QUALITIES.map((q) => {
+                const level = part[q.key];
+                return (
+                  <li key={q.key}>
+                    <span>{q.label}</span>
+                    {level ? <span className={`tag ${LEVEL_TAG[level]}`}>{QUALITY_LEVEL[level]}</span> : <span className="t-subtle">Not rated</span>}
+                  </li>
+                );
+              })}
             </ul>
           </dd>
         </div>

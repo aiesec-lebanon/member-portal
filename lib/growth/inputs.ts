@@ -33,10 +33,12 @@ export const reviewPartSchema = (leader: boolean) =>
       wentWell: requiredText(1000),
       workOn: requiredText(1000),
       nextSteps: optional(z.string().trim().max(1000, tooLong(1000))),
-      selfAware: level,
-      solutionOriented: level,
-      empoweringOthers: level,
-      worldCitizen: level,
+      activatingLeadership: level,
+      demonstratingIntegrity: level,
+      enjoyingParticipation: level,
+      livingDiversity: level,
+      strivingForExcellence: level,
+      actingSustainably: level,
     })
     .transform((p) => ({ ...p, nextSteps: leader ? (p.nextSteps ?? null) : null }));
 export type ReviewPartInput = z.output<ReturnType<typeof reviewPartSchema>>;

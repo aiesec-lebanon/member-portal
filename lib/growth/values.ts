@@ -1,3 +1,4 @@
+import { VALUES } from "@/lib/engagement/values";
 import type { GoalStatus, LearningKind, NextTermAim, QualityLevel, ReviewKind } from "@/lib/generated/prisma/enums";
 
 export type { GoalStatus, QualityLevel, ReviewKind };
@@ -15,12 +16,14 @@ export const GOAL_STATUS_KEYS = Object.keys(GOAL_STATUS) as [GoalStatus, ...Goal
 
 export const REVIEW_KIND: Record<ReviewKind, string> = { MID: "Mid-term review", END: "End-of-term review" };
 
-// AIESEC's four leadership qualities, as review_parts columns.
+// The LDM's six leadership qualities, as review_parts columns.
 export const QUALITIES = [
-  { key: "selfAware", label: "Self-aware", hint: "Knows their strengths and values, and what they need to grow." },
-  { key: "solutionOriented", label: "Solution-oriented", hint: "Turns problems into next steps." },
-  { key: "empoweringOthers", label: "Empowering others", hint: "Helps the people around them do their best." },
-  { key: "worldCitizen", label: "World citizen", hint: "Cares about the world and acts on it." },
+  { key: "activatingLeadership", label: VALUES.ACTIVATING_LEADERSHIP, hint: "Leads by example and helps others lead." },
+  { key: "demonstratingIntegrity", label: VALUES.DEMONSTRATING_INTEGRITY, hint: "Is honest and does what they say." },
+  { key: "enjoyingParticipation", label: VALUES.ENJOYING_PARTICIPATION, hint: "Takes part with energy and brings others in." },
+  { key: "livingDiversity", label: VALUES.LIVING_DIVERSITY, hint: "Welcomes different people and ideas." },
+  { key: "strivingForExcellence", label: VALUES.STRIVING_FOR_EXCELLENCE, hint: "Aims high and keeps improving." },
+  { key: "actingSustainably", label: VALUES.ACTING_SUSTAINABLY, hint: "Thinks about what lasts beyond their term." },
 ] as const;
 export type QualityKey = (typeof QUALITIES)[number]["key"];
 
