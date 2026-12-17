@@ -2,7 +2,7 @@ import { ShieldCheck } from "lucide-react";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 
-import { ActionForm, ErrorSummary, SaveButton, SelectField, TextField } from "@/components/app/forms";
+import { ActionForm, ErrorSummary, FormSection, SaveButton, SelectField, TextField } from "@/components/app/forms";
 import { ButtonLink } from "@/components/ui/Button";
 import { Forbidden } from "@/lib/access/policy";
 import { requireActor } from "@/lib/auth/server";
@@ -54,11 +54,10 @@ export default async function DetailsPage() {
         <p>Seen only by your LCP, the MCP, your team&apos;s VP and the MXP VPs.</p>
       </div>
 
-      <section className={cn("card", styles.card)} aria-label="Your details">
+      <section className="card card-pad" aria-label="Your details">
         <ActionForm action={saveDetailsAction} className={styles.form}>
           <ErrorSummary title="Some answers need a fix before saving." labels={LABELS} />
-          <fieldset>
-            <legend>About you</legend>
+          <FormSection title="About you">
             <div className={styles.pair}>
               <TextField
                 name="phone"
@@ -80,9 +79,8 @@ export default async function DetailsPage() {
                 value={d?.birthday?.toISOString().slice(0, 10) ?? ""}
               />
             </div>
-          </fieldset>
-          <fieldset>
-            <legend>Studies</legend>
+          </FormSection>
+          <FormSection title="Studies">
             <div className={styles.pair}>
               <SelectField
                 name="university"
@@ -108,10 +106,8 @@ export default async function DetailsPage() {
             <div className={styles.pair}>
               <TextField name="fieldOfStudy" label="Field of study" value={d?.fieldOfStudy ?? ""} max={100} />
             </div>
-          </fieldset>
-          <fieldset>
-            <legend>Emergency contact</legend>
-            <p className={styles.note}>Who we call if something happens at an AIESEC event. Let them know. Only presidents and MXP VPs see it.</p>
+          </FormSection>
+          <FormSection title="Emergency contact" hint="Who we call if something happens at an AIESEC event. Let them know. Only presidents and MXP VPs see it.">
             <div className={styles.pair}>
               <TextField name="emergencyName" label="Contact's name" autoComplete="off" value={d?.emergencyName ?? ""} max={100} />
               <TextField name="emergencyRelation" label="Relationship" value={d?.emergencyRelation ?? ""} placeholder="Such as parent or sibling" max={40} />
@@ -127,8 +123,8 @@ export default async function DetailsPage() {
                 max={30}
               />
             </div>
-          </fieldset>
-          <div className={styles.actions}>
+          </FormSection>
+          <div className="form-actions">
             <SaveButton>Save details</SaveButton>
             <ButtonLink href="/app/profile" variant="ghost">
               Cancel

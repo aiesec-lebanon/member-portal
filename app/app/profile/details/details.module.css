@@ -1,18 +1,12 @@
-.who { display: flex; gap: 14px; align-items: flex-start; padding: 18px 22px; margin-bottom: 16px; max-width: 760px; }
-.who > :global(.ic) { width: 22px; height: 22px; flex: none; color: var(--primary-text); margin-top: 2px; }
+.who { display: flex; gap: 14px; align-items: center; padding: 14px 22px; margin-bottom: 16px; }
+.who > :global(.ic) { width: 22px; height: 22px; flex: none; color: var(--primary-text); }
 .who p { font-size: 15px; color: var(--text-muted); }
 .who strong { color: var(--text); }
-.card { padding: 28px; max-width: 760px; }
-.form { display: grid; gap: 28px; }
-.form fieldset { border: 0; margin: 0; padding: 0; display: grid; gap: 18px; }
-.form legend { font: 700 17px/1.35 var(--font-sans); margin-bottom: 4px; }
-.note { font-size: 14px; color: var(--text-muted); }
+.form :global(.alert) { margin-bottom: 24px; }
 .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
-.actions { display: flex; gap: 10px; align-items: center; border-top: 1px solid var(--border); padding-top: 18px; }
 /* The name box only matters once Other is picked. */
 .other { display: none; }
 .form:has(select[name="university"] option[value="other"]:checked) .other { display: grid; }
 @media (max-width: 640px) {
   .pair { grid-template-columns: 1fr; }
-  .card { padding: 20px; }
 }
