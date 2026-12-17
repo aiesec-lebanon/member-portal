@@ -41,11 +41,13 @@ export default async function LetterPage() {
 
       <div className="split">
         <Letter snapshot={preview} code={null} issuedAt={new Date()} verifyAt={`${h.get("host")}/verify`} />
-        {letters.length > 0 && (
-          <section className="card" aria-labelledby="issued">
-            <div className="card-head">
-              <h2 id="issued">Letters you printed</h2>
-            </div>
+        <section className="card" aria-labelledby="issued">
+          <div className="card-head">
+            <h2 id="issued">Letters you printed</h2>
+          </div>
+          {letters.length === 0 ? (
+            <p className={s.empty}>None yet.</p>
+          ) : (
             <ul className={s.notes}>
               {letters.map((l) => (
                 <li key={l.code}>
@@ -54,8 +56,8 @@ export default async function LetterPage() {
                 </li>
               ))}
             </ul>
-          </section>
-        )}
+          )}
+        </section>
       </div>
     </>
   );

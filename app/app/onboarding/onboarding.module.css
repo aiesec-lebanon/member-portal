@@ -65,7 +65,7 @@
 .setupAdd { grid-template-columns: minmax(0, 1fr); border-style: dashed; }
 .note { margin-top: 12px; }
 
-.roles { display: grid; gap: 20px; max-width: 880px; }
+.roles { display: grid; gap: 20px; }
 .roleHead { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
 .roleHead p { color: var(--text-muted); font-size: 14.5px; }
 .saveRow { display: flex; align-items: center; gap: 12px; }

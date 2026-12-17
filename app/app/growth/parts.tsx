@@ -247,7 +247,7 @@ export async function NextTerm({ viewer, personId, access, name }: { viewer: Act
   if (!access.self) {
     const plan = await personPlan(viewer, personId, access.talent);
     return (
-      <section className="card max-w-3xl" aria-labelledby="next">
+      <section className="card" aria-labelledby="next">
         <div className="card-head">
           <h2 id="next">Next term</h2>
         </div>
@@ -278,7 +278,7 @@ export async function NextTerm({ viewer, personId, access, name }: { viewer: Act
   }
   const [{ term, plan, canEdit }, functions] = await Promise.all([myPlan(viewer), planFunctions(viewer)]);
   return (
-    <section className="card max-w-3xl" aria-labelledby="next">
+    <section className="card" aria-labelledby="next">
       <div className="card-head">
         <h2 id="next">Next term, {term}</h2>
       </div>

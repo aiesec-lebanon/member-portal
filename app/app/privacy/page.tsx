@@ -30,7 +30,7 @@ export default async function YourDataPage(props: PageProps<"/app/privacy">) {
         </div>
       </div>
 
-      <div className={styles.grid}>
+      <div className="split">
         <section className={cn("card", styles.section)} aria-labelledby="held-title">
           <h2 id="held-title" className="t-h3">
             What the portal holds
@@ -117,6 +117,7 @@ export default async function YourDataPage(props: PageProps<"/app/privacy">) {
           </dl>
         </section>
 
+        <div className="stack">
         <section className={cn("card", styles.section)} aria-labelledby="copy-title">
           <h2 id="copy-title" className="t-h3">
             Download a copy
@@ -177,6 +178,7 @@ export default async function YourDataPage(props: PageProps<"/app/privacy">) {
             For anything else, write to <a href={`mailto:${email}`}>{email}</a> or read the <Link href="/privacy">privacy notice</Link>.
           </p>
         </section>
+        </div>
       </div>
     </>
   );

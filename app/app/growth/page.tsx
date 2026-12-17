@@ -23,12 +23,12 @@ export default async function GrowthPage(props: PageProps<"/app/growth">) {
       </div>
       <Tabs base="/app/growth" current={tab} next />
       {tab === "goals" && (
-        <div className="max-w-3xl">
+        <div>
           <Goals viewer={actor} personId={actor.personId} name={null} />
         </div>
       )}
       {tab === "reviews" && (
-        <div className="max-w-3xl">
+        <div>
           <Reviews access={access} personId={actor.personId} />
         </div>
       )}

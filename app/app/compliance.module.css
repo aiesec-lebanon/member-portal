@@ -1,5 +1,5 @@
 .tabs { margin-bottom: 16px; }
-.narrow { display: grid; gap: 16px; max-width: 760px; }
+.narrow { display: grid; gap: 16px; }
 .empty { padding: 4px 24px 24px; color: var(--text-muted); }
 .body { display: grid; gap: 14px; padding: 14px 24px 24px; }
 .text { white-space: pre-wrap; overflow-wrap: anywhere; }

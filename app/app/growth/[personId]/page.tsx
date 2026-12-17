@@ -40,7 +40,7 @@ export default async function PersonGrowthPage(props: PageProps<"/app/growth/[pe
       </div>
       <Tabs base={base} current={tab === "next" && !access.talent ? "goals" : tab} next={access.talent} />
       {tab === "reviews" ? (
-        <div className="max-w-3xl">
+        <div>
           <Reviews access={access} personId={personId} />
         </div>
       ) : tab === "learning" ? (
@@ -48,7 +48,7 @@ export default async function PersonGrowthPage(props: PageProps<"/app/growth/[pe
       ) : tab === "next" && access.talent ? (
         <NextTerm viewer={actor} personId={personId} access={access} name={name} />
       ) : (
-        <div className="max-w-3xl">
+        <div>
           <Goals viewer={actor} personId={personId} name={name} />
         </div>
       )}
