@@ -12,7 +12,7 @@ const all = badgesFor({ welcomed: true, meetings: 23, hours: 120, events: 7, led
 const byKey = (key: string) => all.find((b) => b.key === key)!;
 
 describe("badge post", () => {
-  it("puts the badge's number on the medal, or only its icon when it has none", () => {
+  it("puts the badge's number on the hexagon, or only its icon when it has none", () => {
     expect(all.map((b) => [b.key, badgeFigure(b)])).toEqual([
       ["welcome", null],
       ["meetings", "10"],
