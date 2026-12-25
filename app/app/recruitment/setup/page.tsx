@@ -62,7 +62,7 @@ function Steps({ setup }: { setup: Setup }) {
   const officeId = setup.office.id;
   return (
     <div className={s.setupGrid}>
-      <section className="card card-pad">
+      <section className="card card-pad" data-tour="steps">
         <h2 className="t-h3">Steps</h2>
         <ol className={s.stepList}>
           <Fixed label="Applied" />
@@ -109,7 +109,7 @@ function Steps({ setup }: { setup: Setup }) {
           Then <span className="tag tag-success">Joined</span> <span className="tag tag-neutral">Not selected</span> <span className="tag tag-neutral">Withdrew</span>
         </p>
       </section>
-      <section className="card card-pad">
+      <section className="card card-pad" data-tour="criteria">
         <div className={s.rowBetween}>
           <h2 className="t-h3">Interview criteria</h2>
           <span className="t-sm t-muted">Scored 1 to 4</span>

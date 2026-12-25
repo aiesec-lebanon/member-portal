@@ -35,7 +35,7 @@ function State({ round, now }: { round: Round; now: Date }) {
 export function RoundsCard({ rounds, manage }: { rounds: Round[]; manage: boolean }) {
   const now = new Date();
   return (
-    <section className="card card-pad">
+    <section className="card card-pad" data-tour="rounds">
       <div className={s.rowBetween}>
         <h2 className="t-h3">Rounds</h2>
         {manage && (

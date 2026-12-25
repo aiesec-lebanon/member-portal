@@ -125,7 +125,7 @@ export default async function ApplicantPage(props: PageProps<"/app/recruitment/[
             )}
           </p>
         </div>
-        <div className={s.headActions}>
+        <div className={s.headActions} data-tour="applicant-actions">
           {emails.length > 0 && (
             <details className={s.menuWrap}>
               <summary className={buttonClass({ variant: "secondary" })}>
@@ -242,7 +242,7 @@ export default async function ApplicantPage(props: PageProps<"/app/recruitment/[
       )}
 
       {a.track.length > 0 && (
-        <ol className={s.track}>
+        <ol className={s.track} data-tour="track">
           {a.track.map((t) => {
             const inner = (
               <>
@@ -270,7 +270,7 @@ export default async function ApplicantPage(props: PageProps<"/app/recruitment/[
 
       <div className={s.applicantGrid}>
         <div className={s.stack}>
-          <section className="card">
+          <section className="card" data-tour="interview">
             <div className="card-head">
               <h2 className="t-h3">Interview</h2>
               <span className="t-sm t-muted">
@@ -320,7 +320,7 @@ export default async function ApplicantPage(props: PageProps<"/app/recruitment/[
             </section>
           )}
         </div>
-        <section className="card">
+        <section className="card" data-tour="answers">
           <div className="card-head">
             <h2 className="t-h3">Answers</h2>
             <span className="t-sm t-muted">Applied {dayMonth(a.submittedAt)}</span>

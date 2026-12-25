@@ -23,7 +23,7 @@ export function boardHref(query: Query): string {
 export function RoundPicker({ rounds, round, query }: { rounds: RoundOption[]; round: RoundOption | null; query: Query }) {
   if (rounds.length === 0) return null;
   return (
-    <span className={s.picker}>
+    <span className={s.picker} data-tour="round">
       <SelectNav label="Round" value={boardHref({ ...query, round: round?.id })} options={rounds.map((r) => ({ href: boardHref({ ...query, round: r.id }), label: r.name }))} />
     </span>
   );
