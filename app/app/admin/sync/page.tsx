@@ -55,7 +55,7 @@ export default async function SyncPage(props: PageProps<"/app/admin/sync">) {
             <p>{result.text}</p>
           </div>
         )}
-        <form action={syncNowAction}>
+        <form action={syncNowAction} data-tour="sync-now">
           <SaveButton busy="Syncing, this takes up to a minute">
             <RefreshCw className="ic" aria-hidden />
             Sync now
