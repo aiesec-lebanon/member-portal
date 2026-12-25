@@ -224,7 +224,7 @@ export const HEX_VIEW = { x: -262, y: -248, size: 524 } as const;
 
 export function BadgeHex({ badge, size, icon = true, style }: { badge: Badge; size: number; icon?: boolean; style?: CSSProperties }) {
   const [top, ink] = badgeTone(badge);
-  const fill = `hx-${badge.key}`;
+  const fill = `hx-${badge.key}-${top.slice(1)}`;
   return (
     <svg width={size} height={size} viewBox={`${HEX_VIEW.x} ${HEX_VIEW.y} ${HEX_VIEW.size} ${HEX_VIEW.size}`} aria-hidden="true" style={{ display: "block", ...style }}>
       <defs>
