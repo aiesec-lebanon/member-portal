@@ -16,13 +16,12 @@
   .profile :global(.avatar-xl) { --s: 64px; }
 }
 .badges { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 10px; margin: 0; padding: 6px 24px 22px; list-style: none; }
-.badges li { display: grid; grid-template-columns: 36px minmax(0, 1fr); gap: 0 10px; align-items: center; padding: 10px 12px; border: 1px solid var(--border); border-radius: var(--radius-md); }
-.badges li > span { grid-row: span 2; display: grid; place-items: center; width: 36px; height: 36px; border-radius: var(--radius-full); background: var(--teal-soft); color: var(--teal-text); }
-.badges li > span :global(.ic) { width: 18px; height: 18px; }
+.badges li { display: grid; grid-template-columns: 48px minmax(0, 1fr); gap: 0 12px; align-items: center; padding: 10px 12px; border: 1px solid var(--border); border-radius: var(--radius-md); }
+.badges li > svg { grid-row: span 2; }
 .badges strong { font-size: 15px; font-weight: 600; }
 .badges small { font-size: 13px; color: var(--text-muted); }
 .badges strong, .badges small { grid-column: 2; }
-.badges li:has(.badgeShare) { grid-template-columns: 36px minmax(0, 1fr) auto; }
+.badges li:has(.badgeShare) { grid-template-columns: 48px minmax(0, 1fr) auto; }
 .badgeShare { grid-column: 3; grid-row: 1 / span 2; display: inline-flex; align-items: center; gap: 6px; padding: 6px 4px; font-size: 14px; font-weight: 600; }
 .badgeShare :global(.ic) { width: 16px; height: 16px; }
 .headActions { display: flex; gap: 8px; flex-wrap: wrap; }
