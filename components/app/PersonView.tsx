@@ -7,7 +7,7 @@ import { EventHistory, type JourneyEvent } from "@/components/app/EventHistory";
 import { RoleHistory } from "@/components/app/RoleHistory";
 import { ButtonLink } from "@/components/ui/Button";
 import type { PersonDetailsView, PersonPrivate, PersonProfile } from "@/lib/data/profile";
-import type { Badge } from "@/lib/engagement/badges";
+import type { Badge, NextBadge } from "@/lib/engagement/badges";
 import { birthdayWithAge, functionName, initials, monthYear, officeLabel, shortDate, titleNamesTeam } from "@/lib/format";
 import { KINDS } from "@/lib/onboarding/defaults";
 import { displayPhone } from "@/lib/people/details";
@@ -117,6 +117,7 @@ export function PersonView({
   editable = false,
   saved = false,
   badges = [],
+  next = [],
   events = [],
   children,
   aside,
@@ -127,6 +128,8 @@ export function PersonView({
   editable?: boolean;
   saved?: boolean;
   badges?: Badge[];
+  // Your own next badges, on your profile.
+  next?: NextBadge[];
   events?: JourneyEvent[];
   // More cards under the role history, such as recognition, and under the details, such as check-ins.
   children?: ReactNode;
@@ -184,7 +187,7 @@ export function PersonView({
             <RoleHistory positions={person.positions} />
           </section>
           <EventHistory events={events} self={self} />
-          <Badges badges={badges} share={self} />
+          <Badges badges={badges} next={next} share={self} />
           {person.activity && <Activity activity={person.activity} />}
           {children}
         </div>

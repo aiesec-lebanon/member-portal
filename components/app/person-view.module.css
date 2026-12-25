@@ -21,7 +21,19 @@
 .badges strong { font-size: 15px; font-weight: 600; }
 .badges small { font-size: 13px; color: var(--text-muted); }
 .badges strong, .badges small { grid-column: 2; }
-.badges li:has(.badgeShare) { grid-template-columns: 48px minmax(0, 1fr) auto; }
+.badges li:has(.badgeShare), .badges li:has(.progress) { grid-template-columns: 48px minmax(0, 1fr) auto; }
+.next { border-top: 1px solid var(--border); }
+.next > summary { display: flex; align-items: center; gap: 8px; padding: 14px 24px; font-weight: 600; cursor: pointer; list-style: none; }
+.next > summary::-webkit-details-marker { display: none; }
+.next > summary span { color: var(--text-muted); font-weight: 500; }
+.next > summary :global(.ic) { width: 16px; height: 16px; margin-left: auto; color: var(--text-muted); transition: transform 0.15s; }
+.next[open] > summary :global(.ic) { transform: rotate(180deg); }
+.locked > svg { filter: grayscale(1); opacity: 0.45; }
+.progress { grid-column: 3; grid-row: 1 / span 2; display: grid; justify-items: end; gap: 6px; font-size: 13px; color: var(--text-muted); font-variant-numeric: tabular-nums; }
+.progress progress { width: 64px; height: 6px; appearance: none; border: 0; border-radius: var(--radius-full); background: var(--fill-strong); overflow: hidden; }
+.progress progress::-webkit-progress-bar { background: var(--fill-strong); }
+.progress progress::-webkit-progress-value { background: var(--primary); border-radius: var(--radius-full); }
+.progress progress::-moz-progress-bar { background: var(--primary); border-radius: var(--radius-full); }
 .badgeShare { grid-column: 3; grid-row: 1 / span 2; display: inline-flex; align-items: center; gap: 6px; padding: 6px 4px; font-size: 14px; font-weight: 600; }
 .badgeShare :global(.ic) { width: 16px; height: 16px; }
 .headActions { display: flex; gap: 8px; flex-wrap: wrap; }
