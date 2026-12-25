@@ -1,12 +1,32 @@
 import { describe, expect, it } from "vitest";
 
-import { badgesFor, type BadgeFacts, termsServed } from "@/lib/engagement/badges";
+import { badgesFor, type BadgeFacts, nextBadges, termsServed } from "@/lib/engagement/badges";
 import { driftReasons } from "@/lib/engagement/drift";
 import { newLetterCode, readCode, showCode } from "@/lib/engagement/letters";
 import { summarise } from "@/lib/engagement/pulse";
 
-const none: BadgeFacts = { welcomed: false, meetings: 0, hours: 0, events: 0, led: 0, recognised: 0, buddied: false, interviews: 0, handover: false, terms: 1 };
+const none: BadgeFacts = {
+  welcomed: false,
+  meetings: 0,
+  hours: 0,
+  events: 0,
+  led: 0,
+  recognised: 0,
+  shoutOuts: 0,
+  buddies: 0,
+  interviews: 0,
+  pulses: 0,
+  goals: 0,
+  learning: 0,
+  reflections: 0,
+  checkIns: 0,
+  tasks: 0,
+  fixes: 0,
+  handover: false,
+  terms: 1,
+};
 const keys = (f: Partial<BadgeFacts>) => badgesFor({ ...none, ...f }).map((b) => b.label);
+const next = (f: Partial<BadgeFacts>) => nextBadges({ ...none, ...f }).map((b) => `${b.label}: ${b.have}/${b.need}`);
 
 describe("badgesFor", () => {
   it("gives nothing to someone who hasn't started", () => {
@@ -16,25 +36,63 @@ describe("badgesFor", () => {
   it("shows only the highest step of each ladder", () => {
     expect(keys({ meetings: 1 })).toEqual(["First meeting"]);
     expect(keys({ meetings: 12 })).toEqual(["10 meetings"]);
+    expect(keys({ meetings: 140 })).toEqual(["100 meetings"]);
     expect(keys({ hours: 9.5 })).toEqual([]);
     expect(keys({ hours: 10 })).toEqual(["10 hours"]);
     expect(keys({ hours: 64 })).toEqual(["50 hours"]);
-    expect(keys({ hours: 100 })).toEqual(["100 hours"]);
+    expect(keys({ hours: 499 })).toEqual(["250 hours"]);
   });
 
   it("gives event badges for taking part and for organising or facilitating", () => {
     expect(keys({ events: 1 })).toEqual(["First event"]);
-    expect(keys({ events: 6, led: 2 })).toEqual(["5 events", "Event organiser"]);
+    expect(keys({ events: 16, led: 4 })).toEqual(["15 events", "3 events organised"]);
     expect(badgesFor({ ...none, events: 1, led: 1 }).at(-1)?.detail).toBe("Organised or facilitated an event");
   });
 
   it("needs three recognitions, five interviews and two terms", () => {
     expect(keys({ recognised: 2, interviews: 4, terms: 1 })).toEqual([]);
-    expect(keys({ recognised: 3, interviews: 5, terms: 2 })).toEqual(["Recognised", "Interviewer", "2 terms"]);
+    expect(keys({ recognised: 3, interviews: 5, terms: 2 })).toEqual(["Recognised 3 times", "5 interviews", "2 terms"]);
+  });
+
+  it("counts what members do in the portal, not only what leaders do", () => {
+    expect(keys({ shoutOuts: 1, pulses: 1, goals: 1, learning: 1, reflections: 1, fixes: 1 })).toEqual([
+      "First shout-out",
+      "First pulse",
+      "First goal reached",
+      "First session",
+      "First self-review",
+      "First fix",
+    ]);
+    expect(keys({ buddies: 3, checkIns: 40, tasks: 9 })).toEqual(["Buddy to 3 newcomers", "40 check-ins"]);
   });
 
   it("gives the checklist, buddy and handover badges", () => {
-    expect(keys({ welcomed: true, buddied: true, handover: true })).toEqual(["Welcome aboard", "Buddy", "Handover written"]);
+    expect(keys({ welcomed: true, buddies: 1, handover: true })).toEqual(["Welcome aboard", "Buddy", "Handover written"]);
+  });
+});
+
+describe("nextBadges", () => {
+  it("offers the first step of what anyone can do, and nothing for leaders' work not yet started", () => {
+    expect(next({})).toEqual([
+      "First meeting: 0/1",
+      "10 hours: 0/10",
+      "First event: 0/1",
+      "First shout-out: 0/1",
+      "First pulse: 0/1",
+      "First goal reached: 0/1",
+      "First session: 0/1",
+      "First self-review: 0/1",
+      "First fix: 0/1",
+      "2 terms: 1/2",
+    ]);
+  });
+
+  it("shows how far along each started ladder is, in whole hours", () => {
+    expect(next({ meetings: 12, hours: 64.7, checkIns: 3 })).toEqual(expect.arrayContaining(["25 meetings: 12/25", "100 hours: 64/100", "10 check-ins: 3/10"]));
+  });
+
+  it("stops at the top of a ladder", () => {
+    expect(next({ meetings: 100, fixes: 5, terms: 5 }).join()).not.toMatch(/meetings|fix|terms/);
   });
 });
 
