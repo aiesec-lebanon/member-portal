@@ -218,6 +218,7 @@ model Person {
   syncsRequested       SyncRun[]
   bugReports           BugReport[]
   usage                UsageDay[]
+  toursSeen            TourSeen[]
   clickupUsers         ClickUpUser[]
   taskHoursSet         ClickUpAssignee[]
   eventsMade           Event[]
@@ -1353,6 +1354,17 @@ model BugImage {
 }
 
 /// One row per person, feature and day they opened it.
+// The first time each page tour was shown to someone; the tour starts on its own only before that.
+model TourSeen {
+  personId Int      @map("person_id")
+  person   Person   @relation(fields: [personId], references: [id], onDelete: Cascade)
+  tour     String
+  seenAt   DateTime @default(now()) @map("seen_at")
+
+  @@id([personId, tour])
+  @@map("tours_seen")
+}
+
 model UsageDay {
   day      DateTime @db.Date
   feature  String

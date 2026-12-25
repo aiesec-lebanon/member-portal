@@ -10,7 +10,7 @@ import { erasePersonalData } from "@/lib/jobs/retention";
 // Everything held about the signed-in person, for their own download.
 export async function exportMyData(actor: Actor) {
   const id = actor.personId;
-  const [person, details, positions, sessions, requests, activity, journeys, handovers, meetings, events, hours, away, recognition, letters, checkIns, pulses, goals, reviews, learning, plans, policies, concerns, calendar, bugs, usage, clickup] = await Promise.all([
+  const [person, details, positions, sessions, requests, activity, journeys, handovers, meetings, events, hours, away, recognition, letters, checkIns, pulses, goals, reviews, learning, plans, policies, concerns, calendar, bugs, usage, tours, clickup] = await Promise.all([
     db().person.findUnique({
       where: { id },
       select: { id: true, fullName: true, optOutOfStatistics: true, lastActiveAt: true, createdAt: true, updatedAt: true },
@@ -118,6 +118,7 @@ export async function exportMyData(actor: Actor) {
       orderBy: { createdAt: "desc" },
     }),
     db().usageDay.findMany({ where: { personId: id }, select: { day: true, feature: true, views: true }, orderBy: [{ day: "desc" }, { feature: "asc" }] }),
+    db().tourSeen.findMany({ where: { personId: id }, select: { tour: true, seenAt: true }, orderBy: { seenAt: "asc" } }),
     db().clickUpUser.findMany({
       where: { personId: id },
       select: { email: true, username: true, linked: true, tasks: { select: { minutes: true, task: { select: { id: true, name: true, status: true, dueOn: true, doneOn: true } } } } },
@@ -151,6 +152,7 @@ export async function exportMyData(actor: Actor) {
     calendarLinkMadeAt: calendar?.createdAt ?? null,
     problemsReported: bugs.map(({ image, ...b }) => ({ ...b, screenshot: image ? `data:image/webp;base64,${Buffer.from(image.bytes).toString("base64")}` : null })),
     portalUse: usage.map((u) => ({ ...u, day: u.day.toISOString().slice(0, 10) })),
+    pageTours: tours,
     clickUp: clickup.map((u) => ({
       email: u.email,
       username: u.username,

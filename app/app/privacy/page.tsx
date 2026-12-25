@@ -109,7 +109,7 @@ export default async function YourDataPage(props: PageProps<"/app/privacy">) {
             <dt>ClickUp</dt>
             <dd>The email and name your ClickUp account uses, so your tasks reach you.</dd>
             <dt>Portal use</dt>
-            <dd>Which parts of the portal you opened each day. Admins see totals only. It&apos;s in your download.</dd>
+            <dd>Which parts of the portal you opened each day, and which page tours you&apos;ve seen. Admins see totals only. It&apos;s in your download.</dd>
             <dt>Sign-ins</dt>
             <dd>When you signed in.</dd>
             <dt>Security log</dt>
