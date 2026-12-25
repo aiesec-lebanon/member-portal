@@ -7,4 +7,5 @@
 @media (max-width: 640px) {
   .nudge { flex-wrap: wrap; }
   .nudge > :global(.ic) { display: none; }
+  .nudge > div { flex-basis: 100%; }
 }
