@@ -13,11 +13,21 @@ const TONES: Record<string, readonly [string, string]> = {
   interviewer: ["#b79cff", "#6a3fd6"],
   handover: ["#ffb26b", "#dc5a1a"],
   terms: ["#7b95ff", "#2a3fb0"],
+  shoutouts: ["#e59cff", "#9b2fc4"],
+  pulses: ["#ff8a9e", "#c81e3e"],
+  goals: ["#c9e86a", "#5f8410"],
+  learning: ["#7fe3b0", "#0f8456"],
+  reflection: ["#9db4d6", "#38557f"],
+  checkins: ["#ffcf70", "#b8650a"],
+  tasks: ["#dcb48c", "#7c5230"],
+  fixes: ["#a7b1bf", "#3c4757"],
 };
 const HOURS: Record<string, readonly [string, string]> = {
   "10": ["#f4b184", "#a85a22"],
   "50": ["#dfe5ec", "#6f7c8c"],
   "100": ["#ffe07a", "#d9801a"],
+  "250": ["#e9edf5", "#4a5a78"],
+  "500": ["#c4f4ff", "#1f8fc4"],
 };
 
 export function badgeTone(badge: Badge): readonly [string, string] {
@@ -126,6 +136,76 @@ function glyph(key: string, ink: string): ReactNode {
           </g>
           <circle cx="30" cy="48" r="20" fill={ink} />
           <path d="M20,48 L28,56 L42,40" stroke="#fff" strokeWidth="7" {...round} />
+        </>
+      );
+    case "shoutouts":
+      return (
+        <>
+          <path d="M-84,-26 H-40 L48,-80 V72 L-40,18 H-84 Z" fill="#fff" stroke="#fff" strokeWidth="14" strokeLinejoin="round" />
+          <path d="M-62,22 L-50,82" stroke="#fff" strokeWidth="22" {...round} />
+          <path d="M76,-40 Q96,-4 76,32" stroke="#fff" strokeWidth="12" {...round} />
+        </>
+      );
+    case "pulses":
+      return (
+        <>
+          <path d="M0,86 C-60,40 -98,6 -98,-38 C-98,-72 -72,-94 -44,-94 C-22,-94 -8,-82 0,-66 C8,-82 22,-94 44,-94 C72,-94 98,-72 98,-38 C98,6 60,40 0,86 Z" fill="#fff" />
+          <path d="M-74,-14 H-34 L-16,-50 L10,24 L28,-14 H74" stroke={ink} strokeWidth="13" {...round} />
+        </>
+      );
+    case "goals":
+      return (
+        <>
+          <circle cx="0" cy="0" r="92" fill="#fff" />
+          <circle cx="0" cy="0" r="62" fill={ink} fillOpacity="0.9" />
+          <circle cx="0" cy="0" r="38" fill="#fff" />
+          <circle cx="0" cy="0" r="15" fill={ink} />
+        </>
+      );
+    case "learning":
+      return (
+        <>
+          <path d="M0,-56 C-28,-78 -64,-82 -96,-74 V62 C-64,54 -28,58 0,80 Z" fill="#fff" />
+          <path d="M0,-56 C28,-78 64,-82 96,-74 V62 C64,54 28,58 0,80 Z" fill="#fff" fillOpacity="0.8" />
+          <path d="M0,-50 V74" stroke={ink} strokeWidth="6" {...round} />
+        </>
+      );
+    case "reflection":
+      return (
+        <>
+          <path d="M-42,30 C-72,8 -80,-24 -72,-50 C-60,-88 -26,-104 0,-104 C26,-104 60,-88 72,-50 C80,-24 72,8 42,30 V48 H-42 Z" fill="#fff" stroke="#fff" strokeWidth="8" strokeLinejoin="round" />
+          <rect x="-40" y="58" width="80" height="16" rx="8" fill="#fff" />
+          <rect x="-28" y="82" width="56" height="16" rx="8" fill="#fff" />
+          <path d="M-18,8 V-22 L0,-40 L18,-22 V8" stroke={ink} strokeWidth="10" {...round} />
+        </>
+      );
+    case "checkins":
+      return (
+        <>
+          <path d="M-84,-30 H56 V30 C56,66 28,90 -14,90 C-56,90 -84,66 -84,30 Z" fill="#fff" />
+          <path d="M56,-10 C96,-10 96,50 56,50" stroke="#fff" strokeWidth="16" {...round} />
+          <path d="M-46,-62 Q-34,-76 -46,-92 M-14,-62 Q-2,-76 -14,-92 M18,-62 Q30,-76 18,-92" stroke="#fff" strokeWidth="9" {...round} />
+        </>
+      );
+    case "tasks":
+      return (
+        <>
+          {[-62, 0, 62].map((y) => (
+            <g key={y}>
+              <rect x="-90" y={y - 22} width="44" height="44" rx="12" fill="#fff" />
+              <path d={`M-80,${y} L-70,${y + 10} L-54,${y - 10}`} stroke={ink} strokeWidth="8" {...round} />
+              <rect x="-30" y={y - 9} width={y === 62 ? 76 : 120} height="18" rx="9" fill="#fff" />
+            </g>
+          ))}
+        </>
+      );
+    case "fixes":
+      return (
+        <>
+          <path d="M-58,-30 L-92,-50 M58,-30 L92,-50 M-62,10 H-98 M62,10 H98 M-56,50 L-88,78 M56,50 L88,78" stroke="#fff" strokeWidth="13" {...round} />
+          <circle cx="0" cy="-62" r="32" fill="#fff" />
+          <ellipse cx="0" cy="18" rx="62" ry="78" fill="#fff" />
+          <path d="M0,-40 V92" stroke={ink} strokeWidth="7" {...round} />
         </>
       );
     default:

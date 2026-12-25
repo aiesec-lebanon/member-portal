@@ -3,10 +3,8 @@ import type { Badge } from "@/lib/engagement/badges";
 
 export const POST_SIZE = 1080;
 
-// The number a badge is about, if it has one: 10 meetings, 100 hours, 12 interviews.
-export function badgeFigure(badge: Badge): string | null {
-  return (badge.label.match(/\d+/) ?? badge.detail.match(/\d+/))?.[0] ?? null;
-}
+// The step a badge marks, if it has one: 10 meetings, 100 hours, 20 interviews.
+export const badgeFigure = (badge: Badge): string | null => badge.label.match(/\d+/)?.[0] ?? null;
 
 export const badgeCaption = (badge: Badge) => `I earned the ${badge.label} badge with AIESEC in Lebanon.`;
 
@@ -18,10 +16,18 @@ const KIND: Record<string, string> = {
   meetings: "Meetings",
   hours: "Hours",
   events: "Events",
-  organiser: "Organised",
+  organiser: "Organiser",
+  shoutouts: "Shout-outs",
   recognised: "Recognised",
   buddy: "Buddy",
+  pulses: "Pulse",
+  goals: "Goals",
+  learning: "Learning",
+  reflection: "Reflection",
   interviewer: "Interviews",
+  checkins: "Check-ins",
+  tasks: "Tasks",
+  fixes: "Fixes",
   handover: "Handover",
   terms: "Terms",
 };
