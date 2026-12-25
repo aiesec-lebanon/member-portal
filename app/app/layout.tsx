@@ -10,10 +10,12 @@ import { viewAsEnabled } from "@/lib/auth/view-as";
 import { newBugCount } from "@/lib/data/bugs";
 import { getMyProfile } from "@/lib/data/profile";
 import { toScoreCount } from "@/lib/data/recruitment/interviews";
+import { toursSeen } from "@/lib/data/tours";
 import { initials, officeLabel, termOf } from "@/lib/format";
 
 import { signOutAction } from "./actions";
 import { navFor, phoneTabs, recruits } from "./nav";
+import { TourButton, TourProvider } from "./PageTour";
 import { UsageBeacon } from "./UsageBeacon";
 
 export const metadata: Metadata = { title: { default: "Member portal", template: "%s | Member portal" } };
@@ -59,19 +61,20 @@ export default async function AppLayout({ children }: LayoutProps<"/app">) {
   const role = actor.standing === "alumni" ? "Alumni" : (lead?.title ?? "Member");
   const scope = lead ? officeLabel(lead.office) : "AIESEC in Lebanon";
   const term = lead?.current && lead.startsOn ? `Term ${termOf(lead.startsOn)}` : null;
-  const [toScore, newBugs] = await Promise.all([recruits(actor) ? toScoreCount(actor) : 0, newBugCount(actor)]);
+  const [toScore, newBugs, seen] = await Promise.all([recruits(actor) ? toScoreCount(actor) : 0, newBugCount(actor), actor.viewing ? [] : toursSeen(actor.personId)]);
   const nav = navFor(actor, { toScore, newBugs, viewAs: viewAsEnabled() });
   const avatar = initials(me.fullName);
   const phone = phoneTabs(nav.main);
 
   return (
-    <>
+    <TourProvider seen={seen} record={!actor.viewing}>
       <UsageBeacon />
       <a className="skip-link" href="#main">
         Skip to content
       </a>
       <header className="mobile-bar">
         <Brand href="/app" />
+        <TourButton />
         <details className="account">
           <summary className="avatar avatar-blue">
             <span aria-hidden="true">{avatar}</span>
@@ -94,7 +97,10 @@ export default async function AppLayout({ children }: LayoutProps<"/app">) {
         <nav className="side-nav" aria-label="Main">
           <div className="side-top">
             <Brand href="/app" />
-            <ThemeToggle />
+            <div className="side-tools">
+              <TourButton />
+              <ThemeToggle />
+            </div>
           </div>
           <div className="scope">
             <span>
@@ -171,6 +177,6 @@ export default async function AppLayout({ children }: LayoutProps<"/app">) {
           )}
         </nav>
       )}
-    </>
+    </TourProvider>
   );
 }
