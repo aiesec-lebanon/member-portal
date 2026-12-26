@@ -14,9 +14,9 @@ describe("role guides", () => {
   it("has one guide per role the user asked for, with unique links", () => {
     expect(GUIDE_ROLES.map((r) => r.name)).toEqual([
       "MCP",
-      "MCVP MXP",
-      "MCM IM",
-      "Other MCVPs and MC members",
+      "MCVP or MCM MXP",
+      "MCVP or MCM IM",
+      "Other MCVPs and MCMs",
       "LCP",
       "LCVP MXP",
       "Other LCVPs",
@@ -43,11 +43,10 @@ describe("role guides", () => {
     expect(ids(guideFor("lcvp-mxp")!)).not.toContain("targets");
     expect(feature("team-leaders", "check-ins")?.only).toBe("MXP team leaders only");
     expect(feature("team-leaders", "confirm-hours")?.only).toBeUndefined();
-    expect(feature("mc", "plan-meetings")?.only).toBe("MCVPs only");
   });
 
   it("keeps the admin tools to the MCM IM and the national roles with the admin right", () => {
-    expect(ids(guideFor("mcm-im")!)).toEqual(expect.arrayContaining(["access", "member-sync", "privacy-requests", "audit-log"]));
+    expect(ids(guideFor("mc-im")!)).toEqual(expect.arrayContaining(["access", "member-sync", "privacy-requests", "audit-log"]));
     expect(ids(guideFor("mcp")!)).toContain("access");
     expect(ids(guideFor("mcp")!)).not.toContain("audit-log");
     for (const slug of ["mc", "lcp", "lcvp-mxp", "lcvp", "team-leaders", "members"]) expect(guideFor(slug)!.areas.map((a) => a.key)).not.toContain("admin");

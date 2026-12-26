@@ -12,28 +12,25 @@ export type GuideRole = {
 export const GUIDE_ROLES: GuideRole[] = [
   { slug: "mcp", name: "MCP", side: "MC", blurb: "Leads AIESEC in Lebanon: every committee's people, recruitment and results.", roles: [{ key: "mcp", label: "MCP" }] },
   {
-    slug: "mcvp-mxp",
-    name: "MCVP MXP",
+    slug: "mc-mxp",
+    name: "MCVP or MCM MXP",
     side: "MC",
     blurb: "Looks after the member experience in every LC, from recruitment to handover.",
-    roles: [{ key: "mcvp_mxp", label: "MCVP MXP" }],
+    roles: [{ key: "mcvp_mxp", label: "MCVP or MCM MXP" }],
   },
   {
-    slug: "mcm-im",
-    name: "MCM IM",
+    slug: "mc-im",
+    name: "MCVP or MCM IM",
     side: "MC",
     blurb: "Runs the portal: who can do what, the member sync, the public site and privacy requests.",
-    roles: [{ key: "mcm_im", label: "MCM IM" }],
+    roles: [{ key: "mcm_im", label: "MCVP or MCM IM" }],
   },
   {
     slug: "mc",
-    name: "Other MCVPs and MC members",
+    name: "Other MCVPs and MCMs",
     side: "MC",
     blurb: "Run a function for all of AIESEC in Lebanon, with its meetings, events and reports.",
-    roles: [
-      { key: "mcvp_other", label: "MCVPs" },
-      { key: "mc_member", label: "MC members" },
-    ],
+    roles: [{ key: "mcvp_other", label: "MCVPs and MCMs" }],
   },
   { slug: "lcp", name: "LCP", side: "LC", blurb: "Leads an LC: its people, recruitment, onboarding and results.", roles: [{ key: "lcp", label: "LCP" }] },
   {

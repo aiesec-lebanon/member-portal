@@ -100,7 +100,7 @@ test("anyone can read what each role does in the portal, with a PDF for each", a
   await expect(page.locator("#recruitment").getByText("MXP members only")).toBeVisible();
   expect((await page.request.get("/guides/members.pdf")).headers()["content-type"]).toBe("application/pdf");
 
-  for (const path of ["/how-it-works", "/how-it-works/mcm-im"]) await expectAccessible(page, path);
+  for (const path of ["/how-it-works", "/how-it-works/mc-im"]) await expectAccessible(page, path);
   expect((await page.goto("/how-it-works/nobody"))?.status()).toBe(404);
 });
 

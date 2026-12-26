@@ -115,7 +115,7 @@ export default async function RoleGuidePage(props: PageProps<"/how-it-works/[rol
             );
           })}
           <p className={styles.note}>
-            Screens show example data. Each role starts with the rights shown here; the MCM IM can change them, so your committee may differ.
+            Screens show example data. Each role starts with the rights shown here; the MCVP or MCM IM can change them, so your committee may differ.
           </p>
         </div>
       </main>
