@@ -31,5 +31,4 @@
   .toc a { white-space: nowrap; border: 1px solid var(--border); border-radius: 99px; }
   .toc a[aria-current='true'] { border-color: var(--current-bg); background: var(--current-bg); color: var(--current-fg); }
   .basis article { grid-template-columns: 1fr; }
-  .table { display: block; overflow-x: auto; }
 }

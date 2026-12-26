@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { connection } from "next/server";
+import { Fragment } from "react";
 
 import { CookieSettingsButton } from "@/components/CookieConsent";
 import { SiteHeader } from "@/components/site/SiteHeader";
@@ -151,6 +152,16 @@ const WHO_SEES = [
   ["Any of it, when needed", "The member who runs the portal, to keep it working and answer privacy requests."],
 ];
 
+// Cookie names may wrap after _ or -, so the table fits a phone.
+function wrappable(name: string) {
+  return name.split(/(?<=[_-])/).map((part, i) => (
+    <Fragment key={i}>
+      {i > 0 && <wbr />}
+      {part}
+    </Fragment>
+  ));
+}
+
 export default async function PrivacyPage() {
   await connection();
   const { text } = await getPublicContent();
@@ -238,7 +249,7 @@ export default async function PrivacyPage() {
               <tbody>
                 {COOKIES.map((c) => (
                   <tr key={c.name}>
-                    <td className={styles.code}>{c.name}</td>
+                    <td className={styles.code}>{wrappable(c.name)}</td>
                     <td>{c.purpose}</td>
                     <td>{c.lifetime}</td>
                   </tr>
