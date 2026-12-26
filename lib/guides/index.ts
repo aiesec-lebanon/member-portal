@@ -14,11 +14,11 @@ export const AREAS: { key: Area; title: string }[] = [
   { key: "admin", title: "Run the portal" },
 ];
 
-// Screens with example data, cropped to the page content: their height at the shared width.
+// Screens with example data, taken at twice this size for sharp screens: their height at the shared width.
 export const SHOT_WIDTH = 1168;
 const SHOT_HEIGHTS = {
-  home: 800, profile: 800, meetings: 584, events: 489, hours: 789, recognition: 651, people: 669, growth: 751, benefits: 581, policies: 579,
-  announcements: 432, person: 800, "check-ins": 483, reviews: 467, talent: 800, reports: 800, cases: 336, recruitment: 476, applicant: 800,
+  home: 800, profile: 800, meetings: 584, events: 489, hours: 789, recognition: 651, people: 668, growth: 751, benefits: 580, policies: 579,
+  announcements: 432, person: 800, "check-ins": 483, reviews: 467, talent: 800, reports: 800, cases: 336, recruitment: 477, applicant: 800,
   onboarding: 304, access: 800,
 } as const;
 type Shot = keyof typeof SHOT_HEIGHTS;

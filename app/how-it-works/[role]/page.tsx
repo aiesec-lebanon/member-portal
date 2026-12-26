@@ -95,7 +95,7 @@ export default async function RoleGuidePage(props: PageProps<"/how-it-works/[rol
                           <Highlights feature={f} />
                         </div>
                         <figure className={styles.shot}>
-                          <Image src={f.shot.src} alt={`${f.title}, with example data`} width={SHOT_WIDTH} height={f.shot.height} sizes="(max-width: 900px) 100vw, 700px" />
+                          <Image src={f.shot.src} alt={`${f.title}, with example data`} width={SHOT_WIDTH} height={f.shot.height} sizes="(max-width: 900px) 100vw, 800px" />
                         </figure>
                       </article>
                     ),
