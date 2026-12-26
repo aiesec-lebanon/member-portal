@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 
-import { signInAs } from "./helpers";
+import { expectAccessible, signInAs } from "./helpers";
 
 const STUB = "http://127.0.0.1:4010";
 
@@ -83,6 +83,25 @@ test("the privacy notice lists every cookie and opens cookie settings", async ({
   await expect(page.getByRole("cell", { name: "__Host-session" })).toBeVisible();
   await page.getByRole("button", { name: "Cookie settings" }).first().click();
   await expect(page.getByRole("button", { name: "Allow all" })).toBeVisible();
+});
+
+test("anyone can read what each role does in the portal, with a PDF for each", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("button", { name: "Reject all" }).click();
+  await page.getByRole("contentinfo").getByRole("link", { name: "How the portal works" }).click();
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("How the portal works");
+  await expect(page.getByRole("region", { name: "Local committees" }).getByRole("listitem")).toHaveCount(5);
+  await expect(page.getByRole("link", { name: "LCP guide as a PDF" })).toHaveAttribute("href", "/guides/lcp.pdf");
+
+  await page.getByRole("link", { name: "Team members", exact: true }).click();
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Team members");
+  await expect(page.getByRole("navigation", { name: "Parts of this guide" }).getByRole("link")).toHaveText(["Your day to day", "Recruitment and onboarding"]);
+  await expect(page.getByRole("img", { name: "Meetings, with example data" })).toBeVisible();
+  await expect(page.locator("#recruitment").getByText("MXP members only")).toBeVisible();
+  expect((await page.request.get("/guides/members.pdf")).headers()["content-type"]).toBe("application/pdf");
+
+  for (const path of ["/how-it-works", "/how-it-works/mcm-im"]) await expectAccessible(page, path);
+  expect((await page.goto("/how-it-works/nobody"))?.status()).toBe(404);
 });
 
 test("an unknown address shows the site's not-found page", async ({ page }) => {
