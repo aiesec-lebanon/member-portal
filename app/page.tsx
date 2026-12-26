@@ -54,10 +54,10 @@ export default async function HomePage() {
             {/* The tiles crop: 520px tall, so a 16:9 photo shows 924px wide (448px in the half tiles). */}
             <div className={styles.tiles} aria-hidden="true">
               <div className={cn(styles.tile, styles.tileA)}>
-                <Image src="/images/site/speaker.webp" alt="" width={1280} height={720} sizes="(max-width: 480px) 430px, (max-width: 900px) 100vw, 924px" priority />
+                <Image src="/images/site/speaker.jpeg" alt="" width={1280} height={720} sizes="(max-width: 480px) 430px, (max-width: 900px) 100vw, 924px" priority />
               </div>
               <div className={cn(styles.tile, styles.tileB)}>
-                <Image src="/images/site/audience.webp" alt="" width={1280} height={720} sizes="924px" />
+                <Image src="/images/site/audience.jpeg" alt="" width={1280} height={720} sizes="924px" />
               </div>
               <div className={cn(styles.tile, styles.tileC)}>
                 <div>
