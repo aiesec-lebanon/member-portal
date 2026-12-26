@@ -1,5 +1,7 @@
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
+import { defaultRightRows } from "@/lib/access/defaults";
+
 import { testDatabase } from "../db";
 
 let t: Awaited<ReturnType<typeof testDatabase>>;
@@ -32,6 +34,12 @@ describe("database schema", () => {
       "MCVP:MCVP",
       "TL:TEAM_LEADER",
     ]);
+  });
+
+  it("seeds the default rights the role guides describe", async () => {
+    const { rows } = await t.pg.query<{ role: string; right: string }>('SELECT "role", "right" FROM "access_rights"');
+    const key = (r: { role: string; right: string }) => `${r.role}:${r.right}`;
+    expect(rows.map(key).sort()).toEqual(defaultRightRows().map(key).sort());
   });
 
   it("starts the public site with the approved copy and no member quotes", async () => {
