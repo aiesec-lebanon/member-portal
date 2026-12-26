@@ -1,0 +1,62 @@
+.hero { padding: 48px 0 40px; border-bottom: 1px solid var(--border); }
+.hero :global(.t-lead) { margin-top: 14px; max-width: 62ch; }
+.crumb { font-size: 14.5px; margin-bottom: 12px; }
+.crumb a { color: var(--text-muted); }
+.printOnly { display: none; }
+.actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 24px; }
+
+.sides { display: grid; gap: 48px; padding: 48px 0 96px; }
+.sides h2 { font: 600 22px/1.2 var(--font-display); letter-spacing: -0.02em; margin-bottom: 16px; }
+.roleGrid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 16px; }
+.roleCard { position: relative; display: grid; grid-template-rows: auto 1fr auto; gap: 8px; height: 100%; padding: 20px; border: 1px solid var(--border); border-radius: var(--radius-md); background: var(--surface); }
+.roleCard h3 { font: 700 17px/1.3 var(--font-sans); }
+.roleCard h3 a { color: var(--text); text-decoration: none; }
+.roleCard h3 a::after { content: ""; position: absolute; inset: 0; border-radius: inherit; }
+.roleCard:hover { border-color: var(--border-strong); }
+.roleCard:has(h3 a:focus-visible) { box-shadow: var(--focus); }
+.roleCard p { font-size: 15px; color: var(--text-muted); }
+.roleCard .pdf { position: relative; z-index: 1; justify-self: start; font-size: 14px; font-weight: 600; }
+
+.areaNav { border-bottom: 1px solid var(--border); }
+.areaNav ol { list-style: none; margin: 0; padding: 12px 0; display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; }
+.areaNav a { display: block; padding: 7px 14px; border: 1px solid var(--border); border-radius: 99px; color: var(--text); text-decoration: none; font-size: 14.5px; font-weight: 600; white-space: nowrap; }
+.areaNav a:hover { background: var(--fill); }
+
+.guide { padding: 16px 0 96px; }
+.area { padding-top: 40px; scroll-margin-top: 96px; }
+.area > h2 { font: 600 26px/1.2 var(--font-display); letter-spacing: -0.02em; margin-bottom: 8px; }
+.feature { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 40px; align-items: center; padding: 32px 0; border-bottom: 1px solid var(--border); scroll-margin-top: 96px; }
+.feature:nth-of-type(even) .text { order: 2; }
+.text h3, .card h3 { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font: 700 19px/1.3 var(--font-sans); }
+.text > p { margin-top: 8px; font-size: 16.5px; line-height: 1.6; }
+.highlights { list-style: none; margin: 16px 0 0; padding: 0; display: grid; gap: 12px; }
+.highlights li { padding-left: 14px; border-left: 3px solid var(--border-strong); font-size: 15px; line-height: 1.5; }
+.highlights strong { display: block; font-weight: 600; }
+.shot { margin: 0; border: 1px solid var(--border); border-radius: var(--radius-md); overflow: hidden; background: var(--surface); box-shadow: 0 12px 32px -18px rgb(12 22 37 / 0.35); }
+.shot img { display: block; width: 100%; height: auto; }
+
+.cards { list-style: none; margin: 24px 0 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 16px; }
+.card { padding: 20px; border: 1px solid var(--border); border-radius: var(--radius-md); background: var(--surface); scroll-margin-top: 96px; }
+.card > p { margin-top: 6px; font-size: 15px; line-height: 1.55; }
+.card .highlights li { font-size: 14px; }
+
+.note { margin-top: 40px; max-width: 70ch; font-size: 15px; color: var(--text-muted); }
+
+@media (max-width: 900px) {
+  .feature { grid-template-columns: 1fr; gap: 20px; }
+  .feature:nth-of-type(even) .text { order: 0; }
+}
+
+@media print {
+  .hero { padding: 0 0 16px; }
+  .actions, .areaNav, .crumb { display: none; }
+  .printOnly { display: block; margin-bottom: 8px; font-weight: 600; }
+  .guide { padding: 0; }
+  .area { padding-top: 16px; break-before: page; }
+  .area:first-child { break-before: auto; }
+  .feature { grid-template-columns: 1fr; gap: 12px; padding: 16px 0; break-inside: avoid; }
+  .feature:nth-of-type(even) .text { order: 0; }
+  .shot { box-shadow: none; max-width: 78%; }
+  .cards { grid-template-columns: 1fr 1fr; }
+  .card { break-inside: avoid; }
+}
