@@ -1,0 +1,30 @@
+name: Nightly
+
+on:
+  schedule:
+    # Off the hour: GitHub delays or drops runs queued at :00.
+    - cron: "17 1 * * *"
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: nightly
+
+jobs:
+  run:
+    if: github.repository == 'aiesec-lebanon/member-portal'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Call the nightly job
+        env:
+          CRON_SECRET: ${{ secrets.CRON_SECRET }}
+        run: |
+          if [ -z "$CRON_SECRET" ]; then echo "::error::Add CRON_SECRET as a repository secret."; exit 1; fi
+          status=$(curl --silent --show-error --output "$RUNNER_TEMP/nightly.json" --write-out "%{http_code}" \
+            --max-time 120 --retry 2 --retry-delay 60 \
+            --header "Authorization: Bearer $CRON_SECRET" \
+            https://members.aieseclb.org/api/cron/nightly)
+          echo "HTTP $status"
+          [ "$status" = 200 ]

@@ -1,0 +1,5 @@
+# Placeholder secrets of the e2e test stack (e2e/stack.mts), never used outside it
+0bb01c9387a7b82ba0a2cbe9e9396f73964d6a24:e2e/helpers.ts:generic-api-key:4
+0c08072be3c74928c98553dd816aa61d474c6d42:e2e/people.spec.ts:generic-api-key:4
+0968a7b9f1b21a6022a76414237ba41483a11f15:e2e/sign-in.spec.ts:generic-api-key:4
+0968a7b9f1b21a6022a76414237ba41483a11f15:e2e/stack.mts:generic-api-key:91

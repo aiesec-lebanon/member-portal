@@ -1,0 +1,48 @@
+/* Event rows: the event, when, where and your part as columns shared by every row (the first takes the row's 24px padding); stacked beside the date on narrow pages. */
+ul.rows { grid-template-columns: 80px minmax(0, 1.6fr) minmax(0, 1.2fr) minmax(0, 1fr) auto; column-gap: 16px; }
+ul.rows li { grid-column: 1 / -1; grid-template-columns: subgrid; }
+ul.rows li > :last-child { justify-self: end; }
+.cell { font-size: 14px; color: var(--text-muted); text-wrap: balance; }
+@container main (max-width: 760px) {
+  ul.rows { grid-template-columns: minmax(0, 1fr); }
+  ul.rows li { grid-template-columns: 56px minmax(0, 1fr); row-gap: 4px; }
+  ul.rows li > :first-child { grid-row: span 4; align-self: start; }
+  ul.rows li > :not(:first-child) { grid-column: 2; justify-self: start; }
+  ul.rows li > :empty { display: none; }
+}
+
+/* The event's facts in a row, then what it is about at a reading width. */
+.overview { display: grid; gap: 18px; padding: 14px 24px 24px; }
+.strip { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 14px 24px; margin: 0; }
+.strip > div { display: grid; gap: 2px; align-content: start; }
+.strip dt { font-size: 13px; color: var(--text-subtle); }
+.strip dd { margin: 0; font-size: 15px; font-weight: 500; overflow-wrap: anywhere; }
+.strip a { color: var(--primary-text); font-weight: 600; }
+.strip:has(+ p) { padding-bottom: 18px; border-bottom: 1px solid var(--border); }
+.overview > p { max-width: 72ch; }
+
+.picker { display: grid; gap: 10px; }
+.pickList { display: grid; gap: 14px; max-height: 320px; overflow-y: auto; padding: 12px 14px; border: 1px solid var(--border-strong); border-radius: var(--radius-md); }
+.pickList fieldset { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 4px 12px; margin: 0; padding: 0; border: 0; }
+.pickList fieldset[hidden], .pickList label[hidden] { display: none; }
+.pickList legend { grid-column: 1 / -1; padding: 0; margin-bottom: 4px; font-size: 13px; font-weight: 700; color: var(--text-muted); }
+.pickList label { display: flex; align-items: center; gap: 8px; min-height: 36px; font-size: 15px; cursor: pointer; }
+.pickList input { width: 18px; height: 18px; flex: none; accent-color: var(--primary); }
+
+.addForm { display: grid; gap: 14px; padding: 20px 24px; border-top: 1px solid var(--border); }
+.addForm h3 { font-size: 15px; font-weight: 700; }
+.addRow { display: flex; align-items: flex-end; gap: 8px; flex-wrap: wrap; }
+.addRow :global(.field) { min-width: 180px; }
+
+.who { display: grid; gap: 2px; min-width: 0; }
+.who strong { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.who span { font-size: 13px; color: var(--text-muted); }
+.partSelect { width: auto; min-width: 140px; }
+
+@media (max-width: 560px) {
+  /* The name above, how they took part and the remove button beside each other below. */
+  ul.parts li { grid-template-columns: minmax(0, 1fr) auto; }
+  ul.parts li > :first-child { grid-column: 1 / -1; }
+  .addForm { padding: 16px; }
+  .pickList fieldset { grid-template-columns: 1fr; }
+}

@@ -1,0 +1,42 @@
+.tabs { margin-bottom: 20px; }
+.stack { display: grid; gap: 20px; max-width: 1080px; }
+.tiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.tiles :global(.foot) { flex-wrap: wrap; gap: 4px 8px; }
+.up { color: var(--success-text); }
+.down { color: var(--danger-text); }
+.same { color: var(--text-muted); }
+
+.chart { position: relative; margin: 0; padding: 4px 24px 20px; min-width: 0; }
+.chart svg { display: block; width: 100%; height: auto; overflow: visible; border-radius: var(--radius-sm); }
+.chart svg:focus-visible { outline: none; box-shadow: var(--focus); }
+.grid { stroke: var(--border); stroke-width: 1; shape-rendering: crispEdges; }
+.tick { fill: var(--text-subtle); font-size: 11px; font-variant-numeric: tabular-nums; }
+.date { fill: var(--text-muted); font-size: 11px; }
+.bar { fill: var(--chart); }
+.active { opacity: 0.78; }
+.tip {
+  position: absolute; z-index: 2; transform: translate(-50%, -100%); pointer-events: none;
+  display: grid; gap: 2px; padding: 6px 10px; border-radius: var(--radius-sm); white-space: nowrap;
+  background: var(--surface); border: 1px solid var(--border); box-shadow: var(--shadow-md); font-size: 12.5px; color: var(--text-muted);
+}
+.tip strong { font-size: 14px; color: var(--text); }
+.asTable { margin-top: 12px; font-size: 14px; }
+.asTable summary { cursor: pointer; color: var(--text-muted); font-weight: 600; }
+.asTable table { margin-top: 10px; max-width: 360px; }
+
+.tableCard { overflow: hidden; }
+.tableScroll { position: relative; overflow-x: auto; }
+.tableScroll th[scope="row"] { font-weight: 600; text-align: left; white-space: nowrap; }
+.num { text-align: right; font-variant-numeric: tabular-nums; }
+.people { display: grid; grid-template-columns: minmax(80px, 200px) auto; align-items: center; gap: 12px; font-variant-numeric: tabular-nums; }
+.people small { color: var(--text-muted); font-size: 13px; }
+.track { height: 8px; border-radius: var(--radius-full); background: var(--fill); overflow: hidden; }
+.track i { display: block; height: 100%; border-radius: inherit; background: var(--chart); }
+.change { white-space: nowrap; }
+.unused td, .unused th { color: var(--text-muted); }
+
+@media (max-width: 767px) {
+  .tiles { grid-template-columns: minmax(0, 1fr); gap: 8px; }
+  .chart { padding: 4px 16px 16px; }
+  .people { grid-template-columns: minmax(0, 1fr); gap: 4px; }
+}

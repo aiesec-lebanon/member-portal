@@ -1,0 +1,1378 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../lib/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum OfficeKind {
+  MC
+  LC
+}
+
+enum Tier {
+  MEMBER
+  TEAM_LEADER
+  LCVP
+  LCP
+  MCVP
+  PLATFORM_ADMIN
+  DPO
+}
+
+enum PrivacyRequestKind {
+  ERASURE
+  RECTIFICATION
+  OBJECTION
+  RESTRICTION
+  OTHER
+}
+
+enum RequestStatus {
+  OPEN
+  DONE
+  REJECTED
+}
+
+enum SyncStatus {
+  RUNNING
+  SUCCEEDED
+  FAILED
+}
+
+/// Lists on the public site. Each section reads title, body and note its own way.
+enum ContentSection {
+  STAT
+  ACTIVITY
+  PATH_STEP
+  EVENT
+  FAQ
+  UNIVERSITY
+}
+
+enum StepKind {
+  APPLIED
+  TASK
+  STEP
+  DECISION
+}
+
+enum Outcome {
+  JOINED
+  NOT_SELECTED
+  WITHDREW
+}
+
+enum EmailKind {
+  TASK
+  INVITE
+  JOINED
+  NOT_SELECTED
+  KEPT
+}
+
+enum JourneyKind {
+  ONBOARDING
+  OFFBOARDING
+}
+
+enum TaskFor {
+  MEMBER
+  MXP
+}
+
+enum LeaveReason {
+  STUDIES
+  WORK
+  TIME
+  EXPERIENCE
+  MOVING
+  OTHER
+}
+
+enum MeetingKind {
+  GENERAL_ASSEMBLY
+  TEAM
+  LEADERSHIP
+  TRAINING
+  EVENT
+  OTHER
+}
+
+enum EventKind {
+  CONFERENCE
+  TRAINING
+  SOCIAL
+  INFO_SESSION
+  PARTNER
+  OTHER
+}
+
+enum EventPart {
+  ATTENDED
+  ORGANISED
+  FACILITATED
+}
+
+enum Audience {
+  ALL
+  TEAM
+  LEADERS
+}
+
+enum AttendanceMark {
+  PRESENT
+  LATE
+  EXCUSED
+  ABSENT
+}
+
+enum HourCategory {
+  PROJECT
+  EVENT
+  TRAINING
+  ADMIN
+  OTHER
+}
+
+enum HourStatus {
+  PENDING
+  CONFIRMED
+  DECLINED
+}
+
+enum AwayReason {
+  EXAMS
+  TRAVEL
+  PERSONAL
+}
+
+enum AiesecValue {
+  ACTIVATING_LEADERSHIP
+  DEMONSTRATING_INTEGRITY
+  ENJOYING_PARTICIPATION
+  LIVING_DIVERSITY
+  STRIVING_FOR_EXCELLENCE
+  ACTING_SUSTAINABLY
+}
+
+enum OfferCategory {
+  FOOD
+  LEARNING
+  TRAVEL
+  HEALTH
+  SHOPPING
+  SERVICES
+}
+
+/// Ids are the GIS (EXPA) ids, so nothing is duplicated beyond what the tool needs.
+model Person {
+  id                 Int       @id
+  fullName           String    @map("full_name")
+  optOutOfStatistics Boolean   @default(false) @map("opt_out_of_statistics")
+  lastActiveAt       DateTime? @map("last_active_at")
+  purgedAt           DateTime? @map("purged_at")
+  createdAt          DateTime  @default(now()) @map("created_at")
+  updatedAt          DateTime  @updatedAt @map("updated_at")
+
+  positions            Position[]
+  sessions             Session[]
+  privacyRequests      PrivacyRequest[]
+  offersUpdated        Offer[]
+  details              PersonDetails?
+  interviews           Interview[]
+  journeys             Journey[]          @relation("JourneyPerson")
+  buddyOf              Journey[]          @relation("JourneyBuddy")
+  tasksDone            JourneyTask[]
+  meetingsMade         Meeting[]
+  invites              MeetingInvite[]    @relation("Invitee")
+  marksGiven           MeetingInvite[]    @relation("MarkedBy")
+  hourLogs             HourLog[]          @relation("HourPerson")
+  hoursDecided         HourLog[]          @relation("HourDecider")
+  awayPeriods          AwayPeriod[]
+  announcements        Announcement[]
+  recognitionsGiven    Recognition[]      @relation("RecognitionGiver")
+  recognitionsReceived Recognition[]      @relation("RecognitionReceiver")
+  letters              Letter[]
+  checkIns             CheckIn[]          @relation("CheckInPerson")
+  checkInsDone         CheckIn[]          @relation("CheckInBy")
+  pulsesOpened         Pulse[]
+  pulsesAnswered       PulseResponder[]
+  pulseAnswers         PulseAnswer[]
+  goals                Goal[]             @relation("GoalPerson")
+  goalsSet             Goal[]             @relation("GoalBy")
+  reviews              Review[]           @relation("ReviewPerson")
+  reviewsStarted       Review[]           @relation("ReviewStarter")
+  reviewParts          ReviewPart[]
+  learning             Learning[]
+  nextTermPlans        NextTermPlan[]
+  policiesEdited       Policy[]
+  policiesAccepted     PolicyAcceptance[]
+  casesRaised          Case[]             @relation("CaseReporter")
+  casesHandled         Case[]             @relation("CaseHandler")
+  casesInvolved        CasePerson[]
+  caseEvents           CaseEvent[]
+  calendarFeed         CalendarFeed?
+  syncsRequested       SyncRun[]
+  bugReports           BugReport[]
+  usage                UsageDay[]
+  toursSeen            TourSeen[]
+  clickupUsers         ClickUpUser[]
+  taskHoursSet         ClickUpAssignee[]
+  eventsMade           Event[]
+  eventsJoined         EventAttendee[]    @relation("EventPerson")
+  eventMarksGiven      EventAttendee[]    @relation("EventMarkedBy")
+
+  @@map("people")
+}
+
+model Office {
+  id            Int                    @id
+  name          String
+  tag           String?
+  kind          OfficeKind
+  parentId      Int?                   @map("parent_id")
+  parent        Office?                @relation("OfficeTree", fields: [parentId], references: [id])
+  children      Office[]               @relation("OfficeTree")
+  positions     Position[]
+  testimonials  Testimonial[]
+  offers        Offer[]
+  steps         RecruitmentStep[]
+  criteria      RecruitmentCriterion[]
+  emails        EmailTemplate[]
+  applications  Application[]
+  journeySetup  JourneyTaskSetup[]
+  journeys      Journey[]
+  meetings      Meeting[]
+  events        Event[]
+  hourLogs      HourLog[]
+  clickupLists  ClickUpList[]
+  clickupTasks  ClickUpTask[]
+  announcements Announcement[]
+  recognitions  Recognition[]
+  checkIns      CheckIn[]
+  pulses        Pulse[]
+  reviews       Review[]
+  targets       ReportTarget[]
+  cases         Case[]
+  updatedAt     DateTime               @updatedAt @map("updated_at")
+
+  @@index([parentId])
+  @@map("offices")
+}
+
+model Position {
+  id        Int       @id
+  personId  Int       @map("person_id")
+  person    Person    @relation(fields: [personId], references: [id], onDelete: Cascade)
+  officeId  Int       @map("office_id")
+  office    Office    @relation(fields: [officeId], references: [id])
+  title     String
+  roleName  String?   @map("role_name")
+  function  String?
+  startsOn  DateTime? @map("starts_on") @db.Date
+  endsOn    DateTime? @map("ends_on") @db.Date
+  status    String?
+  updatedAt DateTime  @updatedAt @map("updated_at")
+  handover  Handover?
+
+  @@index([personId])
+  @@index([officeId, endsOn])
+  @@map("positions")
+}
+
+/// Maps a GIS position to an access tier. Editable by platform admins.
+model RoleRule {
+  id            String      @id @default(uuid()) @db.Uuid
+  roleName      String?     @map("role_name")
+  titleContains String?     @map("title_contains")
+  officeKind    OfficeKind? @map("office_kind")
+  tier          Tier
+  scopeFunction String?     @map("scope_function")
+  active        Boolean     @default(true)
+  createdAt     DateTime    @default(now()) @map("created_at")
+  updatedAt     DateTime    @updatedAt @map("updated_at")
+
+  @@map("role_rules")
+}
+
+/// Only a SHA-256 hash of the cookie value is stored.
+model Session {
+  idHash        String    @id @map("id_hash")
+  personId      Int       @map("person_id")
+  person        Person    @relation(fields: [personId], references: [id], onDelete: Cascade)
+  createdAt     DateTime  @default(now()) @map("created_at")
+  expiresAt     DateTime  @map("expires_at")
+  lastSeenAt    DateTime  @default(now()) @map("last_seen_at")
+  revokedAt     DateTime? @map("revoked_at")
+  elevatedUntil DateTime? @map("elevated_until")
+
+  @@index([personId])
+  @@index([expiresAt])
+  @@map("sessions")
+}
+
+/// Append-only. Holds ids and action codes, never names or free text.
+model AuditEvent {
+  id            String   @id @default(uuid()) @db.Uuid
+  actorPersonId Int?     @map("actor_person_id")
+  action        String
+  targetType    String?  @map("target_type")
+  targetId      String?  @map("target_id")
+  at            DateTime @default(now())
+  meta          Json?
+
+  @@index([at])
+  @@index([actorPersonId, at])
+  @@map("audit_events")
+}
+
+model RateLimit {
+  keyHash     String   @map("key_hash")
+  windowStart DateTime @map("window_start")
+  count       Int      @default(0)
+
+  @@id([keyHash, windowStart])
+  @@index([windowStart])
+  @@map("rate_limits")
+}
+
+model PrivacyRequest {
+  id        String             @id @default(uuid()) @db.Uuid
+  personId  Int                @map("person_id")
+  person    Person             @relation(fields: [personId], references: [id], onDelete: Cascade)
+  kind      PrivacyRequestKind
+  status    RequestStatus      @default(OPEN)
+  createdAt DateTime           @default(now()) @map("created_at")
+  closedAt  DateTime?          @map("closed_at")
+
+  @@index([status, createdAt])
+  @@map("privacy_requests")
+}
+
+model SyncRun {
+  id            String     @id @default(uuid()) @db.Uuid
+  startedAt     DateTime   @default(now()) @map("started_at")
+  finishedAt    DateTime?  @map("finished_at")
+  status        SyncStatus @default(RUNNING)
+  counts        Json?
+  errorCode     String?    @map("error_code")
+  /// Who pressed Sync now; null for the schedule.
+  requestedById Int?       @map("requested_by")
+  requestedBy   Person?    @relation(fields: [requestedById], references: [id], onDelete: SetNull)
+
+  @@index([startedAt])
+  @@map("sync_runs")
+}
+
+/// Edited by the platform admin; public pages read only visible rows.
+model ContentItem {
+  id        String          @id @default(uuid()) @db.Uuid
+  section   ContentSection
+  title     String
+  body      String          @default("")
+  note      String          @default("")
+  /// A key into the photo library in lib/content/photos.ts.
+  image     String?
+  sortOrder Int             @default(0) @map("sort_order")
+  visible   Boolean         @default(true)
+  updatedAt DateTime        @updatedAt @map("updated_at")
+  students  PersonDetails[]
+
+  @@index([section, sortOrder])
+  @@map("content_items")
+}
+
+/// A member quote. The database refuses to show one without consent on file.
+model Testimonial {
+  id             String    @id @default(uuid()) @db.Uuid
+  quote          String
+  displayName    String    @map("display_name")
+  role           String
+  officeId       Int?      @map("office_id")
+  office         Office?   @relation(fields: [officeId], references: [id], onDelete: SetNull)
+  consentGivenOn DateTime? @map("consent_given_on") @db.Date
+  consentVersion String?   @map("consent_version")
+  visible        Boolean   @default(false)
+  sortOrder      Int       @default(0) @map("sort_order")
+  updatedAt      DateTime  @updatedAt @map("updated_at")
+
+  @@index([sortOrder])
+  @@map("testimonials")
+}
+
+/// Overrides for single pieces of page text; the defaults live in code.
+model SiteText {
+  key       String   @id
+  value     String
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@map("site_texts")
+}
+
+/// Partner discounts the MC enters for members. No office means every committee.
+model Offer {
+  id          String        @id @default(uuid()) @db.Uuid
+  partner     String
+  title       String
+  details     String        @default("")
+  code        String?
+  howToRedeem String        @map("how_to_redeem")
+  link        String?
+  category    OfferCategory
+  officeId    Int?          @map("office_id")
+  office      Office?       @relation(fields: [officeId], references: [id], onDelete: SetNull)
+  expiresOn   DateTime?     @map("expires_on") @db.Date
+  createdAt   DateTime      @default(now()) @map("created_at")
+  updatedAt   DateTime      @updatedAt @map("updated_at")
+  updatedById Int?          @map("updated_by_id")
+  updatedBy   Person?       @relation(fields: [updatedById], references: [id], onDelete: SetNull)
+
+  @@index([expiresOn])
+  @@map("offers")
+}
+
+/// A member's own details, copied from EXPA at sign-in or typed in the portal. Sign-in leaves the fields in memberFields alone.
+model PersonDetails {
+  personId          Int          @id @map("person_id")
+  person            Person       @relation(fields: [personId], references: [id], onDelete: Cascade)
+  phone             String?
+  email             String?
+  birthday          DateTime?    @db.Date
+  universityId      String?      @map("university_id") @db.Uuid
+  university        ContentItem? @relation(fields: [universityId], references: [id], onDelete: SetNull)
+  universityOther   String?      @map("university_other")
+  fieldOfStudy      String?      @map("field_of_study")
+  graduationYear    Int?         @map("graduation_year") @db.SmallInt
+  emergencyName     String?      @map("emergency_name")
+  emergencyRelation String?      @map("emergency_relation")
+  emergencyPhone    String?      @map("emergency_phone")
+  memberFields      String[]     @default([]) @map("member_fields")
+  /// When the member saved the form or put off the Home card.
+  checkedAt         DateTime?    @map("checked_at")
+  updatedAt         DateTime     @updatedAt @map("updated_at")
+
+  @@map("person_details")
+}
+
+/// National application rounds. An application joins the latest round that has opened.
+model RecruitmentRound {
+  id           String        @id @default(uuid()) @db.Uuid
+  name         String
+  opensOn      DateTime      @map("opens_on") @db.Date
+  closesOn     DateTime      @map("closes_on") @db.Date
+  createdAt    DateTime      @default(now()) @map("created_at")
+  updatedAt    DateTime      @updatedAt @map("updated_at")
+  applications Application[] @relation("ApplicationRound")
+  kept         Application[] @relation("KeptFrom")
+
+  @@index([opensOn])
+  @@map("recruitment_rounds")
+}
+
+/// An LC's steps in order. Applied and Decision are always there; Task can be switched off.
+model RecruitmentStep {
+  id           String            @id @default(uuid()) @db.Uuid
+  officeId     Int               @map("office_id")
+  office       Office            @relation(fields: [officeId], references: [id], onDelete: Cascade)
+  kind         StepKind
+  name         String
+  sortOrder    Int               @map("sort_order")
+  enabled      Boolean           @default(true)
+  task         String?
+  dueDays      Int?              @map("due_days") @db.SmallInt
+  applications Application[]
+  moves        ApplicationMove[]
+
+  @@index([officeId, sortOrder])
+  @@map("recruitment_steps")
+}
+
+/// What interviewers score, per LC. A removed criterion keeps the scores already given.
+model RecruitmentCriterion {
+  id        String           @id @default(uuid()) @db.Uuid
+  officeId  Int              @map("office_id")
+  office    Office           @relation(fields: [officeId], references: [id], onDelete: Cascade)
+  name      String
+  sortOrder Int              @map("sort_order")
+  removedAt DateTime?        @map("removed_at")
+  scores    InterviewScore[]
+
+  @@index([officeId, sortOrder])
+  @@map("recruitment_criteria")
+}
+
+/// An LC's edited email texts; the defaults live in code.
+model EmailTemplate {
+  officeId  Int       @map("office_id")
+  office    Office    @relation(fields: [officeId], references: [id], onDelete: Cascade)
+  kind      EmailKind
+  subject   String
+  body      String
+  updatedAt DateTime  @updatedAt @map("updated_at")
+
+  @@id([officeId, kind])
+  @@map("email_templates")
+}
+
+/// One AIESEC Forms response. Kept until the applicant asks for it to be deleted.
+model Application {
+  id           String            @id @default(uuid()) @db.Uuid
+  responseId   String            @unique @map("response_id")
+  roundId      String?           @map("round_id") @db.Uuid
+  round        RecruitmentRound? @relation("ApplicationRound", fields: [roundId], references: [id], onDelete: Restrict)
+  officeId     Int?              @map("office_id")
+  office       Office?           @relation(fields: [officeId], references: [id], onDelete: SetNull)
+  stepId       String?           @map("step_id") @db.Uuid
+  step         RecruitmentStep?  @relation(fields: [stepId], references: [id], onDelete: Restrict)
+  outcome      Outcome?
+  fullName     String            @map("full_name")
+  email        String?
+  phone        String?
+  birthday     DateTime?         @db.Date
+  university   String?
+  fieldOfStudy String?           @map("field_of_study")
+  area         String?
+  motivation   String?
+  cvUrl        String?           @map("cv_url")
+  /// Asked to be kept for the next round if not selected.
+  keep         Boolean           @default(false)
+  /// Answers to any other questions, as [{ label, value }].
+  otherAnswers Json              @default("[]") @map("other_answers")
+  taskLink     String?           @map("task_link")
+  interviewAt  DateTime?         @map("interview_at")
+  keptFromId   String?           @map("kept_from_id") @db.Uuid
+  keptFrom     RecruitmentRound? @relation("KeptFrom", fields: [keptFromId], references: [id], onDelete: SetNull)
+  submittedAt  DateTime          @map("submitted_at")
+  createdAt    DateTime          @default(now()) @map("created_at")
+  updatedAt    DateTime          @updatedAt @map("updated_at")
+  interviews   Interview[]
+  moves        ApplicationMove[]
+
+  @@index([roundId, officeId])
+  @@index([roundId, email])
+  @@index([officeId, outcome])
+  @@map("applications")
+}
+
+/// When an applicant reached each step or outcome, for the step tracker.
+model ApplicationMove {
+  id            String           @id @default(uuid()) @db.Uuid
+  applicationId String           @map("application_id") @db.Uuid
+  application   Application      @relation(fields: [applicationId], references: [id], onDelete: Cascade)
+  stepId        String?          @map("step_id") @db.Uuid
+  step          RecruitmentStep? @relation(fields: [stepId], references: [id], onDelete: Cascade)
+  outcome       Outcome?
+  at            DateTime         @default(now())
+
+  @@index([applicationId, at])
+  @@map("application_moves")
+}
+
+/// One interviewer's scorecard for one applicant.
+model Interview {
+  id            String           @id @default(uuid()) @db.Uuid
+  applicationId String           @map("application_id") @db.Uuid
+  application   Application      @relation(fields: [applicationId], references: [id], onDelete: Cascade)
+  personId      Int              @map("person_id")
+  person        Person           @relation(fields: [personId], references: [id], onDelete: Cascade)
+  note          String?
+  savedAt       DateTime?        @map("saved_at")
+  scores        InterviewScore[]
+
+  @@unique([applicationId, personId])
+  @@index([personId])
+  @@map("interviews")
+}
+
+model InterviewScore {
+  interviewId String               @map("interview_id") @db.Uuid
+  interview   Interview            @relation(fields: [interviewId], references: [id], onDelete: Cascade)
+  criterionId String               @map("criterion_id") @db.Uuid
+  criterion   RecruitmentCriterion @relation(fields: [criterionId], references: [id], onDelete: Cascade)
+  score       Int                  @db.SmallInt
+
+  @@id([interviewId, criterionId])
+  @@map("interview_scores")
+}
+
+/// CV links of deleted applications, listed until someone deletes the files in Drive.
+model CvDeletion {
+  id        String   @id @default(uuid()) @db.Uuid
+  url       String
+  roundName String   @map("round_name")
+  deletedAt DateTime @default(now()) @map("deleted_at")
+
+  @@map("cv_deletions")
+}
+
+/// Which roles hold which rights, set on the Access page. A row means the role has the right.
+model AccessRight {
+  role  String
+  right String
+
+  @@id([role, right])
+  @@map("access_rights")
+}
+
+/// An LC's onboarding or offboarding tasks. Checklists already started keep their own copy.
+model JourneyTaskSetup {
+  id        String      @id @default(uuid()) @db.Uuid
+  officeId  Int         @map("office_id")
+  office    Office      @relation(fields: [officeId], references: [id], onDelete: Cascade)
+  kind      JourneyKind
+  title     String
+  details   String      @default("")
+  link      String?
+  forWhom   TaskFor     @map("for_whom")
+  dueDays   Int         @map("due_days") @db.SmallInt
+  sortOrder Int         @map("sort_order")
+
+  @@index([officeId, kind, sortOrder])
+  @@map("journey_task_setups")
+}
+
+/// A newcomer's first weeks or a leaver's last ones, opened from their positions.
+model Journey {
+  id        String        @id @default(uuid()) @db.Uuid
+  personId  Int           @map("person_id")
+  person    Person        @relation("JourneyPerson", fields: [personId], references: [id], onDelete: Cascade)
+  officeId  Int           @map("office_id")
+  office    Office        @relation(fields: [officeId], references: [id])
+  kind      JourneyKind
+  /// The first position's start, or the last position's end.
+  startsOn  DateTime      @map("starts_on") @db.Date
+  buddyId   Int?          @map("buddy_id")
+  buddy     Person?       @relation("JourneyBuddy", fields: [buddyId], references: [id], onDelete: SetNull)
+  closedAt  DateTime?     @map("closed_at")
+  createdAt DateTime      @default(now()) @map("created_at")
+  tasks     JourneyTask[]
+  survey    ExitSurvey?
+
+  @@unique([personId, kind, startsOn])
+  @@index([officeId, kind, closedAt])
+  @@index([buddyId])
+  @@map("journeys")
+}
+
+model JourneyTask {
+  id        String    @id @default(uuid()) @db.Uuid
+  journeyId String    @map("journey_id") @db.Uuid
+  journey   Journey   @relation(fields: [journeyId], references: [id], onDelete: Cascade)
+  title     String
+  details   String    @default("")
+  link      String?
+  forWhom   TaskFor   @map("for_whom")
+  dueOn     DateTime  @map("due_on") @db.Date
+  sortOrder Int       @map("sort_order")
+  doneAt    DateTime? @map("done_at")
+  doneById  Int?      @map("done_by_id")
+  doneBy    Person?   @relation(fields: [doneById], references: [id], onDelete: SetNull)
+
+  @@index([journeyId, sortOrder])
+  @@map("journey_tasks")
+}
+
+model ExitSurvey {
+  journeyId String      @id @map("journey_id") @db.Uuid
+  journey   Journey     @relation(fields: [journeyId], references: [id], onDelete: Cascade)
+  reason    LeaveReason
+  /// How likely they are to recommend AIESEC, 0 to 10.
+  recommend Int         @db.SmallInt
+  comment   String?
+  savedAt   DateTime    @default(now()) @map("saved_at")
+
+  @@map("exit_surveys")
+}
+
+/// What the next person in a role needs to know, written by whoever held it. Kept from term to term.
+model Handover {
+  positionId Int      @id @map("position_id")
+  position   Position @relation(fields: [positionId], references: [id], onDelete: Cascade)
+  body       String
+  updatedAt  DateTime @updatedAt @map("updated_at")
+
+  @@map("handovers")
+}
+
+/// A committee meeting. Who is expected is copied into invites when it is planned.
+model Meeting {
+  id          String          @id @default(uuid()) @db.Uuid
+  officeId    Int             @map("office_id")
+  office      Office          @relation(fields: [officeId], references: [id])
+  audience    Audience
+  /// The function team, when the audience is one team.
+  team        String?
+  kind        MeetingKind
+  title       String
+  startsAt    DateTime        @map("starts_at")
+  endsAt      DateTime        @map("ends_at")
+  place       String?
+  link        String?
+  agenda      String?
+  /// Meetings planned together with Repeat share one.
+  seriesId    String?         @map("series_id") @db.Uuid
+  createdById Int?            @map("created_by_id")
+  createdBy   Person?         @relation(fields: [createdById], references: [id], onDelete: SetNull)
+  cancelledAt DateTime?       @map("cancelled_at")
+  createdAt   DateTime        @default(now()) @map("created_at")
+  updatedAt   DateTime        @updatedAt @map("updated_at")
+  invites     MeetingInvite[]
+
+  @@index([officeId, startsAt])
+  @@index([seriesId])
+  @@map("meetings")
+}
+
+/// A member's private calendar link. The URL carries the key and an HMAC of it.
+model CalendarFeed {
+  personId  Int      @id @map("person_id")
+  person    Person   @relation(fields: [personId], references: [id], onDelete: Cascade)
+  key       String   @unique
+  createdAt DateTime @default(now()) @map("created_at")
+
+  @@map("calendar_feeds")
+}
+
+model MeetingInvite {
+  meetingId  String          @map("meeting_id") @db.Uuid
+  meeting    Meeting         @relation(fields: [meetingId], references: [id], onDelete: Cascade)
+  personId   Int             @map("person_id")
+  person     Person          @relation("Invitee", fields: [personId], references: [id], onDelete: Cascade)
+  mark       AttendanceMark?
+  markedById Int?            @map("marked_by_id")
+  markedBy   Person?         @relation("MarkedBy", fields: [markedById], references: [id], onDelete: SetNull)
+  markedAt   DateTime?       @map("marked_at")
+
+  @@id([meetingId, personId])
+  @@index([personId])
+  @@map("meeting_invites")
+}
+
+/// Something members take part in beyond committee meetings, hosted by an LC or the MC.
+model Event {
+  id          String          @id @default(uuid()) @db.Uuid
+  officeId    Int             @map("office_id")
+  office      Office          @relation(fields: [officeId], references: [id])
+  kind        EventKind
+  title       String
+  startsAt    DateTime        @map("starts_at")
+  endsAt      DateTime        @map("ends_at")
+  place       String?
+  link        String?
+  about       String?
+  createdById Int?            @map("created_by_id")
+  createdBy   Person?         @relation(fields: [createdById], references: [id], onDelete: SetNull)
+  cancelledAt DateTime?       @map("cancelled_at")
+  createdAt   DateTime        @default(now()) @map("created_at")
+  updatedAt   DateTime        @updatedAt @map("updated_at")
+  attendees   EventAttendee[]
+
+  @@index([officeId, startsAt])
+  @@map("events")
+}
+
+/// Someone who took part in an event. Only people who took part have a row.
+model EventAttendee {
+  eventId    String    @map("event_id") @db.Uuid
+  event      Event     @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  personId   Int       @map("person_id")
+  person     Person    @relation("EventPerson", fields: [personId], references: [id], onDelete: Cascade)
+  part       EventPart @default(ATTENDED)
+  markedById Int?      @map("marked_by_id")
+  markedBy   Person?   @relation("EventMarkedBy", fields: [markedById], references: [id], onDelete: SetNull)
+  markedAt   DateTime  @map("marked_at")
+
+  @@id([eventId, personId])
+  @@index([personId])
+  @@map("event_attendees")
+}
+
+/// Volunteer hours a member logs for work outside meetings. Meeting hours come from attendance.
+model HourLog {
+  id          String       @id @default(uuid()) @db.Uuid
+  personId    Int          @map("person_id")
+  person      Person       @relation("HourPerson", fields: [personId], references: [id], onDelete: Cascade)
+  officeId    Int          @map("office_id")
+  office      Office       @relation(fields: [officeId], references: [id])
+  /// The member's function when they logged it, so the right leader confirms it.
+  function    String?
+  workedOn    DateTime     @map("worked_on") @db.Date
+  minutes     Int          @db.SmallInt
+  what        String
+  category    HourCategory
+  status      HourStatus   @default(PENDING)
+  decidedById Int?         @map("decided_by_id")
+  decidedBy   Person?      @relation("HourDecider", fields: [decidedById], references: [id], onDelete: SetNull)
+  decidedAt   DateTime?    @map("decided_at")
+  note        String?
+  createdAt   DateTime     @default(now()) @map("created_at")
+  /// Set when the hours come from a delivered ClickUp task; such rows are kept in step by the sync.
+  taskId      String?      @map("task_id")
+  task        ClickUpTask? @relation(fields: [taskId], references: [id], onDelete: SetNull)
+
+  @@unique([taskId, personId])
+  @@index([personId, workedOn])
+  @@index([officeId, status])
+  @@map("hour_logs")
+}
+
+/// A ClickUp account whose personal token reads connected lists.
+model ClickUpAccount {
+  id        String        @id @default(uuid()) @db.Uuid
+  clickupId Int           @unique @map("clickup_id")
+  username  String
+  createdAt DateTime      @default(now()) @map("created_at")
+  token     ClickUpToken?
+  lists     ClickUpList[]
+
+  @@map("clickup_accounts")
+}
+
+/// The account's token, sealed with SECRETS_KEY. Only the sync opens it.
+model ClickUpToken {
+  accountId String         @id @map("account_id") @db.Uuid
+  account   ClickUpAccount @relation(fields: [accountId], references: [id], onDelete: Cascade)
+  sealed    Bytes
+
+  @@map("clickup_tokens")
+}
+
+model ClickUpList {
+  /// ClickUp's list id.
+  id           String          @id
+  name         String
+  /// Space and folder, as ClickUp names them.
+  path         String?
+  accountId    String?         @map("account_id") @db.Uuid
+  account      ClickUpAccount? @relation(fields: [accountId], references: [id], onDelete: SetNull)
+  officeId     Int             @map("office_id")
+  office       Office          @relation(fields: [officeId], references: [id])
+  /// Every status of the list as [{ name, type }], for the edit form.
+  statuses     Json
+  doneStatuses String[]        @map("done_statuses")
+  syncingSince DateTime?       @map("syncing_since")
+  syncedAt     DateTime?       @map("synced_at")
+  syncError    String?         @map("sync_error")
+  createdAt    DateTime        @default(now()) @map("created_at")
+  tasks        ClickUpTask[]
+
+  @@map("clickup_lists")
+}
+
+model ClickUpTask {
+  /// ClickUp's task id.
+  id        String            @id
+  listId    String?           @map("list_id")
+  list      ClickUpList?      @relation(fields: [listId], references: [id], onDelete: SetNull)
+  /// The list's committee, kept when the list is removed.
+  officeId  Int               @map("office_id")
+  office    Office            @relation(fields: [officeId], references: [id])
+  name      String
+  status    String
+  dueOn     DateTime?         @map("due_on") @db.Date
+  /// First day seen delivered; cleared when reopened.
+  doneOn    DateTime?         @map("done_on") @db.Date
+  /// ClickUp's time estimate, in minutes.
+  estimate  Int?
+  seenAt    DateTime          @map("seen_at")
+  assignees ClickUpAssignee[]
+  hours     HourLog[]
+
+  @@index([listId])
+  @@index([doneOn])
+  @@map("clickup_tasks")
+}
+
+/// A ClickUp assignee, matched to a member by a unique profile email or by an admin.
+model ClickUpUser {
+  /// ClickUp's user id.
+  id       Int               @id
+  email    String?
+  username String?
+  personId Int?              @map("person_id")
+  person   Person?           @relation(fields: [personId], references: [id], onDelete: SetNull)
+  /// Set by an admin: never matched by email again.
+  linked   Boolean           @default(false)
+  tasks    ClickUpAssignee[]
+
+  @@index([personId])
+  @@index([email])
+  @@map("clickup_users")
+}
+
+model ClickUpAssignee {
+  taskId  String      @map("task_id")
+  task    ClickUpTask @relation(fields: [taskId], references: [id], onDelete: Cascade)
+  userId  Int         @map("user_id")
+  user    ClickUpUser @relation(fields: [userId], references: [id], onDelete: Cascade)
+  /// Set by the member's leader; null falls back to the task's estimate.
+  minutes Int?        @db.SmallInt
+  setById Int?        @map("set_by_id")
+  setBy   Person?     @relation(fields: [setById], references: [id], onDelete: SetNull)
+  setAt   DateTime?   @map("set_at")
+
+  @@id([taskId, userId])
+  @@index([userId])
+  @@map("clickup_assignees")
+}
+
+/// When a member can't take part, so leaders plan around it.
+model AwayPeriod {
+  id        String     @id @default(uuid()) @db.Uuid
+  personId  Int        @map("person_id")
+  person    Person     @relation(fields: [personId], references: [id], onDelete: Cascade)
+  startsOn  DateTime   @map("starts_on") @db.Date
+  endsOn    DateTime   @map("ends_on") @db.Date
+  reason    AwayReason
+  note      String?
+  createdAt DateTime   @default(now()) @map("created_at")
+
+  @@index([personId, endsOn])
+  @@map("away_periods")
+}
+
+/// News for a committee, shown on Home to whoever it is for until it ends. Who it's for is worked out when read.
+model Announcement {
+  id          String   @id @default(uuid()) @db.Uuid
+  officeId    Int      @map("office_id")
+  office      Office   @relation(fields: [officeId], references: [id])
+  audience    Audience
+  team        String?
+  title       String
+  body        String
+  link        String?
+  createdById Int?     @map("created_by_id")
+  createdBy   Person?  @relation(fields: [createdById], references: [id], onDelete: SetNull)
+  endsOn      DateTime @map("ends_on") @db.Date
+  createdAt   DateTime @default(now()) @map("created_at")
+  updatedAt   DateTime @updatedAt @map("updated_at")
+
+  @@index([officeId, endsOn])
+  @@map("announcements")
+}
+
+model Recognition {
+  id         String      @id @default(uuid()) @db.Uuid
+  giverId    Int         @map("giver_id")
+  giver      Person      @relation("RecognitionGiver", fields: [giverId], references: [id], onDelete: Cascade)
+  receiverId Int         @map("receiver_id")
+  receiver   Person      @relation("RecognitionReceiver", fields: [receiverId], references: [id], onDelete: Cascade)
+  /// The receiver's committee, whose members see it.
+  officeId   Int         @map("office_id")
+  office     Office      @relation(fields: [officeId], references: [id])
+  value      AiesecValue
+  message    String
+  createdAt  DateTime    @default(now()) @map("created_at")
+
+  @@index([officeId, createdAt])
+  @@index([receiverId])
+  @@index([giverId])
+  @@map("recognitions")
+}
+
+/// A printed membership letter, kept so whoever receives it can check the code.
+model Letter {
+  code     String   @id
+  personId Int      @map("person_id")
+  person   Person   @relation(fields: [personId], references: [id], onDelete: Cascade)
+  issuedAt DateTime @default(now()) @map("issued_at")
+  /// Name, roles and hours as printed.
+  snapshot Json
+
+  @@index([personId])
+  @@map("letters")
+}
+
+/// A people lead's note after checking in with a member.
+model CheckIn {
+  id        String   @id @default(uuid()) @db.Uuid
+  personId  Int      @map("person_id")
+  person    Person   @relation("CheckInPerson", fields: [personId], references: [id], onDelete: Cascade)
+  officeId  Int      @map("office_id")
+  office    Office   @relation(fields: [officeId], references: [id])
+  byId      Int?     @map("by_id")
+  by        Person?  @relation("CheckInBy", fields: [byId], references: [id], onDelete: SetNull)
+  note      String
+  createdAt DateTime @default(now()) @map("created_at")
+
+  @@index([personId, createdAt])
+  @@index([officeId, createdAt])
+  @@map("check_ins")
+}
+
+/// A two-question survey for one committee.
+model Pulse {
+  id          String           @id @default(uuid()) @db.Uuid
+  officeId    Int              @map("office_id")
+  office      Office           @relation(fields: [officeId], references: [id])
+  opensAt     DateTime         @default(now()) @map("opens_at")
+  closesAt    DateTime         @map("closes_at")
+  createdById Int?             @map("created_by_id")
+  createdBy   Person?          @relation(fields: [createdById], references: [id], onDelete: SetNull)
+  answers     PulseAnswer[]
+  responders  PulseResponder[]
+
+  @@index([officeId, closesAt])
+  @@map("pulses")
+}
+
+/// One answer per person and pulse, with who gave it.
+model PulseAnswer {
+  id       String  @id @default(uuid()) @db.Uuid
+  pulseId  String  @map("pulse_id") @db.Uuid
+  pulse    Pulse   @relation(fields: [pulseId], references: [id], onDelete: Cascade)
+  personId Int?    @map("person_id")
+  person   Person? @relation(fields: [personId], references: [id], onDelete: Cascade)
+  score    Int     @db.SmallInt
+  comment  String?
+
+  @@unique([pulseId, personId])
+  @@index([pulseId])
+  @@index([personId])
+  @@map("pulse_answers")
+}
+
+/// Who answered: stops a second answer and shows who hasn't.
+model PulseResponder {
+  pulseId  String @map("pulse_id") @db.Uuid
+  pulse    Pulse  @relation(fields: [pulseId], references: [id], onDelete: Cascade)
+  personId Int    @map("person_id")
+  person   Person @relation(fields: [personId], references: [id], onDelete: Cascade)
+
+  @@id([pulseId, personId])
+  @@index([personId])
+  @@map("pulse_responders")
+}
+
+enum GoalStatus {
+  NOT_STARTED
+  ON_TRACK
+  AT_RISK
+  DONE
+  DROPPED
+}
+
+/// A goal for one term, set by the member or someone who reviews them.
+model Goal {
+  id        String     @id @default(uuid()) @db.Uuid
+  personId  Int        @map("person_id")
+  person    Person     @relation("GoalPerson", fields: [personId], references: [id], onDelete: Cascade)
+  term      String
+  title     String
+  measure   String?
+  dueOn     DateTime?  @map("due_on") @db.Date
+  status    GoalStatus @default(NOT_STARTED)
+  note      String?
+  byId      Int?       @map("by_id")
+  by        Person?    @relation("GoalBy", fields: [byId], references: [id], onDelete: SetNull)
+  createdAt DateTime   @default(now()) @map("created_at")
+  updatedAt DateTime   @updatedAt @map("updated_at")
+
+  @@index([personId, term])
+  @@map("goals")
+}
+
+enum ReviewKind {
+  MID
+  END
+}
+
+/// A mid-term or end-of-term review, one of each per person per term.
+model Review {
+  id          String       @id @default(uuid()) @db.Uuid
+  personId    Int          @map("person_id")
+  person      Person       @relation("ReviewPerson", fields: [personId], references: [id], onDelete: Cascade)
+  officeId    Int          @map("office_id")
+  office      Office       @relation(fields: [officeId], references: [id])
+  term        String
+  kind        ReviewKind
+  startedById Int?         @map("started_by_id")
+  startedBy   Person?      @relation("ReviewStarter", fields: [startedById], references: [id], onDelete: SetNull)
+  startedAt   DateTime     @default(now()) @map("started_at")
+  discussedAt DateTime?    @map("discussed_at")
+  parts       ReviewPart[]
+
+  @@unique([personId, term, kind])
+  @@index([officeId, term])
+  @@map("reviews")
+}
+
+enum ReviewSide {
+  SELF
+  LEADER
+}
+
+enum QualityLevel {
+  STRENGTH
+  GROWING
+  FOCUS
+}
+
+/// One side of a review. It exists only once saved, and the other side sees it then.
+model ReviewPart {
+  id               String       @id @default(uuid()) @db.Uuid
+  reviewId         String       @map("review_id") @db.Uuid
+  review           Review       @relation(fields: [reviewId], references: [id], onDelete: Cascade)
+  side             ReviewSide
+  authorId         Int?         @map("author_id")
+  author           Person?      @relation(fields: [authorId], references: [id], onDelete: SetNull)
+  wentWell         String       @map("went_well")
+  workOn           String       @map("work_on")
+  nextSteps        String?      @map("next_steps")
+  /// The LDM's six leadership qualities; empty on parts saved before them.
+  activatingLeadership   QualityLevel? @map("activating_leadership")
+  demonstratingIntegrity QualityLevel? @map("demonstrating_integrity")
+  enjoyingParticipation  QualityLevel? @map("enjoying_participation")
+  livingDiversity        QualityLevel? @map("living_diversity")
+  strivingForExcellence  QualityLevel? @map("striving_for_excellence")
+  actingSustainably      QualityLevel? @map("acting_sustainably")
+  updatedAt        DateTime     @updatedAt @map("updated_at")
+
+  @@unique([reviewId, side])
+  @@index([authorId])
+  @@map("review_parts")
+}
+
+enum LearningKind {
+  CONFERENCE
+  COURSE
+  WORKSHOP
+  OTHER
+}
+
+/// A conference, course or workshop a member added to their learning record.
+model Learning {
+  id        String       @id @default(uuid()) @db.Uuid
+  personId  Int          @map("person_id")
+  person    Person       @relation(fields: [personId], references: [id], onDelete: Cascade)
+  kind      LearningKind
+  title     String
+  organiser String?
+  on        DateTime     @db.Date
+  link      String?
+  takeaway  String?
+  createdAt DateTime     @default(now()) @map("created_at")
+
+  @@index([personId, on])
+  @@map("learning")
+}
+
+enum NextTermAim {
+  STAY
+  LEAD_TEAM
+  LCVP
+  LCP
+  MC
+  NOT_SURE
+  STEP_BACK
+}
+
+/// What a member would like to do in the coming term.
+model NextTermPlan {
+  id        String      @id @default(uuid()) @db.Uuid
+  personId  Int         @map("person_id")
+  person    Person      @relation(fields: [personId], references: [id], onDelete: Cascade)
+  term      String
+  aim       NextTermAim
+  function  String?
+  why       String?
+  updatedAt DateTime    @updatedAt @map("updated_at")
+
+  @@unique([personId, term])
+  @@map("next_term_plans")
+}
+
+/// A committee's target for one report figure in a term.
+model ReportTarget {
+  officeId  Int      @map("office_id")
+  office    Office   @relation(fields: [officeId], references: [id], onDelete: Cascade)
+  term      String
+  metric    String
+  value     Float
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@id([officeId, term, metric])
+  @@map("report_targets")
+}
+
+/// A policy current members accept, such as the code of conduct. Audience is ALL or LEADERS.
+model Policy {
+  id          String             @id @default(uuid()) @db.Uuid
+  title       String
+  body        String
+  link        String?
+  audience    Audience           @default(ALL)
+  version     Int                @default(1)
+  retiredAt   DateTime?          @map("retired_at")
+  updatedById Int?               @map("updated_by_id")
+  updatedBy   Person?            @relation(fields: [updatedById], references: [id], onDelete: SetNull)
+  createdAt   DateTime           @default(now()) @map("created_at")
+  updatedAt   DateTime           @updatedAt @map("updated_at")
+  acceptances PolicyAcceptance[]
+
+  @@map("policies")
+}
+
+/// Kept for every version, as evidence of what each person accepted.
+model PolicyAcceptance {
+  policyId   String   @map("policy_id") @db.Uuid
+  policy     Policy   @relation(fields: [policyId], references: [id], onDelete: Cascade)
+  personId   Int      @map("person_id")
+  person     Person   @relation(fields: [personId], references: [id], onDelete: Cascade)
+  version    Int
+  acceptedAt DateTime @default(now()) @map("accepted_at")
+
+  @@id([policyId, personId, version])
+  @@index([personId])
+  @@map("policy_acceptances")
+}
+
+enum CaseKind {
+  CONDUCT
+  HARASSMENT
+  SAFETY
+  MONEY
+  PERSONAL_DATA
+  OTHER
+}
+
+enum CaseStatus {
+  OPEN
+  ACTIVE
+  CLOSED
+}
+
+enum CaseOutcome {
+  NO_ACTION
+  SUPPORT
+  WARNING
+  REMOVED
+  REFERRED
+  OTHER
+}
+
+enum CaseEventKind {
+  NOTE
+  TAKEN
+  MOVED
+  CLOSED
+  REOPENED
+}
+
+/// A concern someone raised. No timestamps beyond the day, so anonymous ones can't be matched to a session.
+model Case {
+  id         String       @id @default(uuid()) @db.Uuid
+  officeId   Int          @map("office_id")
+  office     Office       @relation(fields: [officeId], references: [id])
+  kind       CaseKind
+  what       String
+  happenedOn DateTime?    @map("happened_on") @db.Date
+  involved   String?
+  reporterId Int?         @map("reporter_id")
+  reporter   Person?      @relation("CaseReporter", fields: [reporterId], references: [id], onDelete: SetNull)
+  anonymous  Boolean      @default(false)
+  raisedOn   DateTime     @map("raised_on") @db.Date
+  status     CaseStatus   @default(OPEN)
+  handlerId  Int?         @map("handler_id")
+  handler    Person?      @relation("CaseHandler", fields: [handlerId], references: [id], onDelete: SetNull)
+  outcome    CaseOutcome?
+  summary    String?
+  closedAt   DateTime?    @map("closed_at")
+  people     CasePerson[]
+  events     CaseEvent[]
+
+  @@index([officeId, status])
+  @@index([reporterId])
+  @@map("cases")
+}
+
+/// People a handler linked to a case. They can never open it.
+model CasePerson {
+  caseId   String @map("case_id") @db.Uuid
+  case     Case   @relation(fields: [caseId], references: [id], onDelete: Cascade)
+  personId Int    @map("person_id")
+  person   Person @relation(fields: [personId], references: [id], onDelete: Cascade)
+
+  @@id([caseId, personId])
+  @@index([personId])
+  @@map("case_people")
+}
+
+/// Notes and status changes, never edited.
+model CaseEvent {
+  id      String        @id @default(uuid()) @db.Uuid
+  caseId  String        @map("case_id") @db.Uuid
+  case    Case          @relation(fields: [caseId], references: [id], onDelete: Cascade)
+  kind    CaseEventKind
+  body    String?
+  outcome CaseOutcome?
+  byId    Int?          @map("by_id")
+  by      Person?       @relation(fields: [byId], references: [id], onDelete: SetNull)
+  at      DateTime      @default(now())
+
+  @@index([caseId, at])
+  @@map("case_events")
+}
+
+enum BugStatus {
+  NEW
+  LOOKING
+  FIXED
+  WONT_FIX
+}
+
+/// A problem someone ran into in the portal. Only admins read it.
+model BugReport {
+  id         String    @id @default(uuid()) @db.Uuid
+  reporterId Int       @map("reporter_id")
+  reporter   Person    @relation(fields: [reporterId], references: [id], onDelete: Cascade)
+  what       String
+  page       String?
+  browser    String?
+  status     BugStatus @default(NEW)
+  createdAt  DateTime  @default(now()) @map("created_at")
+  updatedAt  DateTime  @updatedAt @map("updated_at")
+  image      BugImage?
+
+  @@index([status, createdAt])
+  @@index([reporterId])
+  @@map("bug_reports")
+}
+
+/// The report's image, re-encoded to WebP without metadata.
+model BugImage {
+  reportId String    @id @map("report_id") @db.Uuid
+  report   BugReport @relation(fields: [reportId], references: [id], onDelete: Cascade)
+  bytes    Bytes
+  width    Int
+  height   Int
+
+  @@map("bug_images")
+}
+
+/// One row per person, feature and day they opened it.
+// The first time each page tour was shown to someone; the tour starts on its own only before that.
+model TourSeen {
+  personId Int      @map("person_id")
+  person   Person   @relation(fields: [personId], references: [id], onDelete: Cascade)
+  tour     String
+  seenAt   DateTime @default(now()) @map("seen_at")
+
+  @@id([personId, tour])
+  @@map("tours_seen")
+}
+
+model UsageDay {
+  day      DateTime @db.Date
+  feature  String
+  personId Int      @map("person_id")
+  person   Person   @relation(fields: [personId], references: [id], onDelete: Cascade)
+  views    Int      @default(1)
+
+  @@id([day, feature, personId])
+  @@index([personId])
+  @@map("usage_days")
+}

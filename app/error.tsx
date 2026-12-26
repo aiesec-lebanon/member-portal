@@ -1,43 +1,17 @@
 "use client";
 
-export default function Error({
-  reset,
-}: {
-  error: Error;
-  reset: () => void;
-}) {
-  return (
-    <div
-      className="
-      flex
-      min-h-screen
-      flex-col
-      items-center
-      justify-center
-      "
-    >
-      <h1
-        className="
-        text-4xl
-        font-bold
-        "
-      >
-        Something went wrong
-      </h1>
+import { buttonClass } from "@/components/ui/Button";
 
-      <button
-        onClick={reset}
-        className="
-        mt-6
-        rounded-xl
-        bg-primary
-        px-6
-        py-3
-        text-white
-        "
-      >
-        Try Again
+export default function Error({ reset }: { error: Error; reset: () => void }) {
+  return (
+    <main id="main" className="wrap" style={{ padding: "96px 0" }}>
+      <h1 className="t-title">Something went wrong</h1>
+      <p className="t-lead" style={{ marginTop: 12, maxWidth: "48ch" }}>
+        This page didn&apos;t load.
+      </p>
+      <button type="button" className={buttonClass({})} style={{ marginTop: 28 }} onClick={reset}>
+        Try again
       </button>
-    </div>
+    </main>
   );
 }

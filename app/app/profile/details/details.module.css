@@ -1,0 +1,16 @@
+.who { display: flex; gap: 8px; align-items: flex-start; margin-top: 8px; font-size: 14px; line-height: 1.45; color: var(--text-muted); }
+.who > :global(.ic) { width: 18px; height: 18px; flex: none; margin-top: 1px; color: var(--primary-text); }
+.form :global(.alert) { margin-bottom: 24px; }
+.three { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+.wide { grid-column: span 2; display: grid; }
+.full { grid-column: 1 / -1; display: grid; }
+/* The name box only matters once Other is picked. */
+.other { display: none; }
+.form:has(select[name="university"] option[value="other"]:checked) .other { display: grid; }
+@container main (max-width: 900px) {
+  .three { grid-template-columns: 1fr 1fr; }
+}
+@media (max-width: 640px) {
+  .three { grid-template-columns: 1fr; }
+  .wide { grid-column: auto; }
+}

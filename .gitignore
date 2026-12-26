@@ -15,6 +15,7 @@
 
 # next.js
 /.next/
+/.next-e2e/
 /out/
 
 # production
@@ -39,3 +40,18 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# 10x-team planning notes (local only)
+/.10x/
+/cook/
+
+# generated Prisma client
+/lib/generated/
+
+# example env file is safe to commit
+!.env.example
+
+# Playwright
+/test-results/
+/playwright-report/
+/blob-report/

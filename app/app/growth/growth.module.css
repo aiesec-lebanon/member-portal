@@ -1,0 +1,41 @@
+.tabs { margin-bottom: 16px; }
+.empty { padding: 4px 24px 24px; color: var(--text-muted); }
+.body { display: grid; gap: 14px; padding: 14px 24px 24px; }
+.row2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+
+.list { display: grid; padding: 0; margin: 0; list-style: none; }
+.list > li { display: grid; gap: 6px; padding: 16px 24px; border-top: 1px solid var(--border); }
+.list > li:first-child { border-top: 0; }
+.list h3 { font: 600 16px/1.4 var(--font-sans); overflow-wrap: anywhere; }
+.list p { white-space: pre-wrap; overflow-wrap: anywhere; }
+.itemHead { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+.meta { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; font-size: 13.5px; color: var(--text-muted); }
+.meta a { display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; color: var(--primary-text); font-weight: 600; }
+.meta a .ic { width: 14px; height: 14px; }
+.edit[open] { padding-top: 6px; }
+.edit > summary { width: fit-content; }
+.editForm { display: grid; gap: 14px; margin-top: 12px; }
+.remove { margin-top: 8px; }
+.formEnd { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+
+.part { display: grid; gap: 14px; padding: 14px 24px 24px; }
+.part dl { display: grid; gap: 14px; margin: 0; }
+.part .summary { grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); }
+.part dt { font-size: 13.5px; font-weight: 600; color: var(--text-muted); }
+.part dd { margin: 4px 0 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+.qualities { display: grid; gap: 8px; padding: 0; margin: 0; list-style: none; }
+.qualities li { display: flex; align-items: center; justify-content: space-between; gap: 12px; font-size: 15px; }
+.qualityFields { display: grid; gap: 16px; }
+
+.board { width: 100%; border-collapse: collapse; font-size: 14.5px; }
+.board th { text-align: left; font-size: 13px; font-weight: 600; color: var(--text-muted); padding: 0 12px 8px 0; }
+.board td { padding: 10px 12px 10px 0; border-top: 1px solid var(--border); vertical-align: top; }
+.board td:first-child a { color: var(--text); font-weight: 600; }
+.scroll { overflow-x: auto; padding: 8px 24px 20px; }
+.why { margin-top: 2px; color: var(--text-muted); font-size: 13.5px; white-space: pre-wrap; overflow-wrap: break-word; }
+
+@media (max-width: 560px) {
+  .row2 { grid-template-columns: minmax(0, 1fr); }
+  .wide { min-width: 600px; }
+  .wide td:first-child { width: 200px; }
+}
