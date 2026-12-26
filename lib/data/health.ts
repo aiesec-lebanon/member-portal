@@ -21,10 +21,10 @@ async function within<T>(ms: number, work: () => Promise<T>): Promise<T> {
   }
 }
 
-// Any answer below 500 means AIESEC's sign-in page is there; it refuses a bare request.
+// AIESEC's sign-in page. Not /oauth/authorize: it answers 500 to any request without a real client.
 async function signInUp(fetchFn: typeof fetch): Promise<Health["signIn"]> {
   try {
-    const url = `${env().AIESEC_AUTH_URL.replace(/\/$/, "")}/authorize`;
+    const url = `${new URL(env().AIESEC_AUTH_URL).origin}/users/sign_in`;
     const response = await fetchFn(url, { method: "HEAD", redirect: "manual", signal: AbortSignal.timeout(SIGN_IN_TIMEOUT_MS) });
     return response.status < 500 ? "ok" : "down";
   } catch {
