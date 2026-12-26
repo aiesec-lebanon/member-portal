@@ -26,3 +26,7 @@
 @media (max-width: 640px) {
   .hideSm { display: none; }
 }
+
+@media print {
+  .head { display: none; }
+}

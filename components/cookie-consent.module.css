@@ -9,3 +9,7 @@
 .table td { color: var(--text-muted); }
 .actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 16px; }
 @media (min-width: 768px) { .banner { padding: 24px; } }
+
+@media print {
+  .banner { display: none; }
+}
