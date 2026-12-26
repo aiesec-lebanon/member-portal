@@ -5,8 +5,6 @@ The public recruitment site and the member portal of AIESEC in Lebanon, at [memb
 - **Public site**: home page, application form and privacy notice. Visitors apply to join a local committee (LAU or AUB).
 - **Member portal** (`/app`): members sign in with their AIESEC account. Their roles come from EXPA, so access follows the positions they hold in AIESEC in Lebanon.
 
-The portal is being built into a full HR tool in stages. This README describes the stages built so far: **Foundation**, **Partner offers** and **Recruitment**.
-
 ## What it does
 
 | Area | For | What |
@@ -55,7 +53,7 @@ The portal is being built into a full HR tool in stages. This README describes t
 | Cases | Presidents, MXP leads, the DPO | Concerns as cases: take one, link the people involved (who can then never open it), add notes that can't be edited, move it to the MC, close it with an outcome and a summary, reopen it. Every opening is in the audit log. MC case handlers can delete a closed case. The DPO also reads concerns about personal data. |
 | Check-ins | People leads | Members who were absent from their last 2 meetings or haven't signed in for 30 days, a note for each check-in (they leave the list for 30 days), and pulse checks: one question from 1 to 5 and an optional comment. People leads see each answer with its name, lowest first, and who hasn't answered. |
 | Handover | Members and alumni | One handover per role held. The next holders of the same role in the same committee read what the people before them wrote. |
-| Access | Admins | Which roles hold which recruitment, onboarding, meetings, events, engagement, growth, reports and compliance right. The MCM IM always keeps admin. |
+| Access | Admins | Which roles hold which recruitment, onboarding, meetings, events, engagement, growth, reports and compliance right. The IM always keeps admin. |
 | View as | Admins, test copies only | Shows the portal as another role would see it, read-only, for an hour. Off on the live site whatever the settings say. |
 | Audit log | Platform admin, DPO | Sign-ins and changes, including partner offers, newest first. |
 | Report a problem | Members and alumni | Describe what went wrong, where (filled in from the page you came from) and add a screenshot if you like: PNG, JPEG, WebP or GIF up to 2 MB. Up to 5 a day. You see each report's status. |
