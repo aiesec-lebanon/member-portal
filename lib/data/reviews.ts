@@ -51,7 +51,7 @@ export async function reviewList(actor: Actor, officeId: number, now = new Date(
     term,
     people: people.map((m) => {
       const mine = goals.filter((g) => g.personId === m.id && g.status !== "DROPPED");
-      return { id: m.id, fullName: m.fullName, role: m.role, goals: mine.length, done: mine.filter((g) => g.status === "DONE").length, mid: review(m.id, "MID"), end: review(m.id, "END") };
+      return { id: m.id, fullName: m.fullName, role: m.role, title: m.title, goals: mine.length, done: mine.filter((g) => g.status === "DONE").length, mid: review(m.id, "MID"), end: review(m.id, "END") };
     }),
   };
 }

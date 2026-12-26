@@ -8,8 +8,8 @@ import { rank } from "@/lib/growth/rules";
 export const LEADER_TIERS: ReadonlySet<string> = new Set(["TEAM_LEADER", "LCVP", "LCP", "MCVP"]);
 export const norm = (value: string | null) => (value ?? "").trim().toLowerCase();
 
-// role is their highest role in this committee.
-export type Member = { id: number; fullName: string; functions: string[]; leads: boolean; since: Date | null; role: Grant };
+// role is their highest role in this committee, and title the position it comes from.
+export type Member = { id: number; fullName: string; functions: string[]; leads: boolean; since: Date | null; role: Grant; title: string };
 
 // People who hold a position in the committee now, with their functions, whether they lead, and when their roles began.
 export async function currentMembers(officeId: number, now: Date): Promise<Member[]> {
@@ -31,12 +31,16 @@ export async function currentMembers(officeId: number, now: Date): Promise<Membe
       leads: false,
       since: null,
       role: { tier: "MEMBER", officeId, function: p.function },
+      title: p.title,
     };
     if (p.function) m.functions.push(p.function);
     const matching = rules.filter((r) => ruleMatches(r, position));
     m.leads ||= matching.some((r) => LEADER_TIERS.has(r.tier));
     for (const grant of [{ tier: "MEMBER" as const, officeId, function: p.function }, ...matching.map((r) => ({ tier: r.tier, officeId, function: r.scopeFunction ?? p.function }))]) {
-      if (rank(grant) > rank(m.role)) m.role = grant;
+      if (rank(grant) > rank(m.role)) {
+        m.role = grant;
+        m.title = p.title;
+      }
     }
     if (p.startsOn && (!m.since || p.startsOn < m.since)) m.since = p.startsOn;
     members.set(p.personId, m);

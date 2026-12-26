@@ -65,7 +65,7 @@ export default async function ReviewsPage(props: PageProps<"/app/reviews">) {
                   <tr key={p.id}>
                     <td>
                       <Link href={`/app/growth/${p.id}`}>{p.fullName}</Link>
-                      <div className={s.why}>{roleLabel(p.role)}</div>
+                      <div className={s.why}>{roleLabel(p.role, p.title)}</div>
                     </td>
                     <td>{p.goals === 0 ? "No goals yet" : `${p.done} of ${p.goals}`}</td>
                     <td>

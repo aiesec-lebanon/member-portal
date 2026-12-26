@@ -67,7 +67,7 @@ export async function talentBoard(actor: Actor, officeId: number, now = new Date
       const plan = planOf.get(m.id)!;
       const roles = positions.filter((p) => p.personId === m.id && p.startsOn).map((p) => ({ startsOn: p.startsOn!, endsOn: p.endsOn }));
       const h = hours.get(m.id);
-      return { id: m.id, fullName: m.fullName, role: m.role, aim: plan.aim, function: plan.function, why: plan.why, terms: termsServed(roles, now), hours: h?.total ?? 0, rate: h?.rate ?? null };
+      return { id: m.id, fullName: m.fullName, role: m.role, title: m.title, aim: plan.aim, function: plan.function, why: plan.why, terms: termsServed(roles, now), hours: h?.total ?? 0, rate: h?.rate ?? null };
     })
     .sort((a, b) => LEAD_AIMS.indexOf(a.aim) - LEAD_AIMS.indexOf(b.aim) || a.fullName.localeCompare(b.fullName));
   const mc = officeId === MC_OFFICE_ID;
@@ -79,7 +79,7 @@ export async function talentBoard(actor: Actor, officeId: number, now = new Date
     seats: members
       .filter((m) => rank(m.role) >= 1)
       .sort((a, b) => rank(b.role) - rank(a.role) || a.fullName.localeCompare(b.fullName))
-      .map((m) => ({ id: m.id, fullName: m.fullName, role: m.role, wanted: candidates.filter((c) => c.id !== m.id && wantsSeat(c, m.role, mc)).map((c) => ({ id: c.id, fullName: c.fullName })) })),
+      .map((m) => ({ id: m.id, fullName: m.fullName, role: m.role, title: m.title, wanted: candidates.filter((c) => c.id !== m.id && wantsSeat(c, m.role, mc)).map((c) => ({ id: c.id, fullName: c.fullName })) })),
     steppingBack: members.filter((m) => planOf.get(m.id)?.aim === "STEP_BACK").map((m) => ({ id: m.id, fullName: m.fullName, why: planOf.get(m.id)!.why })),
     unsure: members.filter((m) => planOf.get(m.id)?.aim === "NOT_SURE").map((m) => ({ id: m.id, fullName: m.fullName })),
   };

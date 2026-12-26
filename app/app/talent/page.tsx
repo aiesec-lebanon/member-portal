@@ -60,7 +60,7 @@ export default async function TalentPage(props: PageProps<"/app/talent">) {
                       <tr key={c.id}>
                         <td>
                           {person(c)}
-                          <div className={s.why}>Now {roleLabel(c.role)}</div>
+                          <div className={s.why}>Now {roleLabel(c.role, c.title)}</div>
                           {c.why && <div className={s.why}>{c.why}</div>}
                         </td>
                         <td>
@@ -86,9 +86,9 @@ export default async function TalentPage(props: PageProps<"/app/talent">) {
             ) : (
               <ul className={s.list}>
                 {board.seats.map((seat) => (
-                  <li key={`${seat.id}-${roleLabel(seat.role)}`}>
+                  <li key={`${seat.id}-${roleLabel(seat.role, seat.title)}`}>
                     <div className={s.itemHead}>
-                      <h3>{roleLabel(seat.role)}</h3>
+                      <h3>{roleLabel(seat.role, seat.title)}</h3>
                       <span className="t-sm t-muted">{seat.fullName}</span>
                     </div>
                     <p className={seat.wanted.length ? undefined : "t-muted"}>

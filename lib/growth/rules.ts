@@ -43,9 +43,11 @@ export function termDays(term: string): { from: string; to: string } {
   return { from: `20${term.slice(0, 2)}-07-01`, to: `20${term.slice(3)}-07-01` };
 }
 
-export function roleLabel(role: Grant): string {
+// An MC manager leads like an MCVP but keeps the title MCM.
+export function roleLabel(role: Grant, title = ""): string {
   const fn = role.function ?? "";
   if (rank(role) === WHOLE_COMMITTEE) return role.tier === "MCVP" ? "MCP" : "LCP";
+  if (role.tier === "MCVP" && /\bmcm\b/i.test(title)) return `MCM ${fn}`.trim();
   if (role.tier === "MCVP" || role.tier === "LCVP") return `${role.tier} ${fn}`.trim();
   if (role.tier === "TEAM_LEADER") return fn ? `Team leader, ${fn}` : "Team leader";
   return fn ? `Team member, ${fn}` : "Team member";
