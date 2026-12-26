@@ -146,10 +146,12 @@ createServer(async (req, res) => {
     sheetsDown = url.searchParams.get("down") === "1";
     return res.end("ok");
   }
+  // The status page checks AIESEC's sign-in page.
+  if (url.pathname === "/users/sign_in") return res.writeHead(200).end();
   if (url.pathname === "/oauth/authorize") {
     const redirect = url.searchParams.get("redirect_uri");
-    // The status page checks sign-in with a bare request, as a browser never would.
-    if (!redirect) return res.writeHead(400).end();
+    // Like AIESEC, a request without a client fails.
+    if (!redirect) return res.writeHead(500).end();
     const back = new URL(redirect);
     back.searchParams.set("state", url.searchParams.get("state") ?? "");
     if (scenario === "cancel") back.searchParams.set("error", "access_denied");

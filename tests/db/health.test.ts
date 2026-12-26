@@ -35,11 +35,11 @@ afterAll(async () => {
 
 describe("checkHealth", () => {
   it("reports each part working, the last update and the last 14 days", async () => {
-    const fetchFn = answers(400);
+    const fetchFn = answers(200);
     const health = await checkHealth(now, fetchFn);
     expect(health).toMatchObject({ checkedAt: now.toISOString(), database: "ok", signIn: "ok", updates: "ok", lastUpdate: "2026-12-12T01:19:00.000Z" });
     expect(health.days.slice(-3).map((d) => d.outcome)).toEqual(["missed", "updated", "updated"]);
-    expect(fetchFn).toHaveBeenCalledWith("https://auth.test/oauth/authorize", expect.objectContaining({ method: "HEAD", redirect: "manual" }));
+    expect(fetchFn).toHaveBeenCalledWith("https://auth.test/users/sign_in", expect.objectContaining({ method: "HEAD", redirect: "manual" }));
   });
 
   it("calls sign-in down when AIESEC fails or doesn't answer", async () => {
