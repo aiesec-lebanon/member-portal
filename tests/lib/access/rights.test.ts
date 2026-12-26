@@ -39,6 +39,11 @@ describe("heldRoles", () => {
     expect(heldRoles([g("MEMBER", MC, "Finance")])).toEqual([{ role: "mc_member", officeId: MC }]);
   });
 
+  it("treats the IM as one role, whether MCVP or MCM, with or without the admin title", () => {
+    expect(heldRoles([g("MEMBER", MC, "Information Management"), g("MCVP", MC, "Information Management")])).toEqual([{ role: "mcm_im", officeId: MC }]);
+    expect(heldRoles([g("MCVP", MC, "Information Management"), g("PLATFORM_ADMIN", MC), g("DPO", MC)])).toEqual([{ role: "mcm_im", officeId: MC }]);
+  });
+
   it("keeps roles in different committees apart", () => {
     expect(heldRoles([g("LCP", LAU), g("MEMBER", MC, "Finance")])).toEqual([
       { role: "lcp", officeId: LAU },
@@ -77,7 +82,7 @@ describe("recruitment rights", () => {
     expect(can(lcvp, { action: "recruit.see", officeId: LAU })).toBe(false);
   });
 
-  it("always keeps the MCM IM an admin, whatever the Access page says", () => {
+  it("always keeps the IM an admin, whatever the Access page says", () => {
     const im = withRights([g("MEMBER", MC, "Information Management"), g("PLATFORM_ADMIN", MC)], []);
     expect(im.rights?.admin).toBe(true);
     expect(can(im, { action: "recruit.see", officeId: LAU })).toBe(false);

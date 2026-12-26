@@ -8,7 +8,7 @@ export const DEFAULT_RIGHTS: Record<RoleKey, Right[]> = {
   mcp: ["admin", "rounds", "targets", ...LEAD],
   mcvp_mxp: ["admin", "rounds", "targets", ...LEAD],
   mcvp_other: VP,
-  mcm_im: ["admin"],
+  mcm_im: ["admin", ...VP],
   mc_member: [],
   lcp: ["targets", ...LEAD],
   lcvp_mxp: LEAD,

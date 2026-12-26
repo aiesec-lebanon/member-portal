@@ -69,10 +69,10 @@ test("the MCVP MXP sees every LC, adds a round and sees the form is connected", 
   await expect(page.getByRole("listitem").filter({ hasText: "Spring 2027" })).toBeVisible();
 
   await openAccount(page, "Access");
-  await expect(page.getByRole("checkbox", { name: "MCM IM: Admin" })).toBeDisabled();
+  await expect(page.getByRole("checkbox", { name: "MCVP or MCM IM: Admin" })).toBeDisabled();
   await page.getByRole("checkbox", { name: "Other LCVPs: Interview" }).uncheck();
   await page.getByRole("button", { name: "Save" }).click();
   await expect(page.getByText("Saved. It applies from each person's next page.")).toBeVisible();
   await expect(page.getByRole("checkbox", { name: "Other LCVPs: Interview" })).not.toBeChecked();
-  await expect(page.getByRole("checkbox", { name: "MCM IM: Admin" })).toBeChecked();
+  await expect(page.getByRole("checkbox", { name: "MCVP or MCM IM: Admin" })).toBeChecked();
 });

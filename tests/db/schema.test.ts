@@ -1,6 +1,9 @@
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 import { defaultRightRows } from "@/lib/access/defaults";
+import { MC_OFFICE_ID } from "@/lib/access/offices";
+import { heldRoles } from "@/lib/access/rights";
+import { type Grant, resolveAccess } from "@/lib/access/roles";
 
 import { testDatabase } from "../db";
 
@@ -23,17 +26,35 @@ describe("database schema", () => {
     expect(rows.filter((r) => !r.relrowsecurity).map((r) => r.relname)).toEqual([]);
   });
 
-  it("starts with a rule for each GIS leadership role and the MCM IM", async () => {
+  it("starts with a rule for each GIS leadership role, MC managers and the IM", async () => {
     const rules = await t.prisma.roleRule.findMany({ select: { roleName: true, titleContains: true, tier: true } });
     expect(rules.map((r) => `${r.roleName ?? r.titleContains}:${r.tier}`).sort()).toEqual([
       "LCP:LCP",
       "LCVP:LCVP",
       "MCM IM:DPO",
       "MCM IM:PLATFORM_ADMIN",
+      "MCM:MCVP",
+      "MCM:MCVP",
       "MCP:MCVP",
+      "MCVP IM:DPO",
+      "MCVP IM:PLATFORM_ADMIN",
       "MCVP:MCVP",
       "TL:TEAM_LEADER",
     ]);
+  });
+
+  it("gives an MC manager the role of the MCVP of the same function", async () => {
+    const rules = await t.prisma.roleRule.findMany();
+    const mc = (roleName: string | null, title: string, fn: string) =>
+      resolveAccess([{ officeId: MC_OFFICE_ID, officeKind: "MC", title, roleName, function: fn, status: "active", startsOn: null, endsOn: null }], rules, new Date()).grants;
+    const role = (grants: Grant[]) => heldRoles(grants).map((h) => h.role);
+    expect(role(mc("MCM", "MCM Member Experience", "Member Experience"))).toEqual(role(mc("MCVP", "MCVP Member Experience", "Member Experience")));
+    expect(role(mc("MCM", "MCM Member Experience", "Member Experience"))).toEqual(["mcvp_mxp"]);
+    expect(role(mc(null, "MCM Marketing", "Marketing"))).toEqual(["mcvp_other"]);
+    for (const im of [mc("MCM", "MCM IM", "Information Management"), mc("MCVP", "MCVP IM", "Information Management")]) {
+      expect(role(im)).toEqual(["mcm_im"]);
+      expect(im.map((g) => g.tier)).toEqual(expect.arrayContaining(["MCVP", "PLATFORM_ADMIN", "DPO"]));
+    }
   });
 
   it("seeds the default rights the role guides describe", async () => {
@@ -81,7 +102,7 @@ describe("database schema", () => {
       lcp: "announce attendance cases checkin event_attendance events interview meet move onboard onboard_setup policies reports review see setup talent targets",
       lcvp_mxp: "announce attendance cases checkin event_attendance events interview meet move onboard onboard_setup policies reports review see setup talent",
       lcvp_other: "announce events interview meet reports",
-      mcm_im: "admin",
+      mcm_im: "admin announce events interview meet reports",
       mcp: "admin announce attendance cases checkin event_attendance events interview meet move onboard onboard_setup policies reports review rounds see setup talent targets",
       mcvp_mxp: "admin announce attendance cases checkin event_attendance events interview meet move onboard onboard_setup policies reports review rounds see setup talent targets",
       mcvp_other: "announce events interview meet reports",

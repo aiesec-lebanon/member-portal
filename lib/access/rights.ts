@@ -39,9 +39,9 @@ export const NATIONAL_RIGHTS: ReadonlySet<Right> = new Set(["admin", "rounds"]);
 
 export const ROLES = [
   { key: "mcp", label: "MCP", national: true },
-  { key: "mcvp_mxp", label: "MCVP MXP", national: true },
-  { key: "mcvp_other", label: "Other MCVPs", national: true },
-  { key: "mcm_im", label: "MCM IM", national: true },
+  { key: "mcvp_mxp", label: "MCVP or MCM MXP", national: true },
+  { key: "mcvp_other", label: "Other MCVPs and MCMs", national: true },
+  { key: "mcm_im", label: "MCVP or MCM IM", national: true },
   { key: "mc_member", label: "Other MC members", national: true },
   { key: "lcp", label: "LCP", national: false },
   { key: "lcvp_mxp", label: "LCVP MXP", national: false },
@@ -55,7 +55,7 @@ export type RoleKey = (typeof ROLES)[number]["key"];
 
 export type RightRow = { role: string; right: string };
 
-// The MCM IM keeps the Access page, so nobody can lock every admin out.
+// The IM keeps the Access page, so nobody can lock every admin out.
 export const FIXED: RightRow = { role: "mcm_im", right: "admin" };
 
 export function isRoleKey(value: string): value is RoleKey {
@@ -72,6 +72,7 @@ export const isNational = (role: RoleKey) => ROLES.find((r) => r.key === role)!.
 const MXP_FUNCTIONS = new Set(["member experience", "talent management"]);
 const norm = (value: string | null) => (value ?? "").trim().toLowerCase();
 export const isMxp = (fn: string | null) => MXP_FUNCTIONS.has(norm(fn));
+const isIm = (fn: string | null) => ["information management", "im"].includes(norm(fn));
 
 const RANK: Partial<Record<Tier, number>> = { MEMBER: 0, TEAM_LEADER: 1, LCVP: 2, LCP: 3, MCVP: 4 };
 
@@ -80,6 +81,7 @@ function roleOf(grant: Grant): RoleKey {
   if (grant.officeId === MC_OFFICE_ID) {
     if (grant.tier !== "MCVP") return "mc_member";
     if (norm(grant.function) === "presidency") return "mcp";
+    if (isIm(grant.function)) return "mcm_im";
     return mxp ? "mcvp_mxp" : "mcvp_other";
   }
   if (grant.tier === "LCP") return "lcp";
@@ -183,7 +185,7 @@ export function grantsFor(role: RoleKey, officeId: number, fn: string | null): G
     case "mcvp_other":
       return [g("MEMBER", fn), g("MCVP", fn)];
     case "mcm_im":
-      return [g("MEMBER", "Information Management"), g("PLATFORM_ADMIN", null), g("DPO", null)];
+      return [g("MEMBER", "Information Management"), g("MCVP", "Information Management"), g("PLATFORM_ADMIN", null), g("DPO", null)];
     case "lcp":
       return [g("MEMBER", "Presidency"), g("LCP", "Presidency")];
     case "lcvp_mxp":

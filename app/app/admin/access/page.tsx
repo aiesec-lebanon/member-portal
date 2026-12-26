@@ -39,7 +39,7 @@ function Rows({ national, has }: { national: boolean; has: (role: string, right:
               defaultChecked={fixed || has(role.key, right.key)}
               disabled={fixed}
               aria-label={`${role.label}: ${right.label}`}
-              title={fixed ? "The MCM IM always keeps this page" : undefined}
+              title={fixed ? "The IM always keeps this page" : undefined}
             />
           </td>
         );
@@ -113,7 +113,7 @@ export default async function AccessPage(props: PageProps<"/app/admin/access">) 
           </tbody>
         </table>
       </div>
-      <p className={`t-sm t-muted ${s.below}`}>Admins edit the public site and this page. Privacy requests and the audit log stay with the MCM IM.</p>
+      <p className={`t-sm t-muted ${s.below}`}>Admins edit the public site and this page. Privacy requests and the audit log stay with the MCVP or MCM IM.</p>
     </form>
   );
 }

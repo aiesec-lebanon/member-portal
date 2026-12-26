@@ -67,7 +67,7 @@ The portal is being built into a full HR tool in stages. This README describes t
 
 ### Who sees what
 
-Roles come from EXPA positions, through rules stored in the `role_rules` table.
+Roles come from EXPA positions, through rules stored in the `role_rules` table. An MC manager (MCM) has the same access as the MCVP of the same function: below, MCVP means either.
 
 | Role | Sees |
 |---|---|
@@ -76,7 +76,7 @@ Roles come from EXPA positions, through rules stored in the `role_rules` table.
 | LCVP | Names and roles in their LC. Full records of people in their function; the LCVP MXP sees everyone in the LC |
 | MCP, MCVP MXP | Names, roles and full records across AIESEC in Lebanon |
 | Other MCVPs | Names and roles across AIESEC in Lebanon |
-| MCM IM | Platform admin and data protection officer: public site editor, privacy requests, audit log, member sync, ClickUp, bug reports and usage. No member records through this role. |
+| IM (MCVP or MCM) | What other MCVPs have, plus platform admin and data protection officer: public site editor, privacy requests, audit log, member sync, ClickUp, bug reports and usage. |
 
 Recruitment rights are set per role on the Access page (table `access_rights`). The defaults: the MCP and MCVP MXP hold every right across all LCs; the LCP and LCVP MXP see, move, interview and set up their LC; MXP team leaders see, move and interview; MXP team members see and interview; other VPs and team leaders interview. Rounds and admin are national rights, for MC roles only. Onboarding rights: the MCP and MCVP MXP see newcomers and leavers in every committee and set up its checklists; the LCP and LCVP MXP do both for their LC; MXP team leaders and members see newcomers and leavers and tick tasks. Meetings rights: the MCP, MCVPs, LCPs, LCVPs and team leaders run meetings; the MCP, MCVP MXP, LCP, LCVP MXP and MXP team leaders see everyone's attendance and hours. Events rights: the MCP, MCVPs, LCPs and LCVPs create events for their committee, MC roles for any; the MCP, MCVP MXP, LCP and LCVP MXP mark who took part at their committee's events, and LC roles also mark their own members at MC events. Engagement rights: the MCP, MCVPs, LCPs, LCVPs and team leaders post announcements; the MCP, MCVP MXP, LCP, LCVP MXP and MXP team leaders check in with members and run pulse checks. Growth rights: the MCP, MCVP MXP, LCP and LCVP MXP review people in their committee who don't rank above them and see next-term plans. Team leaders, LCVPs and presidents always review the people they lead. MC roles hold them in every committee. Reports rights: the MCP, MCVPs, LCP and LCVPs see their committee's reports, and MC roles every committee's, all LCs and the impact summary; the MCP, MCVP MXP and LCP set targets. Compliance rights: the MCP, MCVP MXP, LCP and LCVP MXP see who accepted policies and handle cases in their committee, MC roles in every committee; admins write policies.
 
