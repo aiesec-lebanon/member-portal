@@ -39,7 +39,7 @@ export default async function SignInPage(props: PageProps<"/signin">) {
   return (
     <div className={styles.page}>
       <div className={styles.art} aria-hidden="true">
-        <Image className={styles.bg} src="/images/leadership/timeline.jpg" alt="" fill sizes="45vw" priority />
+        <Image className={styles.bg} src="/images/leadership/timeline.jpg" alt="" fill sizes="(max-width: 900px) 1px, 150vh" priority />
         <p className={styles.quote}>
           Everything about your <strong>membership</strong>, in one place
         </p>

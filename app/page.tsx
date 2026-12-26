@@ -51,19 +51,20 @@ export default async function HomePage() {
                 </p>
               )}
             </div>
+            {/* The tiles crop: 520px tall, so a 16:9 photo shows 924px wide (448px in the half tiles). */}
             <div className={styles.tiles} aria-hidden="true">
               <div className={cn(styles.tile, styles.tileA)}>
-                <Image src="/images/site/speaker.webp" alt="" width={1280} height={720} sizes="(max-width: 900px) 100vw, 50vw" priority />
+                <Image src="/images/site/speaker.webp" alt="" width={1280} height={720} sizes="(max-width: 480px) 430px, (max-width: 900px) 100vw, 924px" priority />
               </div>
               <div className={cn(styles.tile, styles.tileB)}>
-                <Image src="/images/site/audience.webp" alt="" width={1280} height={720} sizes="45vw" />
+                <Image src="/images/site/audience.webp" alt="" width={1280} height={720} sizes="924px" />
               </div>
               <div className={cn(styles.tile, styles.tileC)}>
                 <div>
-                  <Image src="/images/site/classroom.webp" alt="" width={1280} height={720} sizes="25vw" />
+                  <Image src="/images/site/classroom.webp" alt="" width={1280} height={720} sizes="448px" />
                 </div>
                 <div>
-                  <Image src="/images/site/community.webp" alt="" width={1280} height={720} sizes="25vw" />
+                  <Image src="/images/site/community.webp" alt="" width={1280} height={720} sizes="448px" />
                 </div>
               </div>
             </div>
@@ -95,11 +96,13 @@ export default async function HomePage() {
               <div className={cn(styles.do, activities.length === 3 && styles.doThree)}>
                 {activities.map((a) => {
                   const photo = photoFor(a.image);
+                  // Cards are 300px tall in a 1200px row, so a photo can show wider than its column.
+                  const shown = photo && Math.ceil(Math.max(1200 / activities.length, (300 * photo.width) / photo.height));
                   return (
                     <article key={a.id}>
                       {photo && (
                         <div className="photo">
-                          <Image src={photo.src} alt={photo.alt} width={photo.width} height={photo.height} sizes="(max-width: 900px) 100vw, 33vw" />
+                          <Image src={photo.src} alt={photo.alt} width={photo.width} height={photo.height} sizes={`(max-width: 900px) 100vw, ${shown}px`} />
                         </div>
                       )}
                       <h3 className="t-h3">{a.title}</h3>

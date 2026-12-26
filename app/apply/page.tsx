@@ -47,7 +47,7 @@ export default async function ApplyPage() {
         )}
         <aside className={styles.side} aria-labelledby="next-title">
           <div className="photo">
-            <Image src="/images/site/community.webp" alt="Members with children during a community project" width={1280} height={720} sizes="(max-width: 900px) 1px, 40vw" />
+            <Image src="/images/site/community.webp" alt="Members with children during a community project" width={1280} height={720} sizes="(max-width: 900px) 1px, 760px" />
           </div>
           <h2 id="next-title" className="t-h3">
             {text["apply.nextTitle"]}
