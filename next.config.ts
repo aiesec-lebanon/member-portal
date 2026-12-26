@@ -23,6 +23,8 @@ const nextConfig: NextConfig = {
   // The e2e stack builds into its own folder so it can run beside `npm run dev`.
   distDir: process.env.NEXT_DIST_DIR || ".next",
   poweredByHeader: false,
+  // Photos and screenshots stay sharp; every image uses this one quality.
+  images: { qualities: [85] },
   // Bug reports carry a screenshot of up to 2 MB, plus the form around it.
   experimental: { serverActions: { bodySizeLimit: "3mb" } },
   // Badge posts are drawn in Lato, read from disk at run time.

@@ -19,7 +19,7 @@ for (const slug of slugs) {
       const original = new URL(img.currentSrc || img.src).searchParams.get("url");
       if (original) {
         img.removeAttribute("srcset");
-        img.src = `/_next/image?url=${encodeURIComponent(original)}&w=1200&q=75`;
+        img.src = `/_next/image?url=${encodeURIComponent(original)}&w=1200&q=85`;
       }
     }
     await Promise.all([...document.images].map((img) => img.decode().catch(() => undefined)));
